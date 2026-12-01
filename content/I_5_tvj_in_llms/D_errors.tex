@@ -1,0 +1,42 @@
+\section{Error scores}\label{apx:error_scores}
+%
+\begin{wrapfigure}[32]{r}{5.6cm}%
+    \vspace{-10mm}
+    \hfill
+    \includegraphics[width=5.4cm]{content/I_5_tvj_in_llms/figures/consistency_errors_lcb.drawio.pdf}%
+    \caption{Error score diagram.}%
+    \label{fig:consistency_aid}%
+\end{wrapfigure}
+
+
+%\todo{Revise, focus on geometric intuition}
+% Our consistency error scores are explained in more detail here.
+Here we try to give some (geometric) intuitions for our error scores.
+% We go over different scenarios and show which errors are involved.
+Specifically, we make use of the diagrams presented in \autoref{fig:consistency_aid}.
+These diagrams take as a baseline the probability assigned to the hypothesis on its own $p(\vec{h})$, and show all other probabilities relative to it. 
+The diagram assumes we are looking at premise-hypothesis pairs with entailment relations. 
+The diagrams for contradictions would be identical, but mirrored vertically.
+E1 and E2 consistency errors are shown in box A in \autoref{fig:consistency_aid}. 
+Both of these errors involve the difference in probability assigned to (a) the hypothesis on its own and (b) the hypothesis preceded with an irrelevant statement, which is either:
+\begin{itemize}%[leftmargin=7mm, noitemsep, topsep=-1mm]
+    \item a premise where the characters have been replaced by random characters $p(\vec{h}; \tilde{q}$); or
+    \item a premise that has been replaced by another randomly sampled premise $p(\vec{h}; q')$. 
+\end{itemize}
+
+
+E3 and E4 consistency errors are indicative of two opposing behaviors potentially exhibited by a language model. 
+E3 assumes that the context (containing the premise) is truthful, and that what is asserted should be taken at face value.
+If a contradicting premise is (said to be) true this should reduce the probability assigned to the hypothesis, and if a supporting premise is (said to be) true it should increase the probability assigned to the hypothesis.
+On the other hand, E4 assumes that the model uses its own evaluation of the context, ignoring if it is asserted to be true or false. 
+If this is the case, then the probability assigned to the hypothesis should not depend on the truth value that is asserted of the premise.
+%
+These two are displayed in three different scenarios (B, C, D) in \autoref{fig:consistency_aid}.
+
+In B, we have $p(\vec{h}) < p(\vec{h};q^-) < p(\vec{h};q^+)$, in this scenario it is always the case that $E3 + E4 = 1$ (recall that the error scores are given as multiples of $\mathit{PE} = p(\vec{h};q^+) - p(\vec{h})$).
+When evaluating the overall consistency of the model this is the best score for $E3 + E4$ that we can expect.
+
+In C, we have $p(\vec{h}) < p(\vec{h};q^+) < p(\vec{h};q^-)$, this scenario is `double wrong', in that there is now a part of the probability that is punished by both error scores. 
+Regardless of whether the model trusts that the context is truthful or trusts itself, it should never give a higher probability to an entailed hypothesis after seeing the premise negated than when it saw it affirmed.
+
+In D, we have $p(\vec{h};q^-) < p(\vec{h}) < p(\vec{h};q^+)$, now we have E3 equal to zero, since it is perfectly acceptable for the probability of the hypothesis to decrease when preceded by a negated supporting premise. This can occur in two ways, either the supporting premise became a contradicting premise and thus makes the hypothesis less likely, or the premise became neutral, in which case it still takes away one (potentially important) reason to believe the hypothesis.

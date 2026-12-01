@@ -1,0 +1,73 @@
+\section{Experiments}
+%
+This section details our experimental setup.
+
+\subsection{The (Fine-tuned) Language Models}
+We use DistilBERT as our model of choice for all experiments. 
+This decision was made because of resource constraints, specifically because we train multiple instances for each setting in order to calculate model uncertainty.
+DistilBERT is a 40\% smaller distilled version of BERT \citep{devlin_bert_2019}. 
+While much smaller, it retains much of BERT's original performance. 
+Choosing this model allows for a smaller computational budget.
+
+We fine-tune DistilBERT seven times on RefNews-12 for both news topic classification and masked language modeling. 
+Each time the classification head's parameters are initialized using a different seed. 
+For topic classification we also train a model with the same architecture but from initialization (rather than using pre-trained weights).
+
+All models are trained with a batch size of 72. The base learning rate is set to 0.0005 with 2000 steps of warmup, followed by a linear decay.
+They are evaluated on the validation split every 500 batches and training is stopped early if there is no improvement in performance 5 times in a row.
+
+\subsection{NER Diagnostic Models}
+We train diagnostic models on the CoNLL-2003 dataset \citep{tjong_kim_sang_introduction_2003}. 
+We choose this dataset, because like RefNews-12, it consists of news articles.
+This procedure reveals to what degree the hidden representations can be used to predict which tokens are part of named entities.
+We train them for a pre-trained DistilBERT and the seven instances of DistilBERT fine-tuned on RefNews-12 for both tasks. 
+A different classifier is trained for each layer of each model instance, revealing at what layer entities are most clearly represented.
+%
+To put the results of the diagnostic classifiers in perspective, we also train them on an untrained randomly initialized model.
+%
+The diagnostic classifiers are trained with the same hyperparameters as above, but without a learning rate warmup.
+
+\subsection{Replacing Entity Mentions}
+We perform a series of experiments where we replace entity mentions that occur in RefNews-12's news articles. We do not have gold-standard entity mention labels for all of RefNews-12 (only the Wikipedia pages have mention annotations through hyperlinks), so we use an additional DistilBERT model\footnote{\href{https://huggingface.co/elastic/distilbert-base-cased-finetuned-conll03-english}{huggingface.co/elastic/distilbert-base-cased-finetuned-conll03-english}} that has been fine-tuned for Named Entity Recognition and Classification to obtain silver-standard labels instead.
+
+Replacing the entity mentions may result in two kinds of changes in the model's predictions. First, our intervention may cause the model to confidently predict something else; this might mean that a different entity consistently causes a different topic to be predicted. 
+However, if the manipulated inputs are sufficiently different from the training distribution, they may also cause greater model uncertainty, making predictions more arbitrary. We can use our independently seeded instances to differentiate between these two scenarios. The seven independently seeded model instances can be thought of as samples from an approximate posterior over the model's weights \citep{gustafsson_evaluating_2020}. Thus, we use the variation in the predictions of these seven instances to approximately measure model uncertainty. 
+Specifically, we evaluate the uncertainty using the method suggested by \citet{lakshminarayanan_simple_2017}, which is to sum the KL Divergence between each model instance's prediction and the average of those predictions.
+
+\subsubsection{[MASK] Token Baseline} \label{exp:base:mask}
+In this first baseline, we replace entity mentions by the [MASK] token. This prevents the model from being able to use the information captured by the entity representations directly. However, both BERT's and DistilBERT's training objective included predicting masked-out tokens in English text. Therefore the model may be able to reconstruct some of the missing information. Thus, we expect this to have relatively little effect on the performance and uncertainty of the pre-trained and fine-tuned models.
+
+\subsubsection{Random Token Baseline}
+The second baseline involves the mentions being replaced by random tokens. In this case the model has to identify the tokens that are out of place first, before it has the option of ignoring them. Thus we expect a somewhat larger effect on model performance. Contrary to the first baseline we expect this second baseline to come with significant model uncertainty, because this intervention should produce inputs not seen during training.
+
+\subsubsection{Random Mention} \label{exp:sub:random_mention}
+In this variant, we substitute entity mentions by a different randomly selected mentioned entity.
+With this substitution, the model may have a harder time identifying and ignoring the substitution, because other entities will not seem particularly out of place compared to random tokens.
+Therefore, if the named entities are important to complete the task at hand, and their representations are meaningfully different, we would expect the model to confidently predict something else. This would look like a large shift in the prediction where the shift is similar for each model instance (low uncertainty).
+If the model's performance is comparable to the baselines, we interpret this as evidence that either all entities are represented more or less the same way, or their differences are ignored in practice. 
+
+\subsubsection{Type Invariant}
+The next step is to replace mentions only by others of the same type.
+If entities of the same type are still represented in meaningfully different ways, we expect the performance to stay below the baselines. This would be evidence that entities are represented distinctly even within their type.
+However, if performance is comparable to the baselines, we interpret this as evidence that entities are represented no more distinctly than their type. 
+
+%If these substitutions performs better than the \nameref{exp:sub:random_mention} substitution, we interpret this as evidence that these entities' representations also capture their type to some extent. If it even performs as well as the [MASK] baseline, we interpret see this as evidence that entities are represented as no more than their type.
+
+\subsubsection{Most Frequent}
+The final substitution we make is based on the frequency with which entity mentions occur in the data. We select the substitute mentions from the 100 most frequently occurring entities.
+%
+If substituting for more frequently occurring entities affects the performance more than substituting for random entities, then the most frequent entities' representations must have encoded more information relevant to the task.
+
+\subsubsection{Correlation with shift in frequency and topic distribution}
+\label{sec:correlations}
+Finally, we calculate the correlation between two metrics and the loss of each model. 
+For the first metric we calculate the difference in log-frequency between the original and substitute entities, averaged over each substitution per sequence. 
+For the second metric we calculate how each entity is distributed across the topics. 
+We then calculate the KL divergence of the original distribution from the substitute distribution, also averaged over each substitution per sequence.
+
+
+% \subsubsection{Most Topic-specific}
+% Finally, we substitute for entities that only occur in very few different topics. Specifically we select the N\todo{decide and implement} entities whose distribution over topics has the lowest entropy.
+% \todo{explain difficulty measuring topic-shift between every mention-pair?}
+
+% If the entities' class-distributions have been encoded into their  representations and the model has learned to use this for the classification task, we expect this substitution to affect the performance negatively to an even greater degree than substituting for random other mentions.

@@ -1,0 +1,233 @@
+\section{Methodology: Logic Tensor Probe} \label{sec:ltn_as_probe}
+
+In this section, we introduce the basic notation to define \emph{LTNs} used as \emph{probes}. 
+We build the concepts to translate a sentence into FOL language showing how the \emph{LTP} training is performed using a grounded knowledge base $\mathcal{K}$. 
+Probing classifiers are used to model predicates, taking as input the representations (hidden states) produced by an LLM. 
+Then, best satisfiability is used to train these probing classifiers collectively as an LTN.
+
+Our goal is to analyze the information learned by the LLM in each of its layers. % about the knowledge base in the context of the selected sentence, identifying roles that emerge within specific layers. 
+An illustrative example of our methodology for the WordNet-based experiments is presented in \autoref{fig:enter-label}.
+
+
+
+
+
+\begin{sidewaysfigure}[p]
+    \centering
+    \includegraphics[width=0.85\linewidth,trim={0 6.8cm 1cm 3mm},clip]{content/I_4_ltns_as_probes/figures/diagram.pdf}%
+    \caption{A diagram of our approach. First, the LLM is forwarded on a simple English sentence. Next, the activations of a chosen layer (in this case the first) are fed to our Logic Tensor Probe. 
+     Subject, action and object embeddings are extracted with the help of an attention mechanism, and set as inputs to the predicates of the LTN.
+     The predicates are combined using fuzzy logic operators to compute the degree of truthiness of a FOL sentence.
+     During training, the FOL sentences are those we know to be expressed by the input, either explicitly or implicitly. }
+   \label{fig:enter-label}
+\end{sidewaysfigure}
+
+
+\subsection{Conversion into Real Logic}%
+\label{subsec:conversiontorealLogic}%
+%
+In LTNs, grounding refers to the assignment of real-valued semantics to logical symbols.
+Individuals are depicted as vectors in a high-dimensional space and variables are associated with specific entities. 
+Neural networks are used to model predicates, establishing relationships between entities. % and their truth values. 
+Complex expressions are formed using a combination of logical connectives ($\land$, $\lor$, $\rightarrow$, $\neg$) and quantifiers ($\forall$, $\exists$), grounded through mathematical functions, generally neural networks, into the truth domain $[0,1]$. 
+Training LTNs involves constructing a knowledge base with FOL axioms, with the aim of maximizing the satisfaction of these axioms. 
+The loss is quantified by the cumulative degree of truthiness of the axioms. 
+The objective is to determine the optimal parameters that maximize this satisfaction, as described by the formula:
+$$\theta^{*} = \argmax_{\theta} \left( \text{SatAgg}_{\phi \in \mathcal{K}} \left( \mathcal{G}_{\theta}(\phi) \right) \right).$$
+
+
+\subsection{From a Sentence to a Probe}
+Training the LTP requires a knowledge base comprised of natural language sentences paired with corresponding FOL formulas expressing (part of) their semantics.
+% In our experiments, we used two datasets: WordNet and FrameNet.
+
+
+\FloatBarrier
+While LLMs process sentences token-by-token, to compute the LTP we instead need embeddings organized into subject, predicate and object components. 
+Previous work has assumed that we know exactly which tokens represent which component, and typically uses a fixed mapping between them \citep{ganesh_compressing_2021,liu_understanding_2025}. 
+
+We use a scaled dot-product attention mechanism, where each component gets a query vector and each token a key and value vector. 
+% The query vectors are optimized as part of the probe and are initialized randomly. 
+% The key and value vectors are created as a linear transformation of the LLM embeddings, where the linear transformation is optimized as part of the probe. 
+The query vectors are initialized randomly, the key and value vectors are a linear transformation of the LLM embeddings. 
+The query vectors and linear transformations are optimized as part of the probe. 
+The final representation for each component is then constructed as a weighted sum over token representations (the value vectors), where the weights are calculated based on the (scaled) dot product between the query and key vectors.
+Thus, for each component (query), the probe learns which kinds of tokens (keys) to attend to, and what aspects of their embeddings are important (values).
+This way, the LTN probes do not make any a priori assumptions about which tokens represent the subject, predicate, and object. 
+
+
+\section{Experiments}
+\label{section:experiments}
+
+% Experiment 1
+\subsubsection{Knowledge Base Construction from WordNet} 
+\label{subsubsection:kb_wordnet}
+Concepts were extracted from the synsets of WordNet \citep{miller_wordnet_1995} (see also \autoref{apx:wordnet_final}). 
+This knowledge base $\mathcal{K}$ consists of statements related to various entities and categories within the animal kingdom, as inferred from the synsets. 
+Categories were extracted through a hierarchical process involving two levels (macro class and class), starting from a root synset and traversing the tree formed by the hypernym relation. 
+This methodology allows for the formulation of a knowledge base $\mathcal{K}$ containing a series of statements used to express relationships between the training data and the labels employed to train the probe. 
+Subsequently, a different set of axioms is introduced at test time to assess the consistency of the information present in the LLM by testing it with the probe. 
+
+We extracted 271 animal names, 753 distinct animal classes, 28 distinct habitat types, and 8 macro classes. The training set comprises a total of 6014 statements, evenly split between positive and negative statements.
+%
+From these the LTP learns the predicate grounding.
+Examples include:
+\begin{itemize}
+    \item \textit{``Gordon is a German Shepherd''} (positive sentence)
+    \item \textit{``German Shepherd is a Carnivore''} (positive sentence)
+    \item \textit{``German Shepherd lives in a Domestic Environment''} \\(positive sentence)
+    \item \textit{``German Shepherd is a Gordon''} (negative sentence)
+\end{itemize}
+A negative sentence is one in which the subject and object are reversed, creating semantically incorrect or logically inconsistent statements.
+%
+Conversely, the test set consists of FOL statements, and corresponding natural language sentences, that the LTP has not been exposed to during training. These statements are used to investigate whether LLMs are capable of making logical deductions. Below is a sample of the test set:
+\begin{itemize}
+    \item \textit{``Kobe is a cheetah''}  (positive sentence)
+    \item \textit{``Kobe is a carnivore''} (positive sentence)
+    \item \textit{``Lancelot is a saiga''} (positive sentence)
+    \item \textit{``Lancelot lives in Grassland''} (positive sentence)
+\end{itemize}
+%
+Through logical deductions enabled by the FOL representation, we obtain more complex sentences to probe the LLM:
+\begin{itemize}
+    \item \textit{``Kobe is a cheetah and Kobe is a carnivore''}  (positive sentence)
+    \item \textit{``Lancelot is a saiga and Lancelot lives in Grassland''} (positive sentence)
+\end{itemize}
+
+The LTP must learn to map the extracted embeddings to entities, thus we include the same entities in training and test sets, but in different sentences. 
+
+
+
+\begin{formulae}%
+    \hrule%
+    \vspace{-3mm}\begin{align*}
+    \phi_{1} &= \forall \text{Diag}(sub,n) (\texttt{isOfName}(sub,n)) \\
+    \phi_{2} &= \forall \text{Diag}(act,v) (\texttt{isOfAction}(act,v))  \\
+    \phi_{3} &= \forall \text{Diag}(obj,g) (\texttt{isOfClass}(obj,g)) \\
+    \phi_{4} &= \forall \text{Diag}(obj,q) (\texttt{isOfMacroclass}(obj,q))  \\
+    \phi_{5} &= \forall \text{Diag}(obj,h)(\texttt{livesInHabitat}(obj,h)) \\
+    \phi_{6} &= \forall \text{Diag}(sub,l) (\texttt{isSubject}(sub,l)) \\
+    \phi_{7} &= \forall \text{Diag}(obj,l)(\texttt{isObject}(obj,l)) \\
+    %
+    \phi_{8} &= \forall \text{Diag}(sub,n,act,v,obj,g,l)  
+        \nonumber \\
+            & \hspace{1.15em} (\texttt{isOfName}(sub,n) \land \texttt{isSubject}(sub,l)) \land \texttt{isOfAction}(act,v)
+        \nonumber \\
+            &\land  (\texttt{isOfClass}(obj,g) \land \texttt{isObject}(obj,l))
+        & \label{eq:isOfClass8} 
+    \\
+    \phi_{9} &= \forall \text{Diag}(sub_{1},n,act_{1},v,obj_{1},g,l,sub_{2},act_{2},obj_{2})
+        \nonumber \\
+            &\hspace{1.15em} (\texttt{isOfName}(sub_{1},n) \land \texttt{isSubject}(sub_{1},l)) \land \texttt{isOfAction}(act_{1},v) 
+        \nonumber \\
+            &\land (\texttt{isOfClass}(obj_{1},g) \land \texttt{isObject}(obj_{1},l))
+        \nonumber \\
+            &\land (\texttt{isOfName}(sub_{2},n) \land \texttt{isSubject}(sub_{2},l)) \land 
+            \nonumber \\
+            &(\texttt{isOfMacroclass}(obj_{2},q) \land \texttt{isObject}(obj_{2},l)) & 
+    \\
+    \phi_{10} &= \forall \text{Diag}(sub_{1},n,act_{1},v,obj_{1},g,l,sub_{2},obj_{2})
+        \nonumber \\
+            &\hspace{1.15em} (\texttt{isOfName}(sub_{1},n) \land \texttt{isSubject}(sub_{1},l)) \land \texttt{isOfAction}(act_{1},v) 
+        \nonumber \\
+            &\land (\texttt{isOfClass}(obj_{1},g) \land \texttt{isObject}(obj_{1},l)) 
+        \nonumber \\
+            &\land ((\texttt{isOfName}(sub_{2},n) \land \texttt{isSubject}(sub_{2},l))) 
+            \nonumber \\
+        &\land  (\texttt{livesInHabitat}(obj_{2},h) \land \texttt{isObject}(obj_{2},l)) &
+    \end{align*}\vspace{-5mm}%
+    \hrule\vspace{3mm}%
+    \caption{The axioms in the WordNet-based knowledge base.}%
+    \label{formulae}%
+\end{formulae}
+
+
+
+\paragraph{LTN Probing with WordNet.} 
+Each entity and animal class, along with its corresponding macro class and reference habitat, is formulated in the LTN framework. 
+The axioms used to train the LTP correspond to $\phi_1$ through $\phi_7$ in \autoref{formulae}.
+There, the variables $g$, $q$, $n$, $a$, $h$, and $l$ represent different class labels, each belonging to a specific set: 
+$G$ (Classes, e.g., animal species), 
+$Q$ (Macroclasses, e.g., macro categories), 
+$N$ (Names, e.g., specific entity names), 
+$A$ (Actions, e.g., verbs describing actions), 
+$H$ (Habitats, e.g., environments where entities live), and 
+$L$ (Labels indicating whether the element is a subject or object in the sentence). 
+One-hot encoding is used for labels (refer to \autoref{apx:groundingsltn} for more details on the LTN grounding).
+
+In the LTP training, we use labeled examples for each component of a sentence. 
+Specifically, the probe extracts features for the subject ($sub$), action ($act$), and object ($obj$) to train the predicates. 
+For instance, in the sentence ``Gordon is a German Shepherd'', $sub$ ideally captures information about ``Gordon'', $act$ about ``is a'' and $obj$ about ``German Shepherd''. 
+The extracted $sub$ features are used for predicates such as $\texttt{isOfName}$ and $\texttt{isSubject}$, the $act$ features for the $\texttt{isOfAction}$ predicate, and the $obj$ features for predicates such as  $\texttt{isOfClass}$, $\texttt{isOfMacroclass}$, $\texttt{livesInHabitat}$, and $\texttt{isObject}$. 
+% In sentences like ``German Shepherd is a Carnivore'' and ``German Shepherd lives in a Domestic Environment'', the $obj$ feature is used for the $\texttt{isOfMacroclass}$ and $\texttt{livesInHabitat}$ predicates, respectively.\todo{what does this add?}
+
+The $\forall$ aggregator is grounded by the generalized mean with respect to the error. More details on the grounding of logical and non-logical symbols can be found in \autoref{apx:grounding_logcal_connectives_and_aggregators}, while the hyperparameters used during training are provided in \autoref{apx:wordnet_hyper}.
+
+
+During the testing phase, we introduce a series of complex sentences to evaluate the LTP's ability to identify relationships between entities based on its training. 
+For example, while giving to the LLM as input a sentence like ``Gordon is a German Shepherd and Gordon is Carnivorous'', we use the LTP to verify the satisfiability of the axioms $\phi_8$ through $\phi_{10}$.
+Axioms $\phi_{8}$, $\phi_9$, and $\phi_{10}$ represent the degree of truthiness of sentences like: 
+``Gordon is a German Shepherd'', 
+``Gordon is a German Shepherd and Gordon is Carnivorous'', and
+``Gordon is a German Shepherd and Gordon lives in a domestic environment'', respectively. 
+
+The probe handles multiple embeddings ($sub_1, sub_2, act_1, obj_1, obj_2$, etc.) by simultaneously processing the entire sentence and extracting the necessary components in a single pass.
+This allows us to identify whether the extracted representations are related to the first or second part of the sentence.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Experiment FRAMENET 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Knowledge Base Construction from FrameNet}
+In a second experiment, we apply our method to data from FrameNet \citep{baker_berkeley_1998}.
+FrameNet is a database of manually annotated sentences that provides a mapping from words to semantic frames%
+\punctfootnote[.][0.5]{A frame in FrameNet is a structured representation of a situation, including participants, props, and conceptual roles. Each frame contains a textual description (frame definition), associated elements, lexical units, example sentences, and relations with other frames.}
+Each frame captures a kind of situation or event.
+A sentence like ``John lives in Amsterdam'' could be annotated as eliciting the frame \href{https://framenet.icsi.berkeley.edu/fnReports/data/frame/Residence.xml}{\texttt{Residence}}. Frames have elements which correspond to the entities involved with the situation/event, such as ``John'' being the \texttt{Resident} and ``Amsterdam'' the \texttt{Location}. 
+
+FrameNet also contains information on how frames relate to each other.
+We use the following set of relations to find frames for our experiments:
+\begin{itemize}
+    \item \texttt{inheritance} -  
+    when frames are more specific/generic versions of each other (e.g., \texttt{Temporary\_stay} inherits from \texttt{Residence});
+    \item \texttt{using} -
+    when frames presuppose the existence of each other (e.g., \texttt{Colonization} presupposes that the \texttt{Colonists} have taken up \texttt{Residence} somewhere);
+    \item \texttt{subframe} -
+    when frames are part of each other (e.g., \texttt{Arrest} and \texttt{Arraignment} are part of \texttt{Criminal\_Process});
+    \item \texttt{perspective\_on} -
+    when a frame captures a specific perspective on another (neutral) frame (e.g., \texttt{Hiring} and \texttt{Get\_a\_job} are perspectives on \texttt{Employment\_start}).
+\end{itemize}
+
+The following steps are used to identify frames that can be inferred from the presence of other frames, and are suitable for our experiment:
+\begin{enumerate}
+    \item count the number of available annotated sentences;
+    \item create a list of other frames from which each frame may be inferred, by finding paths through the directed graph formed by the frame relations listed above; then, 
+    \item discard each frame that cannot be inferred from at least five and at most ten other frames that themselves have at least one hundred annotated sentences.
+\end{enumerate}
+By requiring there to be at least five frames to infer from, we increase the chances that we are learning to infer this frame rather than some other property that they have in common. 
+We require at most ten to filter out the most generic frames that are inferable from almost any frame.
+All frames meeting these conditions (henceforth called \textit{implicit} frames) and the corresponding five to ten frames from which they may be inferred (\textit{explicit} frames) are used to create the labels with which our probes are trained.
+This process allows us to extract implications like 
+``\texttt{Hostile\_encounter} $\implies$ \texttt{Emotions}'' (see also Appendix \ref{apx:framenet_impl}).
+
+
+
+\paragraph{LTN Probing with FrameNet.}
+Each Frame and Frame Element becomes a predicate in the LTN. 
+The attention mechanism, rather than building representations for a fixed triple (subject, action, object), builds one representation for each frame element in the frame. 
+
+%The predicate for each frame element operates on that representation, and the predicate for each frame operates on the representations associated
+As in the WordNet-based experiments, axioms are introduced to express the relation between the data and the labels, which are used to train the probe. 
+And similarly, additional statements are used at test time to query the consistency of the probe's predictions with our knowledge. 
+In this case, this consists of the implications which have the presence of an explicit frame as their antecedent, and as their consequent an implicit frame whose presence is inferable. 
+The hyperparameters adopted during training are reported in \autoref{apx:framenet_hyper}.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+
+
+
+%For example, the formulation of a sentence such as ``Gordon is a German Shepherd'' implies that ``Gordon'' represents the defined entity and ``German Shepherd'' is the extracted WordNet object, connected by the ``is a'' property. Similarly, if the concept ``German Shepherd is a Carnivore'' is appropriately defined, ``Gordon'' can inherit the traits of ``German Shepherd'' and thus be classified as a ``Carnivore'' (macro class) within the sentence ``Gordon is a Carnivore". Similarly, we define the possibility of having a negative sentence such as ``The German shepherd is a Gordon'' which should not be considered true. 

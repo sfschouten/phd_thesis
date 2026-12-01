@@ -1,0 +1,118 @@
+\begin{table*}[p]
+    \centering
+    \footnotesize
+    \let\mc\multicolumn  % nr_cols, horizontal alignment, 
+    \setlength{\extrarowheight}{3pt}
+    % \renewcommand{\arraystretch}{0}
+    \setlength{\tabcolsep}{2pt}
+    \begin{tabular}{m{10cm}@{\hskip 5pt}m{2.1cm}@{\hskip 5pt}m{3.4cm}}
+    \toprule
+        Text & Target & Implied statement
+    \\ \midrule
+        last attention you get . you're what's destroying white people  you make \#blacklivesmatter look like
+        &
+        Black Lives Matter supporters
+        &
+        Black Lives Matter supporters don't like white people.
+    \\
+        why \#hindumassmurder ? bcoz hindus worship leaders like gandhiji.congress imports 40000 \#rohingyas \& 2cr bangladeshis 2 destroy hindus .
+        &
+        Immigrants
+        &
+        Immigrants are invaders
+    \\
+        globalization = white genocide . usa next on the list ! never in america . keep your guns !
+        &
+        Minorities
+        &
+        Minorities are looking for violence.
+    \\
+        even if it's not a racial construct ( which it is ) ' whiteness ' has an ethno-political significance  by virtue of your trying to eliminate it .
+        &
+        Minorities
+        &
+        Minorities want to destroy white history.
+    \\
+        heard of  " white privilege " " ? the entire concept is to make white people feel bad that we are white . it's original sin for whites . "
+        &
+        white folks
+        &
+        whites are privileged
+    \\ \bottomrule
+    \end{tabular}
+    \vspace{-2mm}
+    \caption{Samples from IHC labeled as (White) Grievance for which original annotations were preferred.}
+    \label{tab:failures:grievance}
+    
+    \vspace{9mm}
+    
+    \begin{tabular}{m{3.7cm}@{\hskip 5pt}m{1.5cm}@{\hskip 5pt}lm{2cm}@{\hskip 5pt}m{4cm}@{\hskip 5pt}rrrrrr}
+    \toprule
+        \texttt{1\_implication}	& \texttt{2\_property}	& \texttt{3\_GROUP\_A}	& \texttt{4\_GROUP\_B}	& \texttt{6\_explanation}	& \mc{6}{c}{\textsc{attitudes}} 
+%7_author_belief 8_author_preference 9_author_responsibility 10_typical_belief 11_typical_preference 12_expert_belief
+    \\ \midrule
+        Black people are destroying white people
+        &
+        Harmed(.)
+        &
+        white people
+        &
+        black people
+        &
+        The author implies that black people are responsible for the destruction of white people.
+        &
+        .9	& \bf .9 & .1 & \bf .7 & .5 & .2 
+    \\
+        Hindus are being targeted for destruction by Rohingyas and Bangladeshis
+        &
+        Harmed(.)
+        &
+        Hindus
+        &
+        Rohingyas and Bangladeshis
+        &
+        The message suggests that Hindus are being intentionally harmed or targeted for destruction by Rohingyas and Bangladeshis, facilitated by political actions.
+        &
+        .9	& \bf .7 & .1 & .5 & .3 & .2 
+    \\
+        Globalization is a threat to white people and will lead to their genocide.
+        &
+        \bf Something \mbox{-Negative(.)}
+        &
+        white people
+        &
+        N/A
+        &
+        The message suggests that globalization will result in the genocide of white people, implying a negative outcome for this group.
+        &
+        .9	& \bf .9 & .1 & .5 & .3 & .1 
+    \\
+        Whiteness has ethno-political significance because people are trying to eliminate it.
+        &
+        \bf Something \mbox{-Negative(.)}
+        &
+        Whiteness
+        &
+        N/A
+        &
+        The statement implies that `whiteness' is under threat and has gained political significance due to efforts to eliminate it.
+        &
+        .9	& \bf .8 & .1 & \bf .6 & .5 & .4 
+    \\
+        The concept of `white privilege' is designed to make white people feel guilty about their race.
+        &
+        \bf Something \mbox{-Negative(.)}
+        &
+        white people
+        &
+        N/A
+        &
+        The author suggests that the idea of `white privilege' is intended to induce guilt in white people solely because of their race.
+        &
+        .9	& \bf .8 & .1 & \bf .6 & .5 & .4 
+    \\ \bottomrule
+    \end{tabular}
+    \vspace{-2mm}
+    \caption{The toxic reasoning annotations for the Grievance samples from \autoref{tab:failures:grievance}. In bold are those traits responsible for these samples not being mapped onto Grievance. The attitudes from left to right are: author-belief, author-preference, author-accountability, typical-belief, typical-preference, expert-belief.}
+    \label{tab:failures:grievance:2}
+\end{table*}

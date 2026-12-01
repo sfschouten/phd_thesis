@@ -1,0 +1,25 @@
+\section{Introduction}
+
+% importance of detecting toxic language
+The rise of social media over the past decade and a half and the accompanying increase in exposure to toxic language has motivated much research into the automated detection of such language \citep{fortuna_survey_2018,pamungkas_towards_2021}.
+%
+Online toxic language use is highly dynamic and often specific to particular communities.
+To deal with shifts in use of toxic language over time and to handle particular communities being underrepresented in the training data, methods for toxic language detection should generalize outside the original data distribution.
+%
+Generalization for {message-level} toxic language detection was previously investigated by evaluating methods in a cross-domain setup \citep{wiegand_detection_2019}.
+This has provided valuable insights into how well methods trained on data from one domain perform on data from other domains.
+In this work, we investigate the 
+\emph{detection of toxic spans} \citep{pavlopoulos_semeval-2021_2021} in a cross-domain setup.
+In contrast to detecting overall toxicity, detecting spans aids the explainability of such systems and supports moderators in deciding on appropriate interventions sensitive to the dynamics within specific communities.
+
+
+% our contributions
+We address the following research question: how well do current methods for toxic spans detection perform in a cross-domain setting?
+Our first contribution answers this question quantitatively: we evaluate three kinds of methods using the same metrics on the same datasets, reporting in-domain and cross-domain performance. 
+Two experimental settings are considered: one where the overall toxicity of the texts is considered known a priori, and another where a binary toxicity classifier is used to infer the overall toxicity.
+The second contribution is an in-depth error analysis of the best performing methods where we investigate and group incorrect predictions by type.
+
+% summary of results/conclusions
+Our experimental results indicate that off-the-shelf lexicons of toxic language outperform all other methods in a cross-domain setup, whether the binary toxicity is assumed to be known or inferred.
+%
+The error analysis suggests that language models recall fewer explicitly toxic words than lexicons, and that they are prone to particular types of false positives, such as incorrectly predicting the target of the toxicity as a part of the toxic span.

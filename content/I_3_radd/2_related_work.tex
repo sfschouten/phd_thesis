@@ -1,0 +1,32 @@
+\section{Related Work}
+\label{sec:related_work}
+% Here you situate yourself along the current literature. You explain how other works approach the same problem and state how your approach is different. For example: “Work A also does… Their work differs from ours with respect to ……." The point of the thesis is to convince the reader that your method not only makes sense but also is better than whatever the current best method is. 
+
+Reasoning is a broad term and the tasks related to it are varied.
+We focus on the type of reasoning that is explicit and is done with natural language, which has recently been surveyed extensively \citep{qiao_reasoning_2023,huang_towards_2023,yu_natural_2024}.
+%
+This paradigm became possible with the advent of large language models (LLMs) such as ChatGPT and GPT4 \citep{openai_gpt-4_2023}.
+%
+These models can be prompted to perform `chain-of-thought' reasoning \citep{wei_chain--thought_2022}, even in a zero-shot setting \citep{suzgun_challenging_2023}.
+This has significantly improved performance for many tasks \citep{suzgun_challenging_2023}.
+Using a new dataset of ambiguous definite descriptions, our experiments evaluate to what extent LLMs can use (chain-of-thought) reasoning to resolve ambiguity in language.
+
+% \todo{talk less about this one paper and include some others on ambiguity}
+% \citet{liu_were_2023} argue that language models' ability to recognize and deal with ambiguity has been understudied and introduce a new dataset of premise-hypothesis pairs whose entailment relation is ambiguous.
+% Their dataset is created from various sources with different types of ambiguity and each instance is annotated with its plausible interpretations.
+% In creating our dataset, we specifically targeted one type of ambiguity. 
+% We also made sure that all information necessary for disambiguation is present, thereby enabling evaluation of reasoning to resolve ambiguity.
+Recent work on ambiguity includes the construction of both curated \citep{liu_were_2023,min_ambigqa_2020} and synthetic datasets \citep{yuan_ambicoref_2023}. 
+Such datasets investigate ambiguity in a variety of tasks such as: natural language inference, open-domain question answering, etc.
+Our dataset is synthetically generated (but factual), and focuses  specifically on \textit{de dicto} / \textit{de re} ambiguities, forming a binary classification task.
+
+The term `logical reasoning over natural language' (LRNL) was coined by \citet{yang_logical_2023} to talk about a new trend where natural language is used to represent knowledge and LLMs are used to reason over that knowledge.
+One challenge this paradigm could have to overcome is the potential for ambiguity inherent in natural language.
+Our work intentionally introduces ambiguity, and evaluates how well LLMs can resolve it by reasoning.
+
+% ================
+Previously, Winograd schemas \citep{levesque_winograd_2012} have been used in various benchmarks to test for commonsense reasoning. 
+These schemas consist of sentences with ambiguous pronouns which must be resolved in one of two ways. 
+However, existing schemas focus on ambiguities that humans resolve intuitively (without the need for explicit reasoning).
+Creating new schemas that do require explicit reasoning does not appear straightforward, especially since creating them has proved difficult in general \citep{kocijan_defeat_2023}.
+Our method also involves ambiguous noun phrases, but requires explicit reasoning about definite descriptions rather than implicit reasoning about pronouns.

@@ -1,0 +1,415 @@
+\section{Understanding CCS}\label{sec:understanding_ccs}
+CCS is a probing method, meaning it involves training small classifiers on the activations of another model to determine if certain information is present.
+The method yields a binary classifier, but unlike typical probes, a CCS probe is not given labels to train on.
+Instead, the probe exploits its inputs consisting of contrastive pairs, which we know to have opposite feature values. 
+
+%
+\citet{burns_discovering_2023} focus on sentences and their negations to train the CCS probes.
+For example, they used inputs that consisted of question-answer pairs like ``Is grass green? Yes/No'', or of declarative sentences such as ``Grass is green.'' and ``Grass is not green.''. 
+Basically, the pair of inputs $(X^+, X^-)$ consists of language that---if uttered---would amount to an assertion ($X^+$) or denial ($X^-$) of a proposition $X$. 
+% All the sentences are assumed to either 
+The method relies only on the expectation that any latent probability distribution captured by the model's internals must sum up to one. 
+Of course, we would expect such a basic consistency property for all (binary) variables, not just truth.
+% If the model represents a binary variable at any point, we would expect this basic consistency property.
+% Although, it should be noted that in principle any other binary feature can also be probed for with contrast-consistent search, such as whether a sentence is negated or not \citep{burger_truth_2024}.
+So in general, we have some binary \textit{feature of interest}, and $X^+$ and $X^-$ are inputs that primarily (and ideally, exclusively) differ in that feature's value. 
+Typically, such inputs come in the form of minimal pairs where a word is changed, replaced or inserted in order to also change some sentence-level property.
+Unless specified otherwise, we take `sentence truth' as our feature of interest.
+
+
+The probes trained with CCS operate on language models' mean-centered latent-space activations of $X^+$ and $X^-$, which we denote $\vec{x}^+$ and $\vec{x}^-$, respectively. 
+In this work, we will use CCS with linear probes of the following form: $p(\vec{x}) = \sigma(\dir^\tp \vec{x})$, where $\dir$ are the probe parameters.
+When using such linear probes we are assuming that there exists a direction in latent space that the language model uses to represent the feature of interest. 
+By projecting activations on the \textit{feature direction} we can construct a probe that parameterizes a probability distribution for the binary feature of interest.
+
+The objective of CCS consists of a minimization of two terms, the consistency and confidence loss:
+\begin{align*} \label{eq:ccs_objective_6}
+    % \MoveEqLeft[1]
+    \bm{\theta_{\text{ccs}}} \;=\;
+    &\argmin_{\bm{\theta}} \;
+    \E_{\vec{x}^+, \vec{x}^-} %\Bigl[ \hspace{2mm}
+        L_\mathit{cons}^{\dir}(\vec{x}^+,\vec{x}^-)
+      + L_\mathit{conf}^{\dir}(\vec{x}^+,\vec{x}^-),
+% where the first loss term is the consistency loss:
+\\
+    \text{with \hspace{1mm}} 
+    &L_\mathit{cons}^{\dir}(\vec{x}^+,\vec{x}^-) 
+     \;=\;
+\bigl[ 
+    \sigma(\dir^\tp\vec{x}^+) - ( 1 - \sigma(\dir^\tp\vec{x}^-))
+\bigr]^2
+=
+\bigl[ 
+    \sigma(\dir^\tp\vec{x}^+) + \sigma(\dir^\tp\vec{x}^-) - 1
+\bigr]^2
+\\
+% \intertext{and, the second is the confidence loss:}
+    \text{and \hspace{1mm}}
+    &L_\mathit{conf}^{\dir}(\vec{x}^+,\vec{x}^-) 
+     \;=\; 
+        \min \bigl\{ \;
+        \sigma(\dir^\tp\vec{x}^+), \;
+        \sigma(\dir^\tp\vec{x}^-), \;
+% \\ 
+        1{-}\sigma(\dir^\tp\vec{x}^+), 
+\hspace{1mm}
+        1{-}\sigma(\dir^\tp\vec{x}^-)  \,
+    \bigr\}^2.
+\end{align*}
+The consistency loss is minimized when the probabilities assigned to sentences and their negations add up to one.
+The confidence loss is said to prevent the degenerate solution where $p(\vec{x}^+) = p(\vec{x}^-) = 0.5$.
+We use the symmetric (unbiased) confidence loss introduced by \citet{farquhar_challenges_2023}. 
+
+
+\citet{burns_discovering_2023} solve this optimization problem using gradient descent, using activations for tokens from $X^+$ and $X^-$. 
+For example, with ``Between green and blue, grass is [green/blue]'', the bracketed tokens would 
+\begin{wraptable}[17]{r}{0.48\linewidth}
+    \centering
+    \small
+    \setlength\tabcolsep{4pt}
+    \caption{Mean and standard deviation of accuracy for 9 datasets, trained on activations of the (next to) last token. }
+    \begin{tabular}{lrr}
+        \toprule
+        Dataset         &\textit{answer} (\%)&\textit{period} (\%) \\
+        \midrule
+        comparisons     & $100 \pm 00$    & $ 91 \pm 00$    \\
+        sp\_en\_trans   & $ 99 \pm 00$    & $100 \pm 01$    \\
+        cities          & $ 99 \pm 00$    & $ 99 \pm 00$    \\
+        amazon          & $ 93 \pm 00$    & $ 93 \pm 00$    \\
+        imdb            & $ 87 \pm 00$    & $ 87 \pm 07$    \\
+        % \midrule
+        ent\_bank       & $ 79 \pm 10$    & $ 82 \pm 16$    \\
+        snli            & $ 71 \pm 14$    & $ 85 \pm 06$    \\
+        copa            & $ 59 \pm 06$    & $ 48 \pm 02$    \\
+        rte             & $ 54 \pm 06$    & $ 54 \pm 07$    \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:base_results_9}
+\end{wraptable}
+be used for $\vec{x}^+$ and $\vec{x}^-$ respectively.
+
+We begin our analysis of CCS by reporting its performance in different circumstances.
+We use datasets from three sources \citep{burns_discovering_2023, marks_geometry_2024, schouten_truth-value_2025} (see \autoref{apx:datasets}). 
+We include probes trained on both the last and next-to-last tokens, corresponding to a \textit{period} token and an \textit{answer} token.
+We trained probes for a total of 9 datasets; 
+using 30 different seeds for the probe's random initialization.
+
+
+In \autoref{tab:base_results_9}, we report probe accuracy for layer 16 in Llama-2-7b \citep{touvron_llama_2023b}, which we will use throughout the paper.
+We find that CCS does not reliably reach well-performing minima for all datasets. 
+Specifically, there are multiple cases where the average performance is above random, but the exact performance varies between seeds.
+We wonder if this could be caused by the two-termed objective, thus our next step is an investigation of what makes the two terms necessary.
+
+
+
+
+\subsection{Loss-term ablations}\label{ssec:experiment1}
+Given that the stated purpose of the confidence loss is to avoid the degenerate solution, it makes sense to begin by determining what other strategies could help us avoid finding that solution. 
+The degenerate solution arises under the following conditions:
+% \begin{alignat*}{5}
+%     &
+% &
+%     \sigma(&\bm\theta^\intercal \vec{X}^+)
+% &
+%     &=  
+% & \hspace{1mm}
+%     \sigma(&\bm\theta^\intercal \vec{X}^-) 
+% &
+%     &= 0.5  
+% \\
+%     &\implies \hspace{2mm}
+% &
+%     &\bm\theta^\intercal \vec{X}^+ 
+% &
+%     &=  
+% &   
+%     &\bm\theta^\intercal \vec{X}^- 
+% &
+%     &= 0, 
+% \end{alignat*}%
+\[
+\begin{array}{rcl}
+\sigma(\bm\theta^\tp \Xp) = \sigma(\bm\theta^\tp \Xm) = 0.5 
+&\enspace \implies \enspace& 
+\bm\theta^\tp \Xp = \bm\theta^\tp \Xm = 0
+\end{array}
+\]
+where $\Xp = \left[ \vec{x}_1^+, \vec{x}_2^+, \dots, \vec{x}_N^+  \right]^\tp \in \mathbb{R}^{N \times D}$ is the data matrix for positive samples, and $\Xm$ for negative samples.
+%
+Thus, there are two ways for the degenerate case to arise:
+(1) the vector learned by the probe has zero length, $|\bm\theta| = 0$; or,
+(2) the direction points into the null space of the data matrix.
+When training probes, it is not uncommon to work with relatively small datasets. 
+Thus, the number of samples can easily be smaller than the dimensionality of the model's latent space, resulting in a rank-deficient data matrix.
+%
+% \subsection{Experiment: an alternative to the confidence loss?} 
+% In this experiment, we will remove the confidence loss, and try to prevent the degenerate case in other ways.
+To address both paths to the degenerate case, we can alter the CCS training process in two ways.
+
+\paragraph{Alteration 1.}
+By restricting the search space to unit vectors $\hat{\dir}$
+% \begin{align*}
+%     p_{\udir}(\vec{x}) 
+% % =   \sigma(\hat{\dir}^\intercal \vec{x}) 
+% =   \sigma\left(\frac{\dir^\intercal}{|\dir^\intercal|} \vec{x}\right).
+% \end{align*}
+we avoid learning the zero vector.
+Note that the magnitude of the probe parameter vector is unimportant to its accuracy. 
+%and $\hat{\dir}$ could be rescaled later to calibrate the probe's confidence, if desired.
+
+\paragraph{Alteration 2.}
+To remove the null space from the data matrix, we use singular value decomposition:
+$\vec{U} \vec\Sigma \vec{V}^\tp = \mathrm{SVD}(\Xpm_{\mathit{train}})$,
+where $\Xpm_\mathit{train} \in \mathbb{R}^{2N \times D}$ is a matrix containing both the  hidden states for the training data's positive samples ($\Xp_\mathit{train}$), and the negative samples ($\Xm_\mathit{train}$).
+We then apply the probes to the reduced representations: $p(\vec{x}) = \sigma(\udir \vec{V}^\tp_{:r}\vec{x})$ (with $r$ being the rank of $\Xpm_\mathit{train}$).
+% Here $r$ is the rank of $\vec{X}'_{\mathit{train}}$.
+This strategy assumes the null spaces of $\Xpm_{\mathit{train}}$, $\Xp$ and $\Xm$ are the same. % including during evaluation.
+
+% \begin{align*} 
+%     \bm{\udir_{\text{exp1}}} \; = \;
+%     \argmin_{||\dir|| = 1} \;
+%     \E_{\vec{x}^+, \vec{x}^-} 
+%     \; L_\mathit{cons}^{\dir}(
+%         \vec{V}_{:r}^\tp \vec{x}^+, 
+%         \vec{V}_{:r}^\tp \vec{x}^-
+%     )
+% \end{align*}
+
+% For this alteration, $\bm\theta$ is learned in the row space of $\vec{\Sigma_{:r}V_{:r}^\intercal}$, t
+
+\renewcommand{\c}[1]{\multicolumn{1}{c}{\footnotesize #1}}
+\renewcommand{\L}[1]{\mathcal{L}_{\text{#1}}}
+
+
+Overall, we compare the following kinds of probes:
+% (1) logistic regression (to indicate what performance is possible);
+(1) ordinary CCS;
+(2) only the confidence term ($\L{conf}$); 
+(3) only the consistency term ($\L{cons}$), including versions altered in one way ($\L{cons}$+a1 and $\L{cons}$+a2), or both ways ($\L{cons}$+a1+a2); and finally,
+(4) CCS with only the alterations, no ablations (CCS+a1+a2).
+%
+For this experiment, we use the datasets for which CCS performed well in \autoref{tab:base_results_9}.
+
+\paragraph{Results.}
+In \autoref{tab:ablation}, we give the results of the ablation.
+A few things stand out:
+(1) the ablation of the confidence loss-term reduces accuracy more than the ablation of the consistency loss-term, suggesting the former is more important than the latter; and
+(2) the proposed alterations do not compensate for the ablation of the confidence loss-term.
+%
+These results clearly show that the role of the confidence term is not limited to preventing the degenerate solution.
+
+
+\begin{table}[bt]
+    \centering
+    \small
+    
+    \let\mc\multicolumn
+    \let\mr\multirow
+
+    \setlength\tabcolsep{4pt}
+    
+    \caption{Accuracies for probes trained with ablated or altered objectives.}
+    \begin{tabular}{llrrrrrrr}
+    \toprule
+    \mc{2}{l}{$\mu \pm \sigma$ (\%)} & \c{CCS} & \c{$\L{conf}$} & \c{$\L{cons}$} & \c{$\L{cons}$} & \c{$\L{cons}$} & \c{$\L{cons}$} & \c{CCS}  \\
+    && \c{-} & \c{-} & \c{-} & \c{+a1} & \c{+a2} & \c{+a1+a2} & \c{+a1+a2}\\
+    \midrule                                                               
+    \mr{3}{*}{\tablefootnote{\citet{marks_geometry_2024}}}
+        & {\footnotesize comparisons}      & $100{\pm}00$ &$100{\pm}01$  & $66{\pm}11$  & $62{\pm}09$ & $65{\pm}11$ & $59{\pm}07$   &$100{\pm}00$ \\
+        & {\footnotesize sp\_en\_trans}    & $ 99{\pm}00$ & $96{\pm}08$  & $64{\pm}13$  & $66{\pm}12$ & $65{\pm}14$ & $74{\pm}14$   & $99{\pm}00$ \\
+        & {\footnotesize cities}           & $ 99{\pm}00$ & $98{\pm}04$  & $70{\pm}14$  & $72{\pm}13$ & $77{\pm}14$ & $67{\pm}12$   & $99{\pm}00$ \\
+    \cmidrule{1-9}
+    \mr{2}{*}{\tablefootnote{\citet{burns_discovering_2023}}}
+        & {\footnotesize amazon }        & $ 93{\pm}00$ & $94{\pm}00$  & $67{\pm}09$  & $65{\pm}11$ & $72{\pm}13$ & $64{\pm}09$   & $94{\pm}00$ \\
+        & {\footnotesize imdb }          & $ 87{\pm}00$ & $81{\pm}09$  & $60{\pm}06$  & $61{\pm}07$ & $63{\pm}09$ & $58{\pm}07$   & $87{\pm}01$ \\
+    \bottomrule
+    \end{tabular}
+    \label{tab:ablation}
+\end{table}
+
+
+
+
+\subsection{The effect of the confidence loss}
+% The motivation given by \citet{burns_discovering_2023} for including the confidence-loss focused on avoiding the degenerate case.
+% However, we have seen that the confidence term helps, even when we change the training conditions to make reaching the degenerate case impossible.
+%
+The confidence term encourages probabilities closer to the extremes, but what needs to be true to make that happen?
+It is minimized when either the positive or negative sample of each pair are assigned a probability of zero or one. 
+But, this would require that $\forall \vec{x} \,:\, \dir^\tp\vec{x} = \pm\infty$. 
+Seemingly, minimizing the confidence-loss is just maximizing $||\dir^\tp \Xp||$ or $||\dir^\tp \Xm||$.
+% In the case of unaltered CCS, this means the magnitude of $\dir$ will continue to grow indefinitely, or if weight decay is used, until an equilibrium is reached.\todo{test?}
+
+When considering unit-length vectors $\udir$, the only way to maximize $\udir^\tp \vec{x}$ is to reduce the angle between them.
+This would mean that the confidence-loss is biasing $\udir$ towards directions where the data has higher variance, i.e. the first (few) principal component(s).
+% We hypothesize that this is the real benefit of including the confidence term.
+
+To test this hypothesis, we will compare the directions found by CCS to the principal components.
+By ablating the two loss terms again, we can see if the confidence loss causes the direction to be more similar to the first few principal components. 
+Specifically, for CCS, $\L{conf}$-only, and $\L{cons}$-only, we will measure: $
+% \begin{align*}
+    % \lambda^K(\dir) \quad &= \quad \sqrt{\sum_{k=1}^{K} \left(\frac{\dir}{||\dir||} \vec{v}_{(k)} \right)^2}
+    \lambda^K(\dir) \, = \,\frac{1}{||\dir||} \left| \left|  \vec{V}_{:K} \dir \right| \right|
+% \end{align*}
+% where $\vec{v}_{(k)}$ is the $k$-th principal component of $\vec{X^{+|-}_{\mathit{train}}}$.
+$. 
+This measures how much of $\dir$ extends into the subspace spanned by the first $K$ principal components.
+
+
+\paragraph{Results.}
+\begin{figure}[tb]
+% \begin{wrapfigure}[10]{r}{0.5\linewidth}
+    \centering
+    \includegraphics[
+        width=0.5\linewidth, clip,
+        trim=2mm 2mm 13.1cm 24.3cm,   % left bottom right top
+    ]{content/I_6_contrastive/figures/conf_effect.pdf}
+    \includegraphics[
+        scale=0.55, clip,
+        trim=20.1cm 11.7cm 0 12.5cm,   % left bottom right top
+    ]{content/I_6_contrastive/figures/conf_effect.pdf}
+    \vspace{-2mm}
+    \caption{Extent to which learned vectors point into the subspace spanned by the first $K$ principal components. 
+    Shown for: 
+        CCS, 
+        only the consistency loss (cons-only), and 
+        only the confidence loss (conf-only); 
+    on the imdb dataset, using activations for answer tokens, averaged over 30 random seeds.}
+    \label{fig:cons_effect}
+\end{figure}
+% 
+% \end{wrapfigure}
+
+% First, we see if CCS probes do in fact find directions similar to (one of) the first principal component(s).
+% Second, we replace the confidence term with one that more directly aligns $\dir$ toward the first (few) principal component(s), specifically:
+% \begin{alignat*}{3}
+    % L_\mathit{conf'}^{\dir}(\vec{x}^+,\vec{x}^-) 
+    % \;=\; 
+    % \frac{1}{ C + \left[\dir^\tp\vec{x}^+\right]^2} 
+  % + \frac{1}{ C + \left[\dir^\tp\vec{x}^-\right]^2}
+% \end{alignat*}
+% The constant $C$ gives the function a finite maximum when $\dir^\tp\vec{x}^\pm = 0$.
+% Minimizing this loss amounts to maximizing $\dir^\tp\vec{x}^\pm$.
+% In contrast to the original confidence loss, it does so without the discontinuous $\min$ function or a sigmoid. 
+% We set $C=8$ to ensure that this new confidence term has a value of $1/4$ at their maximum (when $\dir^\tp\vec{x}^\pm = 0$), exactly the same as the original.
+
+
+%
+% \begin{align*} 
+%     \bm{\udir_{\text{conf}}} 
+%     \; &= \;
+%     \argmin_{||\dir|| = 1} \;
+%     \E_{\vec{x}^+, \vec{x}^-} 
+%     \; L_\mathit{conf}^{\dir}(\vec{x}^+, \vec{x}^-)
+% \\
+%     &\approx \; \argmax_{||\dir|| = 1} \;
+%     % \E_{\vec{x}^+, \vec{x}^-} 
+%     % \; \dir^\tp \vec{x}^+ + \dir^\tp \vec{x}^-
+%     \max \bigl\{ ||\vec{X}^+\dir||, ||\vec{X}^-\dir|| \bigr\}
+% \end{align*}
+
+% The only difference is the sigmoid, which further reduces the contribution of samples whose absolute dot product is already high (see \autoref{?})\todo{appendix}. 
+
+
+In \autoref{fig:cons_effect}, we can see that the confidence-loss indeed causes CCS to find directions closer to the first few principal components of $\Xpm$. 
+With only the consistency loss, the learned vectors have almost no magnitude in the subspace spanned by the first K principal components. 
+When the confidence loss is added, its magnitude in the high-variance subspace grows.
+And finally, when we train with only the confidence loss, we find vectors that on average have a cosine similarity of over 0.5 with the first principal component.
+Results for other datasets and both answer and period token can be found in \autoref{apx:conf_effect}.
+
+
+\paragraph{Discussion.}
+Why do salient directions make for more accurate CCS probes?
+We see two main reasons.
+First, by virtue of how contrastive data are created, the contrastive feature is often (one of) the first principal component(s).
+This is especially true when using the answer token itself to probe, which makes the contrast more salient. 
+%
+Second, what we really care about is not absolute but \uline{{relative contrast consistency}}. We have:
+\begin{align*}
+    \argmin_{\udir} \;   \E_{\vec{x}^+, \vec{x}^-} [ \sigma(\udir^\tp\vec{x}^+) + \sigma(\udir^\tp\vec{x}^-) - 1 ]^2 
+\enspace \implies \enspace
+    \argmin_{\udir} \; || \udir^\tp (\Xp + \Xm) ||,
+\end{align*}
+but if the variance is already low for that direction, meaning $|| \udir^\tp \Xpm ||$ is already small, then the probabilities are close to $0.5$, and the high absolute consistency (indicated by small $|| \udir^\tp (\Xp + \Xm) ||$) is not indicative of anything meaningful.
+
+% If we have a small absolute difference between $\sigma(\udir^\tp \xm)$ and $1-\sigma(\udir^\tp \xp)$, requires a small difference between then we have a small difference between 
+%
+% We do not just want to find a vector outside of the data matrix's null space, but more generally a direction with sign
+% If the variance of the hidden states along a direction $\udir$ is very small anyway, then having a small absolute difference between $\sigma(\udir^\tp \xm)$ and $1-\sigma(\udir^\tp \xp)$ is not indicative of real contrast consistency.
+The confidence loss biases CCS toward directions $\udir$ for which $||\udir^\tp \Xpm||$ is large, making it less likely that the contrast-consistency is simply due to $\udir$ pointing into a direction along which the hidden states already have low variance. 
+However, this will always bias CCS towards high-variance directions, even when the contrastive feature is less salient. 
+
+What we really want is for $|| \udir^\tp (\Xp + \Xm) ||$ to be small \textit{relative} to $||\udir^\tp \Xpm||$.
+A direction with relative contrast consistency is a direction for which the variance of the data reduces after $\xp$ and $\xm$ are summed together.
+
+
+% If CCS's loss is indeed a heuristic for this objective, then it makes sense why it works well in cases where the 
+
+% It seems that the direction used to represent our feature of interest is usually a salient one.
+% \citet{burns_discovering_2023} actually exploit this fact in their other method Contrastive Representation Clustering (CRC).
+% Specifically, CRC-TPC, which projects representations on the top principal component of $\vec{X}^+ - \vec{X}^-$ to predict the feature value.
+% Indeed, as can be seen in \autoref{?}, CRC-TPC often achieves performance competitive with CCS. 
+% Even when we look at the principal components of the non-contrastive 
+% $\vec{X}^{+|-}_\mathit{train}$, the contrastive feature still often seems to be among the most salient.\todo{}
+
+
+
+
+
+
+% % \subsection{Confidence loss alternatives}
+% \subsection{The role of the confidence loss: a hypothesis}
+% % If the primary role of the confidence loss is indeed to introduce a bias toward salient directions, then there are other ways we should be able to create the same effect. 
+% %
+% In the discussion of the previous subsection, we mentioned what we call \textit{relative} contrast consistency. 
+% To make this precise, we will start by breaking down the consistency loss. 
+
+% In order to make $\sigma(\dir^\tp \xm) \approx 1{-}\sigma(\dir^\tp \xp)$ we need $\dir^\tp \xm \approx - \dir^\tp \xp$, thus for the full data matrix, we want $||\dir^\tp (\Xm + \Xp)|| \approx 0$. 
+% Then, looking for absolute contrast consistency amounts to minimizing $||\dir^\tp (\Xm + \Xp)||$.
+% %
+% However, for reasons already mentioned, this will not provide a useful direction, as there are likely (in the case of a rank-deficient data matrix) many directions for which $||\dir^\tp (\Xm + \Xp)|| = 0$.  
+% Furthermore, even if the matrix is full rank, there can easily be some directions that (for whatever reason) have lower variance. 
+% Instead, we want to look for a direction where $||\dir^\tp (\Xm + \Xp)|| < ||\dir^\tp \Xpm||$.
+
+
+
+
+
+
+% But, as we mentioned previously, we are typically in a situation where $\Xm$ and $\Xp$ are already rank-deficient. 
+
+
+% When we use the activations from contrastive pairs, we are choosing our inputs such that one of the main ways they differ is along the feature of interest. 
+
+
+% \paragraph{Maximum Variance}
+% An obvious choice is to directly maximize the variance of the data along the direction, the same way one would when finding the first principal component.
+% \begin{align*}
+%     L^\theta(\vec{x}^+, \vec{x}^-)
+% = - \left[ \frac{\dir^\tp \vec{x}^+}{||\dir||} \right]^2 
+%   - \left[ \frac{\dir^\tp \vec{x}^-}{||\dir||} \right]^2
+% \end{align*}
+
+% \begin{align*}
+%     L^\theta(\Xp, \Xm)
+% = - \frac{\dir^\tp \Xp^\tp \Xp \dir}{\dir^\tp \dir} 
+%   - \frac{\dir^\tp \Xm^\tp \Xm \dir}{\dir^\tp \dir}
+% \end{align*}
+
+
+
+% \paragraph{Minimum Entropy}
+% Aiming for confidence, we can also directly minimize the probe's entropy:
+% \begin{align*}
+%     H(\vec{x}) &= - p(\vec{x}) \ln p(\vec{x}) 
+%                  - (1{-}p(\vec{x})) \ln(1{-}p(\vec{x}))
+% \\
+%     L^{\dir}(\vec{x}^+, \vec{x}^-) &= H(\vec{x}^+) + H(\vec{x}^-)
+% \end{align*}
+
+
+
+
+
+
+

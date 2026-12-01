@@ -1,0 +1,82 @@
+\input{content/II_7_cross_domain/tables/toxic_results}
+\input{content/II_7_cross_domain/tables/macro1_results}
+
+
+\section{Results}
+In this section, we present the results of our experiments.
+We first report the in-domain performance of the span detection methods. 
+Then we report the cross-domain performance and the relative drop compared to the in-domain results.
+
+
+\subsubsection{In-domain}\label{sec:in_domain_macr_results}
+Performance of the methods can be seen in \autoref{tab:in-domain-toxic-results} for the `ToxicOracle' setting, and in \autoref{tab:in-domain-macro-results} for the `ToxicInferred' setting.
+We observe similar patterns in both settings.
+For example, it is clear that in both cases in-domain performance is highest for the fine-tuned LMs, which matches results obtained in the shared task \citep{pavlopoulos_semeval-2021_2021}.
+The second best scores are achieved with the lexicons constructed from span-annotated training data.
+Existing lexicons do worse and are outperformed by the rationale extraction using Integrated Gradients.
+
+When comparing our results (\autoref{tab:in-domain-toxic-results}) to those obtained by \citet{zhu_hitsz-hlt_2021}, we see that our fine-tuned LMs and lexicon underperform theirs by several points (64.4 vs. 69.44 for the LMs and 59.8 vs. 65.0 for the lexicon). This could be because we did not clean the training data as they did or due to minor differences in training setup and lexicon construction.
+
+
+\subsubsection{Cross-domain}\label{sec:cross_domain_results} 
+The performance of the methods under cross-domain conditions can be seen in \autoref{tab:cross-domain-toxic-results} for the `ToxicOracle' setting and in \autoref{tab:cross-domain-macro-results} for the `ToxicInferred' setting.
+Contrary to the in-domain results, the fine-tuned LMs are outperformed by the \citet{wiegand_inducing_2018} lexicons in all cases.
+
+We calculate the ratio of cross-domain performance to in-domain performance (as measured by Toxic and Macro $F_1^+$ scores for the `ToxicOracle' and `ToxicInferred' settings, respectively).
+The performance of the constructed lexicons drops dramatically (to 34\% of the in-domain scores on average) resulting in them being ranked last in the cross-domain setup.
+The LMs retain more of their performance, but still drop to (on average) 50\%. The rationale extraction methods keep 62\% of their original performance on average.
+%
+Since the existing lexicons are not related to any domain, they do not lose any performance in the `ToxicOracle' setting.
+In the `ToxicInferred' setting the drop is small for `SemEval $\rightarrow$ HateXplain' (retaining 86\%) while losing substantial performance for `HateXplain $\rightarrow$ SemEval' (keeping only 56\%).
+The only reason these lexicons could perform worse in this setting is due to cross-domain application of the binary toxicity classifier, suggesting that the classifier transfers much better in one direction than the other.
+
+
+
+
+\section{Error Analysis}\label{sec:error_analysis}
+We analyze and compare the types of errors made by each of the methods. 
+We take inspiration from \citet{van_aken_challenges_2018} who perform a detailed error analysis where they classify errors by their type.
+%
+We analyze prediction errors made by the best performing variant of each method. 
+By selecting the best methods we analyze the best case scenario for each approach.
+The errors are sampled such that we have guaranteed representation for every combination of high and low precision and recall (see \autoref{apx:sec:error_analysis_details} for details).
+We sample 75 errors for each method on each dataset (225 per dataset, 450 total).
+%
+We identify a number of error classes, where each contains either false negatives (FN) or false positives (FP).
+Four classes and three aggregations can be seen with their prevalence for each method and dataset in \autoref{tab:error_analysis_results}.
+
+\subsubsection{Doubtful Labels}
+Likely due to the subjective nature of this task, the number of errors classified as having a doubtful label was quite high. 
+In total, 40.9\% of the sampled HateXplain errors, and 23.5\% of the sampled SemEval  errors had a doubtful label.
+This is in line with analyses done for message-level detection \citep{markov_ensemble_2022}.
+
+%
+\subsubsection{False Negatives}
+The language model has the lowest false negative rate for HateXplain, but for the SemEval dataset the lexicon-based span prediction has the lowest false negative rate. 
+%
+The \texttt{FN-explicit} class indicates what proportion of false negatives involved explicitly toxic words (e.g.,  ``nonsensical aussie \textbf{retarded} babbles'').
+The class was applied to any prediction that involved not predicting a word despite it being explicitly toxic.
+On both datasets, these kinds of errors were most common for the rationale extraction method, and least common for the lexicon-based predictions. 
+The latter was expected since these lexicons are created specifically to cover explicitly toxic words.
+%
+We also tracked what we call subword errors, which are span predictions that do not cover a word entirely. 
+The \texttt{FN-subword-morph} class was applied to any erroneous spans from which a morphologically relevant part was missing.
+For example: ``\dots what \textbf{stupid}ity and arrogance \dots'' (predicted span in bold).
+These errors were most prevalent among the lexicon-based predictions. 
+This is due to the lexicons being applied by finding exact matches without taking into account affixes.
+%
+
+\subsubsection{False Positives}
+The overall false positive rate is the lowest for the rationale extraction method on both datasets, and is high for the lexicons and LMs.
+A high false positive rate for LMs is in line with previous findings on message-level toxicity detection \citep{markov_improving_2021}. 
+For the lexicon the high rate can be explained by the high rate of \texttt{FP-subword-toxic} errors.
+That class tracks false positives where one of the spans is an explicitly toxic word, but inside a non-toxic word, for example, the words `ho' and `lame' being marked in: ``\dots that I some\textbf{ho}w b\textbf{lame} him \dots''.
+This happens often for the lexicon predictions, because it looks for any matches with the lexicon's entries.
+%
+We also included \texttt{FP-target}, which is a false positive of a target group, for example: ``\dots \textbf{republican} you are not welcome here \dots''.
+This error type is quite rare, but more common for the fine-tuned LMs.
+
+
+
+\input{content/II_7_cross_domain/tables/error_analysis_results}
+

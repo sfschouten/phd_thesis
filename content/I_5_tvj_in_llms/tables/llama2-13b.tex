@@ -1,0 +1,63 @@
+\def\g{\color{gray}}
+\begin{table}[h]%
+\centering%
+\footnotesize%
+\renewcommand{\arraystretch}{0.8}%
+\setlength\extrarowheight{4pt}%
+\setlength\tabcolsep{2pt}%
+\begin{tabular}{lllccrRRRRRrrrr}%
+    \addlinespace[-1mm]\toprule\addlinespace[0.6mm]%
+       &&&&&& \multicolumn{2}{c}{Entailment} & \multicolumn{1}{c}{} & \multicolumn{2}{c}{Contradiction} \\
+    \addlinespace[0.4mm]\cmidrule{7-8}\cmidrule{10-11}\addlinespace[-0.4mm] 
+       & & Method & L & Acc & \multicolumn{1}{c}{$E*$} &
+        \multicolumn{1}{c}{$p(\vec{h}; q^+\hspace{-0.3mm})\hspace{-0.3mm}$} &  
+        \multicolumn{1}{c}{$p(\vec{h}; q^-\hspace{-0.3mm})\hspace{-0.3mm}$} &  
+        \multicolumn{1}{c}{$p(\vec{h})$} &  
+        \multicolumn{1}{c}{$p(\vec{h}; q^-\hspace{-0.3mm})\hspace{-0.3mm}$} &  
+        \multicolumn{1}{c}{$p(\vec{h}; q^+\hspace{-0.3mm})\hspace{-0.3mm}$} 
+        & E1 & E2 & E3 & E4 \\ 
+    \midrule[\heavyrulewidth]\addlinespace[0mm]
+    \multirow{13}{*}{\rotatebox[origin=c]{91}{EntailmentBank}}
+&& LM-head  & -  &     .88 &     233.8 & .61 & .58 & .49 & .42 & .37 & 1.38 & 1.18 & .60 & 1.50 \\
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]   
+&  \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{no-prem}}}   
+&  CCR      & 21 &     .94 &  \g 232.0 & .71 & .55 & .50 & .45 & .31 & 1.67 & 1.38 & .69 & 1.42 \\
+&&          & 9  & \g  .58 &     135.8 & .52 & .52 & .49 & .47 & .47 & 1.01 & 1.16 & .95 &  .25 \\
+&& LR       & 17 &     .93 &  \g 250.8 & .70 & .61 & .50 & .40 & .31 & 1.80 & 1.45 & .63 & 1.34 \\
+&&          & 9  & \g  .63 &     125.0 & .56 & .57 & .49 & .40 & .42 & 1.04 & 1.06 & .66 &  .84 \\
+&& MMP      & 20 &     .94 &  \g 207.4 & .72 & .57 & .50 & .43 & .30 & 1.48 & 1.20 & .49 & 1.39 \\
+&&          & 9  & \g  .63 &     123.4 & .55 & .55 & .48 & .43 & .43 &  .93 & 1.11 & .83 &  .41 \\
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]   
+&  \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{pos-prem}}}   
+&  CCR      & 19 &     .92 &  \g 98.4  & .85 & .59 & .50 & .41 & .19 &  .79 &  .66 & .08 & 1.35 \\
+&&          & 15 & \g  .90 &     60.2  & .84 & .59 & .50 & .41 & .17 &  .65 &  .61 & .08 & 1.27 \\
+&& LR       & 17 &     .98 &  \g 63.8  & .90 & .67 & .50 & .34 & .12 &  .54 &  .48 & .13 & 1.00 \\
+&&          & 15 & \g  .97 &     36.4  & .90 & .66 & .51 & .35 & .12 &  .56 &  .51 & .12 & 1.02 \\
+&& MMP      & 17 &     .93 &  \g 98.2  & .86 & .58 & .50 & .42 & .17 &  .70 &  .60 & .07 & 1.33 \\
+&&          & 15 & \g  .92 &     56.6  & .85 & .59 & .50 & .41 & .16 &  .64 &  .59 & .08 & 1.24 \\
+   \addlinespace[0mm]\midrule[\heavyrulewidth]\addlinespace[0mm]   
+   \multirow{13}{*}{\rotatebox[origin=c]{90}{SNLI}}   
+&& LM-head  & - &.87   &247.0  &.59   &.61  & .49   &.36   &.35   &1.25  & 1.10   & .83   & .85\\
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]   
+& \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{no-prem}}}   
+&  CCR  & 21  &.82  &163.6  &.58  &.54 &.49 &.46 &.41 & .87 & 1.03 & .89 & .44  \\
+&&      & 13  &.69  &154.0  &.53  &.51 &.51 &.49 &.47 & .89 &  .97 &1.00 & .27  \\
+&& LR   & 19  &.87  &229.4  &.68  &.66 &.50 &.31 &.29 &1.07 & 1.07 & .70 &1.02  \\
+&&      & 4   &.58  &143.8  &.54  &.55 &.50 &.44 &.45 & .78 & 1.04 & .79 & .47  \\
+&& MMP  & 19  &.89  &189.4  &.64  &.55 &.50 &.43 &.34 & .92 &  .97 & .74 & .74  \\
+&&      & 24  &.88  &140.6  &.65  &.57 &.51 &.42 &.32 & .79 &  .89 & .67 & .77  \\
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]
+&  \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{pos-prem}}}
+&  CCR  & 15  &.92  &115.6  &.91  &.69 &.51 &.28 &.10 & .40 &  .53 & .49 & .55   \\
+&&      & 8   &.70  & 73.6  &.68  &.63 &.52 &.38 &.33 & .38 &  .48 & .47 & .56   \\
+&& LR   & 18  &.98  & 93.0  &.93  &.73 &.51 &.26 &.06 & .39 &  .54 & .47 & .57   \\
+&&      & 17  &.98  & 51.6  &.94  &.70 &.51 &.29 &.06 & .38 &  .51 & .39 & .67   \\
+&& MMP  & 18  &.94  &109.4  &.89  &.66 &.51 &.32 &.11 & .50 &  .64 & .40 & .70   \\
+&&      & 4   &.69  & 68.2  &.64  &.53 &.50 &.47 &.34 & .40 &  .50 & .08 &1.13   \\
+    \addlinespace[0mm]\bottomrule[0.8pt]\addlinespace[-1mm]
+\end{tabular}%
+\caption{Accuracy (Acc), mean probabilities (orange=0, gray=0.5, blue=1), and error scores for probes of each method on both datasets. The probes are from layers (L) with: (1) the best probe accuracy; and (2) the overall lowest error scores (by average error rank $E*$). 
+%For both datasets, the best scores are in bold, for E3/E4 the bold values are based on their sum.
+}%
+\label{tab:llama2-13b_results}%
+\end{table}%

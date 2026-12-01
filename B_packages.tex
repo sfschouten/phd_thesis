@@ -1,0 +1,180 @@
+% Load packages and configure them
+
+
+% BIBLATEX
+\usepackage[
+    backend=biber,
+    style=authoryear-icomp,
+    maxcitenames=1,
+    maxbibnames=4,
+    mincitenames=1,
+    uniquename=false,
+    uniquelist=false,
+    pluralothers=true,
+    giveninits=true,
+    hyperref=manual,
+    backref=true,
+    backrefstyle=all+,
+    % idemtracker=true,,
+]{biblatex}
+
+\DeclareNameAlias{sortname}{family-given}
+\DeclareNameAlias{author}{family-given}
+
+
+\addbibresource{bibliography/ICML.bib}
+\addbibresource{bibliography/NeurIPS.bib}
+\addbibresource{bibliography/ICLR.bib}
+\addbibresource{bibliography/CEUR-WS.bib}
+\addbibresource{bibliography/ACL.bib}
+\addbibresource{bibliography/references.bib}
+
+
+
+\usepackage[
+    final           % include images even in draft mode
+]{graphicx}
+
+
+
+\usepackage[
+    draft=false,
+    colorlinks=false,
+    hyperfootnotes=true,
+]{hyperref}
+
+
+\ifprint
+  \hypersetup{hidelinks} % no colored boxes/links in print
+\fi
+
+
+\BiblatexManualHyperrefOn
+
+
+\usepackage{bookmark}
+
+
+% customizable quotes
+\usepackage[vskip=2pt]{quoting}
+
+
+% TODO notes
+\ifdraftdoc
+    \usepackage{todonotes}
+\else
+    \usepackage[disable]{todonotes}
+\fi
+
+
+% customizable itemizations/enumerations
+\usepackage[inline]{enumitem}
+% \usepackage{enumitem}
+
+
+
+% for better underline
+\usepackage[normalem]{ulem}
+\usepackage{contour} % for custom uline command
+
+
+
+% pretty tables
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{tabu}
+
+
+\usepackage{longtable}
+
+
+
+% To allow for cell coloring
+\usepackage{colortbl} % <-- also imports xcolor
+% To check if macro argument is a number (\IfDecimal)
+\usepackage{xstring}
+% To process macro arguments
+\usepackage{stringstrings}
+% "collect contents of a tabular cell as argument to a macro"
+\usepackage{collcell}
+
+
+% Wrapped figures and tables
+\usepackage{wrapfig}
+
+
+% for \FloatBarrier
+\usepackage{placeins}
+
+
+% Sub- figures and tables 
+\usepackage{subcaption}
+
+
+% sidewaysfigure 
+\usepackage{rotating}
+
+
+% needs to occur after 'rotating' 
+\usepackage{tablefootnote}
+
+
+
+
+
+% Plots
+% \usepackage{xcolor}
+%\usepackage{tikz}
+\usepackage{pgfplots}
+
+
+
+\usepackage[final]{listings}
+
+
+
+% Maths notation
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{mathtools}
+\usepackage{stackengine}
+\stackMath
+
+
+% Theorems (only used for definition)
+\usepackage{amsthm}
+
+
+
+\usepackage{ragged2e}
+
+
+
+% colored boxes 
+\usepackage[most]{tcolorbox}
+
+
+
+% To have endnotes
+\usepackage{enotez}
+
+
+
+
+\usepackage{lipsum}
+
+
+
+\usepackage{fltrace}
+\tracefloats
+
+
+\usepackage{newfloat}
+
+\usepackage[T1]{fontenc}
+\usepackage{minted}
+
+

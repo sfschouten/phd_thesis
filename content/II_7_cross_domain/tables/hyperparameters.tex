@@ -1,0 +1,95 @@
+\begin{table}[h!]
+\small
+\caption{Best sets of hyper-parameters when fine-tuning for Macro $F_1^+$ for each model on both datasets. `Fill-chars' is a hyper-parameter described in \autoref{sec:method-agnostic-hyper-parameter}.}
+%
+%
+\begin{subtable}[htbp]{\textwidth}\centering
+%
+\caption{Lexicons. The method-specific parameters are described in \autoref{sec:lexicon-hyper-parameters}, with `Min-occ' giving the minimum occurrences required for inclusion in the lexicon. }
+\vspace{-1mm}
+%
+\setlength{\tabcolsep}{1pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+    \toprule
+    \multirow{2}{*}{Prop-binary}
+        &           &  \multicolumn{3}{l}{HateXplain}  & & \multicolumn{3}{l}{SemEval}  \\ 
+    \cmidrule(r){3-5} \cmidrule(){7-9} 
+        &           & Fill-chars & Min-occ. & $\theta$  &  & Fill-chars & Min-occ. & $\theta$ \\ 
+    \midrule
+    \multirow{5}{*}{True}
+        & Constr.   &  0          & 7\enspace     & 0.5      &  & 1           & 11\enspace    & 0.35     \\
+        & HurtLex.c &  0          & -\enspace     & -        &  & 0           & -\enspace     & -        \\
+        & HurtLex.i &  0          & -\enspace     & -        &  & 0           & -\enspace     & -        \\
+        & Wiegand.b &  0          & -\enspace     & -        &  & 0           & -\enspace     & -        \\
+        & Wiegand.e &  0          & -\enspace     & -        &  & 0           & -\enspace     & -        \\ 
+    \midrule
+    \multirow{5}{*}{False}
+        & Constr.   &  0          & 5\enspace     & 0.85     &  & 1           & 11\enspace    & 0.5      \\
+        & HurtLex.c &  0          & -\enspace     & -        &  & 0           & -\enspace     & -        \\
+        & HurtLex.i &  0          & -\enspace     & -        &  & 0           & -\enspace     & -        \\
+        & Wiegand.b &  0          & -\enspace     & -        &  & 0           & -\enspace     & -        \\
+        & Wiegand.e &  0          & -\enspace     & -        &  & 0           & -\enspace     & -        \\ 
+    \bottomrule
+\end{tabular}
+\end{subtable}
+%
+%
+%
+\begin{subtable}[htbp]{\textwidth}\centering
+%
+\vspace{3mm}
+\caption{Rationale Extraction. Method-specific parameters described in \autoref{sec:rationale-extraction-hyper-parameters}}
+\vspace{-1mm}
+%
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    \multirow{2}{*}{Prop-binary}
+        &            & \multicolumn{2}{l}{HateXplain} &  & \multicolumn{2}{l}{SemEval}   \\ 
+    \cmidrule(r){3-4} \cmidrule(){5-7} 
+        &            & Fill-chars & Threshold         &  & Fill-chars & Threshold        \\ 
+    \midrule
+    \multirow{4}{*}{True}
+        & Saliency  \;& 0          & .055              &  & 0          & .081             \\
+        & Int. Grad.\;& 0          & .081              &  & 1          & .133             \\
+        & DeepLIFT  \;& 9999       & .133              &  & 0          & .133             \\
+        & LIME      \;& 0          & .133              &  & 0          & .264             \\ 
+    \midrule
+    \multirow{4}{*}{False}
+        & Saliency  \;& 0          & .107              &  & 1          & .133             \\
+        & Int. Grad.\;& 0          & .238              &  & 0          & .474             \\
+        & DeepLIFT  \;& 9999       & .290              &  & 0          & .317             \\
+        & LIME      \;& 9999       & .500              &  & 0          & .500             \\ 
+    \bottomrule
+\end{tabular}
+\end{subtable}
+%
+%
+%
+%
+\begin{subtable}[htbp]{\textwidth}\centering
+%
+\vspace{3mm}
+\caption{Fine-tuned Language Models.}
+\vspace{-1mm}
+%
+\setlength{\tabcolsep}{7.7pt}
+\begin{tabular}{@{}llrrr@{}}
+    \toprule
+    \multirow{2}{*}{Prop-binary}
+        &          & \multicolumn{1}{l}{HateXplain} &  & \multicolumn{1}{l}{SemEval} \\ 
+    \cmidrule(r){3-3} \cmidrule(){5-5} 
+        &          & Fill-chars    &                      & Fill-chars  \\ 
+    \midrule
+    \multirow{2}{*}{True}
+        & BERT     &  0            &                      &  1           \\
+        & BERT+CRF &  0            &                      &  1           \\ 
+    \midrule
+    \multirow{2}{*}{False}
+        & BERT     &  0            &                      &  1           \\
+        & BERT+CRF &  0            &                      &  1           \\ 
+    \bottomrule
+\end{tabular}
+\end{subtable}
+%
+\end{table}

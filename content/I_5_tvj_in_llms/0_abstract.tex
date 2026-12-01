@@ -1,0 +1,21 @@
+\chapter{Truth-value Judgment in Language Models}
+\label{chp:tvj_in_llms}
+
+\section*{Abstract}
+% general motivation
+Recent work has demonstrated that the latent spaces of large language models (LLMs) contain directions predictive of the truth of sentences.
+% problem formulation
+Multiple methods recover such directions and build probes that are described as uncovering a model's ``knowledge'' or ``beliefs''.
+% proposal
+We investigate this phenomenon, looking closely at the impact of \textit{context} on the probes.
+Our experiments establish where in the LLM the probe's predictions are (most) sensitive to the presence of related sentences, and how to best characterize this kind of sensitivity.
+% method
+We do so by measuring different types of consistency errors that occur after probing an LLM whose inputs consist of hypotheses preceded by (negated) supporting and contradicting sentences.
+We also perform a causal intervention experiment, investigating whether moving the representation of a premise along these \textit{truth-value directions} influences the position of an entailed or contradicted sentence along that same direction.
+% results
+We find that the probes we test are generally context sensitive, but that contexts which should not affect the truth often still impact the probe outputs.
+% Our experiments suggest that in earlier layers the context is assumed to be true, whereas in later layers the LLM's degree of belief in the premise plays a larger role.
+Our experiments show that the error types depend on the layer, the model, and the kind of data.
+Finally, our results suggest that truth-value directions are causal mediators in the inference process that incorporates in-context information.
+
+

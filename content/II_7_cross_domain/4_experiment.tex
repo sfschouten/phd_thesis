@@ -1,0 +1,83 @@
+\section{Experimental Details}\label{sec:experiments}
+% All the details needed for reproduction
+
+Our main experimental contribution is the systematic evaluation of methods for the prediction of toxic spans in a cross-domain setting. 
+Each of our methods is evaluated both under in-domain and cross-domain conditions.
+
+
+\subsection{Datasets}
+Our experiments are carried out using two datasets annotated for toxic spans. 
+Their similarities and differences are described below.
+
+\paragraph{SemEval-2021 Task 5} \citep{pavlopoulos_semeval-2021_2021}. This shared task introduced a dataset of toxic samples, based on a subset of the Civil Comments dataset, and annotated for toxic spans. 
+In the campaign, annotators were asked to ``Extract the toxic word sequences (spans) of the comment [\dots], by highlighting each such span''. 
+The inter-annotator agreement was ``moderate'', with the lowest observed Cohen's Kappa being $0.55$.
+
+\paragraph{HateXplain} \citep{mathew_hatexplain_2021}. This dataset consists of posts from the social media platforms Twitter and Gab. Besides the message-level toxicity annotations, the annotators were also asked to ``highlight the rationales that could justify the final class.'' No inter-annotator agreement is reported for the span annotations.
+
+
+\input{content/II_7_cross_domain/tables/datasets}
+
+
+
+\par\vspace*{\beforeparaskip}\noindent
+In \autoref{tab:dataset_balance}, one can see that  both datasets have toxic samples annotated with toxic spans. 
+However, the SemEval data does not include any non-toxic samples.
+Furthermore, both datasets have some toxic samples without any spans (6.1\% and 1.8\%,  respectively). 
+For both datasets this could either indicate that the annotators disagreed on which characters/tokens were toxic (final annotation was decided by a majority vote) or that the annotators agreed that, despite the sample being toxic, there is no specific span that is responsible for the toxicity of the message (implicit toxicity).
+
+
+In order to perform the evaluation in the `ToxicInferred' setting, we train a binary toxicity classifier.
+To make this possible on the SemEval dataset, we supplemented the data with non-toxic samples from the same Civil Comments data that the original dataset is based on.
+In line with the requirements used for collecting the SemEval data, we take comments that were marked non-toxic by a majority of at least three raters.
+We randomly sample from the eligible comments until we have as many non-toxic as toxic messages.
+
+
+\subsection{Implementation Details}
+We use BERT-base \citep{devlin_bert_2019} in the following three cases. 
+After fine-tuning for binary toxicity classification we use it (1) as the model to which we apply rationale extraction and (2) for the binary toxicity predictions that are required for the `ToxicInferred' setting. 
+Finally, we also fine-tune BERT directly for toxic spans detection, including a variant with a final Conditional Random Fields (CRF) layer \citep{lafferty_conditional_2001}.
+We choose BERT because \citet{zhu_hitsz-hlt_2021} used it to obtain state-of-the-art performance in the SemEval 2021 shared task \citep{pavlopoulos_semeval-2021_2021}.
+
+
+\subsection{Hyper-parameter Search}
+We first evaluate each combination of hyper-parameters with the same dataset used for training and evaluation (in-domain). 
+The training and evaluation are done on the canonical training and development splits, respectively.
+%
+To perform the hyper-parameter tuning, we select the set of hyper-parameter values with the best in-domain performance.
+These are then used to evaluate on the test splits of both the same dataset (in-domain) and cross-domain dataset.
+
+
+\subsubsection{Method-agnostic}\label{sec:method-agnostic-hyper-parameter}
+We include one hyper-parameter that influences the way in which the predicted spans are evaluated, determining how close together different spans are allowed to be. 
+This process merges any two spans that are at most $n$ characters apart, which may be beneficial for each of the methods, since none of them predicts white space between tokens as toxic (the lexicons just match the words, while the other two methods use BERT tokenization which removes white space characters).
+The grid-search values are $n \in \{ 0, 1, 9\,999\}$\punctfootnote[.][0.5]{A value of $9\,999$ is added to join all spans together, never allowing more than one span.}
+
+
+\subsubsection{Lexicons}\label{sec:lexicon-hyper-parameters}
+We evaluate both constructed and existing lexicons.
+%
+The existing lexicons we use are HurtLex \citep{bassignana_hurtlex_2018} and the lexicon published by \citet{wiegand_inducing_2018}.
+Both lexicons come in two differently sized variants: `conservative' and `inclusive' for HurtLex, and `base' and `expanded' for \citet{wiegand_inducing_2018}.
+We refer to these as HurtLex.c, HurtLex.i, Wiegand.b, and Wiegand.e.
+%
+The constructed lexicons have method-specific hyper-parameters. 
+The first is the threshold $\theta$ that sets the minimum toxicity score required for a word to enter the lexicon (see \autoref{sec:method:lexicon}). 
+The second is the minimum number of occurrences of words in the dataset (min\_occ). 
+We thereby exclude words that occur so infrequently that we cannot accurately measure their toxicity. 
+Values included in the search are:
+$\{0, 0.05, \dots, 1\}$ for the value of $\theta$, and $\{ 1, 3, 5, 7, 11 \}$ for the value of the minimum number of occurrences.
+
+\subsubsection{Rationales}\label{sec:rationale-extraction-hyper-parameters}
+We include the following four input attribution methods in our experiments: Saliency \citep{shrikumar_learning_2017}, Integrated Gradients \citep{sundararajan_axiomatic_2017}, DeepLIFT \citep{simonyan_deep_2014}, and LIME \citep{ribeiro_why_2016}.
+Each method works by generating scores that indicate the relative importance of the input tokens. 
+Following \citet{plucinski_ghost_2021}, we rescale the scores to sum up to 1.
+The threshold that the score must exceed in order to be predicted as toxic is a hyper-parameter that we tune. 
+Values included in the search for the threshold are $\{-0.05, -0.025, \dots, 0.5\}$.
+
+
+
+\subsubsection{Language Models}
+The hyper-parameters specific to the language models such as learning rate, dropout, etc. are left to their default values\punctfootnote[.][0.5]{See \url{https://huggingface.co/bert-base-cased/blob/main/config.json}}
+
+

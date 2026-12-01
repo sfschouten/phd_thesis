@@ -1,0 +1,28 @@
+\begin{table}[bthp]
+\centering
+\setlength{\tabcolsep}{1pt}
+\small
+
+\caption{The results of the error analysis, showing the prevalence of each class (rows) for every method on each dataset (columns). 
+Last three rows show aggregates, with percentage of errors that had any of the subword classes, false negative classes, or false positive classes.
+List of classes included in the aggregates can be found in \autoref{apx:sec:error_analysis_details}.}
+
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+   & \mc{3}{c}{SemEval $\rightarrow$ HateXplain} &  & \mc{3}{c}{HateXplain $\rightarrow$ SemEval} \\ 
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}
+    & \mc{1}{c}{Lexicon}& \mc{1}{c}{Rationale} & \mc{1}{c}{LM} &  & \mc{1}{c}{Lexicon} & \mc{1}{c}{Rationale} & \mc{1}{c}{LM} \\ 
+    & \mc{1}{c}{(Wiegand.b)}& \mc{1}{c}{(Saliency)} & \mc{1}{c}{(BERT)} &  & \mc{1}{c}{(Wiegand.e)} & \mc{1}{c}{(Int.Grad.)} & \mc{1}{c}{(BERT)} \\ 
+\midrule
+\texttt{FN-explicit}             & 19.6\%         & 36.5\%           & 21.4\%           &  & 1.7\%          & 37.3\%           & 32.3\%   \\
+\texttt{FN-subword-morph}        & 34.5\%         & 4.9\%            & 0.0\%            &  & 11.9\%         & 4.0\%            & 0.0\%    \\
+\texttt{FP-subword-toxic}        & 5.5\%          & 2.1\%            & 0.8\%            &  & 31.1\%         & 0.9\%            & 3.6\%    \\
+\texttt{FP-target}               & 0.0\%          & 3.1\%            & 5.5\%            &  & 0.7\%          & 0.6\%            & 2.2\%    \\
+\midrule
+\texttt{*-subword-*}             & 16.7\%         & 16.3\%           & 2.5\%            &  & 66.5\%         & 10.2\%           & 12.0\%   \\ 
+\texttt{FN-*}                    & 59.9\%         & 56.5\%           & 48.1\%           &  & 23.6\%         & 60.4\%           & 52.6\%   \\
+\texttt{FP-*}                    & 32.5\%         & 22.3\%           & 48.2\%           &  & 76.8\%         & 25.9\%           & 60.9\%   \\
+\bottomrule
+\end{tabular}
+\label{tab:error_analysis_results}
+\end{table}

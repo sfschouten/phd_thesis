@@ -1,0 +1,53 @@
+
+\section{Introduction}
+
+% === point out problem (with example) === 
+Language that communicates hateful, derogatory, or offensive ideas (hereafter, \textit{toxic language}) is generally undesirable, and needs to be detected and addressed to improve online spaces.
+Some toxicity is expressed explicitly, making it easier to identify. 
+More challenging is toxicity that is conveyed implicitly. 
+What counts as an instance of implicit toxicity can be subjective, for example, because different people can read the same text as implying different things. 
+Additionally, some implications intended by the author might only be obvious with the appropriate context. 
+Cultural, situational and discourse context may all be necessary to properly identify the plausible toxic implications of a text.
+
+
+% === explain why problem is important ===
+Widespread use of social media has greatly increased the need for automating the detection of toxic language.
+Such language can harm individuals and communities, perpetuate stereotypes, and incite violence. 
+Detecting and limiting such language is crucial to the usability and inclusivity of online spaces. 
+%
+A critical aspect of toxic language detection is \emph{explainability}. 
+With machine learning systems' involvement in content moderation, understanding their decisions is of great importance. 
+Explainability not only helps to improve trust and transparency but also ensures that these systems can be audited and improved. 
+Without explanations, both users and moderators may find it challenging to understand why content is flagged, possibly leading to misjudgments and lack of accountability \citep{nguyen_towards_2023}.
+
+
+
+
+
+% % % % % % % % % % % % % % % % % % % %
+%    our approach / contribution      %
+% % % % % % % % % % % % % % % % % % % %
+In this position paper, we analyze popular approaches to explainable toxic language detection, identifying aspects that can be improved.
+To address these concerns, we propose \textit{toxic reasoning}, which requires giving the \textit{reasons} why text is toxic. 
+We argue that categories of toxic language should be defined in terms of what is being communicated, and create a toxic reasoning \textit{schema} to help operationalize this task.
+%
+This schema includes two main traits: 
+(i) the core content of what is implied, and 
+(ii) the attitudes of relevant stakeholders towards that content. 
+For example, a statement such as 
+\textit{``all jews should be evicted from white countries''}%
+\footnote{from Implicit Hate Corpus \citep[IHC;][]{elsherief_latent_2021}}
+can be broken down into (i) a proposition `all jews are evicted from white countries', and (ii) the author's preference (or desire) towards this proposition. 
+% In this case, the author's preference is communicated by the modal `should', but can also be communicated much more subtly.
+% Our method ensures that each sample's classification can be explained in terms of these two traits. %, by first predicting the implications and attitudes and only then deciding on the (kind of) toxicity.
+%
+We believe that, through the toxic reasoning schema, we can explain most toxic narratives by characterizing what is conveyed, while still allowing a mapping to existing categories of toxic language.
+%  While we cannot remove all sources of subjectivity, there are some choices we can make, that limit the subjectivity 
+
+The remainder of the paper is organized as follows. 
+In \autoref{sec:detection_overview}, we give a brief overview of the toxic language detection task. 
+This is followed by an analysis of the definitions used for categories of toxic language in the literature, in \autoref{sec:definitions}.
+\autoref{sec:toxic_spans} investigates the use of toxic spans, and 
+identifies difficulties that arise when spans are used for implicit toxic language.
+Then, in \autoref{sec:task}, we give a detailed description of toxic reasoning and our schema, explaining how they overcome the limitations identified in the previous two sections.
+Next, we explain how existing toxic language categories can be explained by our schema, by providing a mapping between the two (\autoref{sec:mapping}). 

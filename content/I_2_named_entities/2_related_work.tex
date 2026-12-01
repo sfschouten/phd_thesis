@@ -1,0 +1,28 @@
+\section{Related Work}
+
+The use of news articles to study the interaction of entities and topics is not new. 
+\citet{newman_analyzing_2006} mention that ``news articles are ideal because they have the primary purpose of conveying information about who, what, when and where.'' We use them for the same reason, but focus on studying the entity representations in recent language models.
+
+Previous investigations into the representation of entities in language models have come from various directions.
+%
+%Investigating Entity Knowledge in BERT with Simple Neural End-To-End Entity Linking
+\citet{broscheit_investigating_2019} investigates entity knowledge in pre-trained BERT through entity linking. They frame entity linking as a token classification problem over the entire vocabulary of 700K entities, thereby solving mention detection, candidate generation, and entity disambiguation simultaneously. When trained with BERT's weights frozen this method still obtains decent F1 scores (67.8 versus SotA of 85.8 by \cite{zhang_entqa_2022}) on the AIDA benchmark \citep{hoffart_robust_2011}. This indicates that BERT already assigns representations that are sufficiently distinct for entity linking to a lot of the entity tokens.
+We expect that this distinctness does not necessarily imply that entities are really treated by the model as individuals. Thus, we directly investigate the degree to which these entity representations are interchangeable.
+%
+%Probing for Referential Information in Language Models
+\citet{sorodoc_probing_2020} study whether pre-trained language models capture information helpful with the resolution of pronominal anaphora. 
+They hypothesize that the model will learn helpful grammatical properties, but not semantic-referential information.
+To test this hypothesis they train diagnostic models and analyze how their performance varies as the variables of interest change.
+Their evidence suggests that language models do in fact learn some referential aspects, but that they are still much better at grammar.
+We also investigate the presence of semantic properties in representations of entities, but do so with different methods and include models that have been fine-tuned.
+%Furthermore, our methodology investigates entity representations in the context of text classification rather than coreference resolution.
+%
+% Do Judge an Entity by Its Name! Entity Typing Using Language Models
+\citet{biswas_judge_2021} use entity embeddings obtained from various language models to classify entities as one of 14 types. 
+Interestingly, BERT embeddings obtain the lowest accuracy of the models tested.
+Where \citet{biswas_judge_2021} embed only the name of the entity, our work studies representations of entities that appear in context.
+
+
+A number of other works do not investigate the representations of entities specifically, 
+but test to what extent language models are able to reproduce relational world knowledge, which involves numerous facts about entities as well \citep{petroni_language_2019,roberts_how_2020}. For a recent survey of this type of research see \citet{safavi_relational_2021}. 
+

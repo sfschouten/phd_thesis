@@ -1,0 +1,16 @@
+\section{Conclusion \& Discussion}
+We have evaluated three kinds of methods for toxic spans prediction in a cross-domain setting. 
+Our results show that the performance of the fine-tuned LMs suffers greatly when applied to out-of-domain data, making off-the-shelf lexicons of toxic language the best performing option. 
+This suggests that fine-tuned LMs do not handle domain shift that may occur from changes in the use of toxic language or the relative prominence of communities in the data.
+This differs from what was observed for the message-level task, where LMs showed better generalization capabilities.
+%
+The cross-domain error analysis showed that language models are more likely to produce false positives (excluding subword false positives). This means that tokens that are toxic in the training data are not toxic in the test data across domains, where the learned lexical representations do not transfer and are also not corrected in context by the models. In some cases, we also found that targets of toxic language were falsely included in the predicted spans.
+%
+On the other hand, spans predicted by language models also miss more explicit toxicity than those predicted with lexicons, although rationale extraction misses more still.
+
+Limitations of this work include: 
+(a) the fine-tuning approach being evaluated with BERT and no other LM; 
+(b) the absence of attention-based XAI methods among those selected for rationale extraction; and 
+(c) having no more than two span-annotated datasets for the cross-domain evaluation.
+
+For future work, since our error analysis suggests that the explored methods make different types of errors, the use of ensemble strategies may improve cross-domain performance. 

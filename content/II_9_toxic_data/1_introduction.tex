@@ -1,0 +1,54 @@
+
+
+\section{Introduction}
+Toxic language, defined here broadly as any language that conveys hateful, derogatory, or offensive ideas \citep{garg_handling_2023}, is widely regarded as undesirable and must be identified and addressed to foster healthier online environments \citep{fortuna_survey_2018}. 
+While explicit expressions of toxicity are often easier to recognize, toxicity conveyed implicitly \citep{waseem_understanding_2017} presents a greater challenge \citep{caselli_i_2020}. 
+Determining whether speech is implicitly toxic can be subjective, as individuals may interpret the same text in different ways. 
+Moreover, understanding the author's intended implications may depend on access to the relevant context, including cultural, situational, and discourse context.
+
+
+% === explain why problem is important ===
+The widespread adoption of social media has significantly amplified the need to automate the detection of toxic language. 
+Such language can inflict harm on individuals and communities, reinforce harmful stereotypes, and can contribute to violence \citep{madriaza_exposure_2025}. 
+As a result, identifying and mitigating toxic content is essential for maintaining inclusive and healthy online environments.
+
+% % % % % % % % % % % % % % % % % % % %
+%    our approach / contribution      %
+% % % % % % % % % % % % % % % % % % % %
+In this work, we introduce ToxiREX, a dataset of social media comments taken from Reddit. 
+These comments have been annotated for toxic implications with the original conversational context present.
+For the annotation, we adopt the \textit{toxic reasoning schema} \citep[][see \autoref{chp:toxic_position}]{schouten_position_2026}.
+This schema systematizes categories of (implicit) toxic language by breaking down implications into independent traits. 
+In doing so, we separate the propositional content of an implication from the attitudes held toward it by various stakeholders.
+For three traits in the schema, we also produce span-level annotations to identify the relevant parts of a comment.
+We use GPT4o to produce silver labels for each comment in the training data, and organized an annotation campaign to create the test set. 
+To establish its quality, we also performed an analysis of apparent disagreements in the annotations of the test set.
+
+The schema supports mapping to and from existing taxonomies of toxic language.
+This allows us to envision at least two strategies: 
+(1) a bottom-up approach, where data is annotated according to the schema directly and then mapped onto categories of toxic language,
+or
+(2) a top-down approach, where data is first annotated according to conventional taxonomies, and then mapped onto the schema.
+%
+These methods are complementary and both come with their own up- and downsides. 
+For example, the top-down approach is straightforward to execute, and annotation campaigns remain relatively simple.
+However, the bottom-up approach, while labor-intensive, allows for an open-ended exploration where annotations cover all kinds of potentially toxic content, even that which may not be covered by existing taxonomies.
+
+We adopt the bottom-up approach towards developing a toxic reasoning dataset, with the goal of investigating:
+(1) the feasibility of directly annotating comments according to the toxic reasoning schema;
+(2) if the toxic reasoning schema is expressive enough to cover most potentially toxic implications; and finally,
+(3) whether existing approaches, like prompting and fine-tuning, can be used to detect and categorize implications according to the toxic reasoning schema.
+
+
+% % % % % % % % % % % % % %
+%   results  / findings   %
+% % % % % % % % % % % % % % 
+
+We find that annotating according to the toxic reasoning schema is feasible, albeit with some unique challenges.
+Because of the hierarchical nature of the schema, the annotations are more sparse, making it harder to calculate to what degree annotators agreed.
+Similarly, this also complicates evaluating model predictions.
+The findings of the annotation campaign suggest the toxic reasoning schema is able to characterize a wide variety of potentially toxic implications expressed in many different ways in different languages.
+
+Finally, our experiments show that detecting and characterizing the implications of potentially toxic comments is a very challenging task.
+While LLMs perform reasonably well when evaluated in a zero-shot setting, there remains substantial room for improvement.
+Fine-tuning a smaller language model on LLM predictions retains much of the LLM's performance at a much smaller computational budget.

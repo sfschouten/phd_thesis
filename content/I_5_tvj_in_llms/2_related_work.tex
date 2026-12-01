@@ -1,0 +1,22 @@
+\section{Related Work}
+% intro
+Probing LLM representations for the truth of sentences has recently received much interest.
+\citet{burns_discovering_2023} introduce Contrast Consistent Search (CCS), an unsupervised probing method based on the representations of contrasting sentence pairs. 
+Their probes often outperform a (zero-shot) prompting approach, even when applied to misleading prompts. 
+\citet{li_inference-time_2023} shift model activations in the `truth direction' at inference time, mitigating hallucination. 
+Their interventions use 
+1) directions from probes trained with logistic regression (LR) and CCS; and 
+2) a new method (Mass Mean Shift), which finds the direction as the difference between the means of the true and false sentence activations. 
+\citet{marks_geometry_2024} take Mass Mean Shift and use its directions to build probes (Mass-Mean Probing, MMP). 
+They show all probes (based on LR, CCS, and MMP) generalize well between datasets, with MMP performing the best. 
+In a causal intervention experiment, they move representations in the identified directions, showing that MMP is the best mediator: it increases the probability of the model calling a false statement true the most.
+
+Previous work has used data that consisted of single facts, but also longer inputs from various NLI datasets, but did not study the impact of the context. 
+We specifically study the in-context behavior of truth-value probes, analyzing their consistency, and what this means for the way LLMs incorporate contextual information.
+%
+Like \citet{marks_geometry_2024}, we also investigate the causal implication of directions in LLM latent space.
+However, rather than investigate what causes the greatest change in token predictions, we investigate which direction to move a premise in, such that it causes the right change in the probability of a related hypothesis, as evaluated by the same direction.
+
+Recent work has also criticized this type of probing. 
+Truth-value probes might identify properties that correlate with truth \citep{levinstein_still_2024}, especially when truth is not the most salient feature \citep{farquhar_challenges_2023}.
+We evaluate the probes' coherence, which we do not expect spurious correlations to exhibit.

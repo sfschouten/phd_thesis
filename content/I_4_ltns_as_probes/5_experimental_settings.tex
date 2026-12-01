@@ -1,0 +1,11 @@
+%\section{Experiments} \label{section:experiments}
+%In this section, we describe the datasets used in our experiments, the knowledge base adopted for each dataset and the relevant hyperparameters.
+
+\subsection{Models}
+\label{sec:Model_and_probe_architectures}
+For our experiments, we used pre-trained embeddings from two large language models: uncased BERT-large \citep{devlin_bert_2019} and OpenLLaMA-7b \citep{geng_openllama_2023}. 
+We use a 4-bit OPTQ \citep{frantar_optq_2023} quantized version of OpenLLaMA\punctfootnote[.][0.5]{\lurl{hf.co/TheBloke/open-llama-7b-open-instruct-GPTQ}}
+The embedding dimension is 1024 and 4096 for BERT-large and  OpenLLaMA-7b, respectively. 
+We trained LTPs on the extracted embeddings separately for layers throughout the LLM. 
+The number of layers is 24 and 32 for BERT-large and OpenLLaMA-7b, respectively.
+

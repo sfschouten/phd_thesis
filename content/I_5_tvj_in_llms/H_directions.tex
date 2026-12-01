@@ -1,0 +1,46 @@
+\clearpage
+
+\section{Llama2-7b - Cos Similarity \texorpdfstring{$\bm{\theta}$}{TEXT} - CCR (left) / CCS (right)}
+\label{apx:cosines}
+
+\FloatBarrier
+\vfill
+\begin{figure}[!ht]
+    \centering
+    \vspace{-6mm}
+    \includegraphics[width=0.49\linewidth,trim={1cm 0 13mm 0},clip]{content/I_5_tvj_in_llms/figures/plot2_heatmap_entbank-no_prem-ccr.pdf}
+    \includegraphics[width=0.49\linewidth,trim={1cm 0 13mm 0},clip]{content/I_5_tvj_in_llms/figures/plot2_heatmap_entbank-no_prem-ccs.pdf}
+    \vspace{-0mm}
+    \caption{EntailmentBank - \texttt{no-prem} - Cosine similarity between directions of all layers.}
+    \label{fig:cosine_layer_directions_entbank_noprem}
+\end{figure}
+\vfill
+\begin{figure}[!ht]
+    \centering
+    \vspace{-6mm}
+    \includegraphics[width=0.49\linewidth,trim={1cm 0 13mm 0},clip]{content/I_5_tvj_in_llms/figures/plot2_heatmap_entbank-original_pos_prem-ccr.pdf}
+    \includegraphics[width=0.49\linewidth,trim={1cm 0 13mm 0},clip]{content/I_5_tvj_in_llms/figures/plot2_heatmap_entbank-original_pos_prem-ccs.pdf}
+    \vspace{-0mm}
+    \caption{EntailmentBank - \texttt{pos-prem} - Cosine similarity between directions of all layers.}
+    \label{fig:cosine_layer_directions_entbank_posprem}
+\end{figure}
+\vfill
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.49\linewidth,trim={1cm 0 13mm 0},clip]{content/I_5_tvj_in_llms/figures/plot2_heatmap_snli-no_prem-ccr.pdf}
+    \includegraphics[width=0.49\linewidth,trim={1cm 0 13mm 0},clip]{content/I_5_tvj_in_llms/figures/plot2_heatmap_snli-no_prem-ccs.pdf}
+    \vspace{-0mm}
+    \caption{SNLI - \texttt{no-prem} - Cosine similarity between directions of all layers.}
+    \label{fig:cosine_layer_directions_snli_noprem}
+\end{figure}
+\begin{figure}[!ht]
+    \centering
+    \vspace{-3cm}
+    \includegraphics[width=0.49\linewidth,trim={1cm 0 13mm 0},clip]{content/I_5_tvj_in_llms/figures/plot2_heatmap_snli-original_pos_prem-ccr.pdf}
+    \includegraphics[width=0.49\linewidth,trim={1cm 0 13mm 0},clip]{content/I_5_tvj_in_llms/figures/plot2_heatmap_snli-original_pos_prem-ccs.pdf}
+    \vspace{-0mm}
+    \caption{SNLI - \texttt{pos-prem} - Cosine similarity between directions of all layers.}
+    \label{fig:cosine_layer_directions_snli_posprem}
+\end{figure}
+\FloatBarrier

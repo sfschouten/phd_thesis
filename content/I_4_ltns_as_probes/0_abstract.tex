@@ -1,0 +1,14 @@
+\chapter{LLM Probing with Logic Tensor Networks}
+\label{chp:ltn_as_probe}
+
+
+
+\section*{Abstract}
+Recently, the question of what types of computation and cognition large language models (LLMs) are capable of has received increasing attention. 
+With models clearly capable of convincingly faking true reasoning behavior, the question of whether they are also capable of real reasoning—and how the difference should be defined—becomes increasingly vexed. 
+Here we introduce a new tool, Logic Tensor Probes (LTP), that may help to shed light on the problem. 
+Logic Tensor Networks (LTN) serve as a neural symbolic framework designed for differentiable fuzzy logics. 
+Applied to a pre-trained LLM with frozen weights, an LTP uses the LTN framework as a diagnostic tool. 
+This allows for the detection and localization of logical deductions within LLMs, enabling the use of first-order logic as a versatile modeling language for investigating the internal mechanisms of LLMs. 
+The LTP can make deductions from basic assertions, and track if the model makes the same deductions from the natural language equivalent, and if so, where in the model this happens. 
+We validate our approach through proof-of-concept experiments on hand-crafted knowledge bases derived from WordNet and on samples from FrameNet.

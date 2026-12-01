@@ -1,0 +1,87 @@
+\begin{figure}[btp]%
+    \centering%
+    \input{content/I_3_radd/data/accuracy_plot}%
+    \caption{Accuracies obtained by each model on the RADD-Wikidata-5-EN benchmark. Bars show average accuracy, marks overlaid on top indicate accuracy on each of the five property-pairs.}%
+    \label{fig:accuracies}%
+\end{figure}%
+
+\section{Experiments} \label{sec:dataset:experiments}
+We evaluate four dialog-oriented large language models (LLMs) on our benchmark in a zero-shot setup.
+The models we include are
+\begin{enumerate}[label=(\alph*), before=\unskip{: }, itemjoin={{; }}, itemjoin*={{, and }}] %, noitemsep, topsep=1pt]
+    \item\label{modellist:koala}Koala-13B$^\dagger$ \citep{xinyang_geng_koala_2023}\footnote{\scriptsize\lurl{hf.co/TheBloke/koala-13B-GPTQ-4bit-128g}}
+    \item\label{modellist:oasst}LLaMA-33B$^\dagger$ \citep{touvron_llama_2023a} fine-tuned on version 7 of OpenAssistant Conversations \citep{kopf_openassistant_2023}\footnote{\scriptsize\lurl{hf.co/TheBloke/OpenAssistant-SFT-7-Llama-30B-GPTQ}}
+    \item GPT-3.5(-turbo-0301) \citep{openai_introducing_2022}
+    \item GPT-4(-0613) \citep{openai_gpt-4_2023}.
+\end{enumerate}
+$^\dagger$Used with 4-bit OPTQ quantization \citep{frantar_optq_2023}.
+
+The evaluation is performed on 500 instances (100 per property-pair).
+To prompt the language models, we start with instances such as the one from the `example' column in \autoref{tab:dataset-example} and number the premises P$1$--P$N$.
+Next, we shuffle the order of the interpretations, and then append one of the following two instructions: 
+%
+direct=``\textit{Answer only with ``Option 1'' or ``Option 2'', explain your decision after.}''
+or
+chain-of-thought=``\textit{When answering, let's consider both options, and think step by step. DO NOT repeat the premises, only refer to their number.}''
+%
+When using chain-of-thought (CoT), we follow up with a second message: ``\textit{Based on this, what is your final answer, ``Option 1'' or ``Option 2''?}''
+The models were prone to repeating the premises in their answer, thus warning them not to do this was necessary to prevent them from running out of context window before providing the final answer. 
+
+
+
+\begin{table}[tbp]%
+    \centering%
+    \small%
+    \caption{Precision, recall and F1 score by class (columns), for each prompt style and model (rows). Bold and italic show best scores overall and per prompt-style respectively.}%
+    \input{content/I_3_radd/data/f1s}%
+    \label{tab:f1s}%
+\end{table}%
+
+\subsection{Quantitative results}
+% The results of our experiment can be seen in \autoref{fig:accuracies} (accuracy average and per property-pair) and \autoref{tab:f1s}.
+\autoref{fig:accuracies} shows the accuracies obtained by each model for each property-pair and on average. The precision, recall and F1 scores for each model, class, and prompt style can be seen in \autoref{tab:f1s}.
+The highest average accuracy is obtained by GPT4 (83.2\%), followed by OAsst-33B (67.7\%) and GPT3.5 (64.8\%).
+The mean accuracy of Koala-13B is roughly equal to random guessing (52.2\%).
+%
+Looking at the performance for the various property-pairs, we can see that GPT3.5, although less accurate overall, is more consistent than OAsst-33B.
+%
+The performance for OAsst-33B is particularly low on the P6\_P19 pair. This can be explained by the average number of premises (41.14) which is over twice the amount as included for the other property pairs (6.37--17.5 on average, never fewer than 5). The long prompts exceed the number of tokens included in the context window during training for OAsst-33B (and Koala-13B). 
+%
+Note also that each model benefits from the use of chain-of-thought (CoT) prompting.
+
+
+\begin{table}[tp]%
+    \centering%
+    \small%
+    \caption{Average confusion. The columns show prompt styles and predicted classes, the rows show models and label classes. Correct predictions are in gray.}%
+    \input{content/I_3_radd/data/confusion}%
+    \label{tab:confusions}%
+\end{table}
+
+
+In \autoref{tab:confusions}, we can see the confusion table for each model and prompt style.
+% Here we can see that all models have more trouble classifying the \textit{de re} instances than the \textit{de dicto} instances.
+We can see that there are (up to 4\%) cases where the models do not produce a parseable result. 
+Finally, we observe that the \textit{de re} instances are the more difficult class; only GPT4 with chain-of-thought is able to perform better than random guessing on these instances.
+
+
+\subsection{Error Analysis}
+We perform a small analysis of the answers given by the best-performing model GPT4 to give insight into what areas need the most improvement.
+% Then, we look at the reasoning provided for the correct answers, to see if the reasoning is also correct and properly supports the chosen interpretation.
+ 
+About half of the mistakes made by GPT4 involve the model not properly following the chain-of-thought instruction, meaning the model already made a prediction in the first one or two sentences of its response.
+However, ignoring this instruction seems to be common among both the \textit{de dicto} and \textit{de re} classes. 
+It seems that absent any reasoning the models have a strong preference for predicting \textit{de dicto} (this can also be seen from the confusion matrix in \autoref{tab:confusions}). 
+This explains why this behavior mostly produces errors on the \textit{de re} class.
+
+About a third of all \textit{de re} chain-of-thought answers conclude that neither option is correct. Despite this, GPT4 almost always still predicts one of the two options.
+This seems to indicate that the models completely fail to consider the \textit{de re} option. 
+%
+Take for example the following ambiguous sentence 
+\textit{``The birth place of Prague 6's head of state was Třebíč in November 2001''}
+for which the correct interpretation is Option 2: `Prague 6's current head of state (Marie Kousalíková) was, as of November 2001, born in Třebíč'.
+GPT4 reasons as follows: ``\textit{Option 2 can be eliminated based on premises (P6) and (P9), as Marie Kousalíková was born in Třebíč, \textbf{but she was not the head of state in November 2001}, according to (P1) and (P2). Hence, this interpretation would be incorrect.}''
+But, this reasoning is clearly incorrect, since her being head of state in November 2001 is not required for Option 2 to be correct.
+This type of error seems to be a large part of why the models perform worse for \textit{de re} instances.
+
+Together these two types of errors appear to make up the vast majority of GPT4's mistakes.

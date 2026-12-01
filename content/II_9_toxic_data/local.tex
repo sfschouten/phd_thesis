@@ -1,0 +1,48 @@
+
+% Subtle background + consistent monospace rendering
+\definecolor{LLMbg}{RGB}{248,248,248}
+\definecolor{LLMframe}{RGB}{210,210,210}
+\definecolor{LLMcomment}{RGB}{90,90,90}
+
+
+
+
+\newcommand{\cc}[1]{\cellcolor[HTML]{#1}}
+
+
+
+
+% A listings "language" for role-style prompts (optional but handy)
+\lstdefinelanguage{LLMPrompt}{
+  sensitive=true,
+  morecomment=[l]{\#},
+}
+
+\lstdefinestyle{llmprompt}{
+  language=LLMPrompt,
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  % Layout
+  backgroundcolor=\color{LLMbg},
+  frame=single,
+  rulecolor=\color{LLMframe},
+  framesep=6pt,
+  frameround=tttt,
+  xleftmargin=1.5em,
+  framexleftmargin=1.2em,
+  % Line handling
+  breaklines=true,
+  breakatwhitespace=true,
+  prebreak=\mbox{\textcolor{LLMcomment}{\tiny$\hookleftarrow$}},
+  postbreak=\mbox{\textcolor{LLMcomment}{\tiny$\rightarrow$}},
+  showstringspaces=false,
+  % Line numbers (good for discussing prompts in papers)
+  numbers=left,
+  numberstyle=\tiny\color{LLMcomment},
+  numbersep=8pt,
+  % Optional: allow escaping to LaTeX for math or references
+  escapeinside={(*@}{@*)},
+  breakindent=1em,
+}

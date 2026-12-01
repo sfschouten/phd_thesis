@@ -1,0 +1,25 @@
+\begin{table}[hb]
+\setlength{\tabcolsep}{2.8pt}
+\small
+\centering
+
+\caption{The number of samples in each category, from left to right: high precision and recall, high precision and low recall, low precision and high recall, low precision and recall, empty predictions, and total number of errors.}
+
+\begin{tabular}{@{}lrrrrrrrrrrrrr@{}}
+\toprule
+          & \multicolumn{5}{c}{SemEval $\rightarrow$ HateXplain}                                       &                        &  & \multicolumn{5}{c}{HateXplain $\rightarrow$ SemEval}                                       &                        \\ \cmidrule(lr){2-7} \cmidrule(l){9-14} 
+          & $P\uparrow$ & $P\uparrow$   & $P\downarrow$ & $P\downarrow$ & \multirow{2}{*}{$\emptyset$} & \multirow{2}{*}{Total} &  & $P\uparrow$ & $P\uparrow$   & $P\downarrow$ & $P\downarrow$ & \multirow{2}{*}{$\emptyset$} & \multirow{2}{*}{Total} \\
+          & $R\uparrow$ & $R\downarrow$ & $R\uparrow$   & $R\downarrow$ &                              &                        &  & $R\uparrow$ & $R\downarrow$ & $R\uparrow$   & $R\downarrow$ &                              &                        \\
+\midrule
+Lexicon   & 215         & 194           & 170           & 240           & 176                          & 995                    &  & 436         & 367           & 189           & 631           & 94                           & 1717                   \\
+Rationale & 227         & 113           & 122           & 257           & 372                          & 1091                   &  & 158         & 92            & 17            & 234           & 1209                         & 1710                   \\
+LM        & 263         & 122           & 112           & 282           & 152                          & 931                    &  & 545         & 39            & 0             & 854           & 348                          & 1786                   \\
+\midrule
+Lexicon   & 22\%        & 19\%          & 17\%          & 24\%          & 18\%                         &                  &  & 25\%        & 21\%          & 11\%          & 37\%          & 5\%                          &                  \\
+Rationale & 21\%        & 10\%          & 11\%          & 24\%          & 34\%                         &                   &  & 9\%         & 5\%           & 1\%           & 14\%          & 71\%                         &                   \\
+LM        & 28\%        & 13\%          & 12\%          & 30\%          & 16\%                         &                   &  & 31\%        & 2\%           & 0\%           & 48\%          & 19\%                         &                   \\
+\bottomrule
+\end{tabular}
+
+\label{tab:error_analysis_details}
+\end{table}

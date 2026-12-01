@@ -1,0 +1,22 @@
+\clearpage
+
+\section{Llama2-7b - Accuracy over 30 seeds - CCR vs. CCS} \label{apx:ccr_vs_ccs}
+Probes trained with learning rate of 0.001. All probes are trained in the \texttt{pos-prem} setting.
+
+\vspace{2.8cm}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{content/I_5_tvj_in_llms/figures/ccr_vs_ccs_acc_200.pdf}
+    \vspace{-6mm}
+    \caption{After 200 steps of full-batch gradient descent, CCR probes have already converged to a much greater extent than CCS probes.}
+    \label{fig:ccr_vs_ccs_200}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{content/I_5_tvj_in_llms/figures/ccr_vs_ccs_acc_1000.pdf}
+    \vspace{-6mm}
+    \caption{After 1000 steps, the CCR probes have converged to a point where their accuracy scores are identical. CCS shows no continued convergence.}
+    \label{fig:ccr_vs_ccs_1000}
+\end{figure}
+

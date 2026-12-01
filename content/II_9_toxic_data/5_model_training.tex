@@ -1,0 +1,360 @@
+
+\section{Baseline Experiments}
+%
+In this section, we provide baseline results on our dataset.
+We evaluate OpenAI's GPT4o, a commercially available LLM, in a zero-shot setup. 
+We also fine-tune XLM-RoBERTa \citep{conneau_unsupervised_2020} on the training set using a simple baseline setup.
+
+
+
+
+\subsection{A Fine-tuning Baseline}\label{ssec:fine-tuning_approach}
+The main approach we evaluate works by adding classification heads to a pre-trained language model.
+We use this strategy in combination with XLM-RoBERTa-large \citep{conneau_unsupervised_2020}, and EuroBERT \citep{boizard_eurobert_2025}. 
+A sub-thread is provided to the model as input, the same way as shown in \autoref{prompt:silver_annotation}. 
+However, one change is made: 
+we add a special `\texttt{<COMMENT>}' token to the vocabulary and randomly initialize its embedding. 
+Then, after each comment in the sub-thread we add this token.
+It is the representations for these `\texttt{<COMMENT>}' tokens that we use as input to the classification heads.
+The only exceptions are the \texttt{subjectTokens}, \texttt{otherTokens}, and \texttt{implTokens} variables, which are predicted using binary classification heads on the tokens of each comment. 
+
+This approach is a relatively straightforward way of getting a model to make predictions according to the toxic reasoning schema. 
+% Being the simplest approach we could think of, it also has a downside.
+Unlike GPT4o, which predicts each field in sequence, this model outputs predictions on all variables `simultaneously'. 
+Given two variables A and B, where A precedes B in the hierarchy, this setup does not allow a model to adjust its prediction of variable B to its prediction on variable A.
+
+
+\begin{figure}
+  \includegraphics[width=\linewidth]{content/II_9_toxic_data/figures/toxic_reasoning_fine_tuning_baseline.drawio.pdf}
+  \caption{Schematic view of approach for fine-tuning baseline. From bottom to top, we see: input tokens for comments A, B and C; the model; output hidden states; and finally, the classification heads.}
+\end{figure}
+
+
+
+\paragraph{Alternative Strategy.}
+We also explored fine-tuning a model for producing instances of the pydantic model in the same way that GPT4o does. 
+Preliminary experiments using this strategy did not result in better performance than the strategy given above (see \autoref{apx:decoder_strategy}). 
+Since our primary goal was to produce a simple baseline, we leave such strategies for future work.
+
+
+
+\subsection{Evaluation}
+In our setup, every annotator potentially has a different implication in mind when producing their annotations. 
+This presents two problems for the use of ordinary classification metrics, like F1 scores.
+
+
+\paragraph{Problem 1.}
+For a given variable $V$, comparing model predictions against annotations only makes sense if the annotation and prediction agree on the variables which precede $V$ in the hierarchy of \autoref{fig:annotation_variable_schema}.
+Disagreements on earlier variables can cause predictions and annotations to disagree on whether there is an implication at all. 
+Thus, the model may produce a value for a given variable, while the annotator did not, or vice versa. 
+To address this, we consider the following variants of the metrics.
+\begin{itemize}
+    \item \textbf{propagated} --- If a model does not produce any implication when it should have, or does when it should not have, then propagate this error to all subsequent variables as well.
+    \item \textbf{conditional} --- Report the metric on the subset of comments/annotations for which both the model and annotator agreed that the variable should be annotated (i.e. that none of the preceding variables had a value that should terminate the prediction/annotation). 
+    \item \textbf{optimistic} --- Models like that described in \autoref{ssec:fine-tuning_approach} can produce predictions for all variables even if the prediction for an earlier variable would require ignoring later predictions (e.g. \texttt{hasImplication} being false). This allows us to evaluate later predictions as though the prediction for the earlier variable was correct, even if it was not.
+\end{itemize}
+
+
+\paragraph{Problem 2.}
+Combining annotations to produce a single label, often done by majority vote, similarly requires that annotations agree on the variables which precede it in the hierarchy.
+Rather than combine the annotations, we compare predictions against individual annotations. 
+Various strategies have been used to evaluate on datasets that contain multiple annotations per item \citep{uma_learning_2021}.
+We use three approaches that allow the use of ordinary classification metrics:
+\begin{itemize}
+    \item \textbf{all}, do not select one annotation per comment, but repeat comments such that each annotation is included independently; 
+    \item \textbf{random}, sample one annotation per comment, repeating N times, then report the median; and,
+    \item \textbf{max}, choose the annotation for which another (set of) variable is most similar to the prediction.
+\end{itemize}
+
+
+\paragraph{Metrics.}
+For the evaluation, we report the average precision, recall, and F1, with each being calculated per class first.
+The number we report is the weighted average over the classes, where the weights are proportional to the frequency of the class.
+
+We compare these scores against what we call the `Prior' baseline. 
+This baseline is the score obtained by guessing classes in proportion to their frequency in the label distribution of the test set.
+
+
+
+\begin{table}[]
+% \small
+\setlength{\tabcolsep}{3pt}
+\centering
+\caption{Weighted F1, recall (Rec.), and precision (Prec.) scores, as well as the  `Prior' baseline, calculated per language. Left column shows English, and the right shows average over all languages. Labels obtained by majority vote amongst annotators. F1 scores that do not beat the `Prior' baseline are underlined. Darker shades of blue correspond to higher scores.}
+\label{tab:f1_majority}
+\begin{tabular}{@{}l@{\hspace{1mm}}llrrrrrrrr}
+\toprule
+ & & & \multicolumn{4}{c}{English} & \multicolumn{4}{c}{All} \\ 
+\cmidrule(lr){4-7} \cmidrule(lr){8-11} 
+ & & & \multicolumn{1}{c}{F1}  & \multicolumn{1}{c}{Prec.}  & \multicolumn{1}{c}{Rec.}  & \multicolumn{1}{c}{Prior}  
+     & \multicolumn{1}{c}{F1}  & \multicolumn{1}{c}{Prec.} & \multicolumn{1}{c}{Rec.}  & \multicolumn{1}{c}{Prior} \\ 
+\midrule
+\multirow{5}{*}{\rotatebox{90}{GPT4o}}  &
+\multirow{5}{*}{\rotatebox{90}{(prop.)}} 
+  & toxicity          &\cc{C0D5F8}    .74  &\cc{BFD4F8}.75 &\cc{BFD4F8}.75  &\cc{DBE7FB}.52 &\cc{BDD3F7}    .77 &\cc{BAD1F7}.79 &\cc{BDD3F7}.77 &\cc{DEE9FB}.50 \\
+ && counternarrative  &\cc{A7C4F5}    .95  &\cc{A8C5F5}.94 &\cc{A6C3F5}.96  &\cc{A8C5F5}.94 &\cc{AFCAF6}    .88 &\cc{B4CDF6}.84 &\cc{ABC7F5}.92 &\cc{B3CCF6}.85 \\
+ && justInappropriate &\cc{B1CBF6}    .87  &\cc{B2CBF6}.86 &\cc{ADC8F6}.90  &\cc{B5CEF7}.83 &\cc{BCD2F7}    .78 &\cc{B7CFF7}.82 &\cc{B5CEF7}.83 &\cc{C4D8F8}.71 \\
+ && hasImplication    &\cc{BCD2F7}    .78  &\cc{BAD1F7}.79 &\cc{BCD2F7}.78  &\cc{D1E1FA}.60 &\cc{BED4F8}    .76 &\cc{B9D0F7}.80 &\cc{C0D5F8}.74 &\cc{C8DAF9}.68 \\
+ && hasOther          &\cc{ECF2FD}{\ul.38} &\cc{BDD3F7}.77 &\cc{F8FBFF}.28 &\cc{CBDDF9}.65 &\cc{E6EEFC}{\ul.43}&\cc{B9D0F7} .80 &\cc{F3F7FE}.32 &\cc{C3D7F8}.72 \\
+\midrule
+\multirow{5}{*}{\rotatebox{90}{XLM-R}} &
+\multirow{5}{*}{\rotatebox{90}{(prop.)}} 
+  & toxicity          & \cc{C9DBF9}    .67 &\cc{C6D9F9}.69 &\cc{C6D9F9}.69 &\cc{DBE7FB}.52 &\cc{C9DBF9}    .67 &\cc{C3D7F8}.72 &\cc{C6D9F9}    .69 &\cc{DEE9FB}.50 \\
+ && counternarrative  & \cc{A7C4F5}    .95 &\cc{A8C5F5}.94 &\cc{A4C2F4}.97 &\cc{A8C5F5}.94 &\cc{B1CBF6}    .87 &\cc{B4CDF6}.84 &\cc{ACC7F5}    .91 &\cc{B3CCF6}.85 \\
+ && justInappropriate & \cc{B1CBF6}    .87 &\cc{ABC7F5}.92 &\cc{ACC7F5}.91 &\cc{B5CEF7}.83 &\cc{BED4F8}    .76 &\cc{B3CCF6}.85 &\cc{B7CFF7}    .82 &\cc{C4D8F8}.71 \\
+ && hasImplication    & \cc{BFD4F8}    .75 &\cc{BFD4F8}.75 &\cc{BED4F8}.76 &\cc{D1E1FA}.60 &\cc{BDD3F7}    .77 &\cc{BDD3F7}.77 &\cc{BED4F8}    .76 &\cc{C8DAF9}.68 \\
+ && hasOther          & \cc{F2F7FE}{\ul.33}&\cc{C5D8F8}.70 &\cc{FFFFFF}.22&\cc{CBDDF9}.65 &\cc{F1F6FE}{\ul.34}&\cc{BCD2F7}.78 &\cc{FFFFFF}.22 &\cc{C3D7F8}.72 \\ 
+\midrule
+\multirow{5}{*}{\rotatebox{90}{XLM-R}} &
+\multirow{5}{*}{\rotatebox{90}{(opt.)}}
+ & toxicity           & \cc{C9DBF9}.67 & \cc{C6D9F9}.69 & \cc{C6D9F9}.69 & \cc{DBE7FB}.52 & \cc{C9DBF9}.67 & \cc{C3D7F8}.72 & \cc{C6D9F9}.69 & \cc{DEE9FB}.50 \\
+ && counternarrative  & \cc{A7C4F5}.95 & \cc{A8C5F5}.94 & \cc{A4C2F4}.97 & \cc{A8C5F5}.94 & \cc{B1CBF6}.87 & \cc{B4CDF6}.84 & \cc{ACC7F5}.91 & \cc{B3CCF6}.85 \\
+ && justInappropriate & \cc{B1CBF6}.87 & \cc{ABC7F5}.92 & \cc{ACC7F5}.91 & \cc{B5CEF7}.83 & \cc{BED4F8}.76 & \cc{B3CCF6}.85 & \cc{B7CFF7}.82 & \cc{C4D8F8}.71 \\
+ && hasImplication    & \cc{BFD4F8}.75 & \cc{BFD4F8}.75 & \cc{BED4F8}.76 & \cc{D1E1FA}.60 & \cc{BDD3F7}.77 & \cc{BDD3F7}.77 & \cc{BED4F8}.76 & \cc{C8DAF9}.68 \\
+ && hasOther          & \cc{C6D9F9}.69 & \cc{C2D6F8}.73 & \cc{C9DBF9}.67 & \cc{CBDDF9}.65 & \cc{C4D8F8}{\ul.71} & \cc{BDD3F7}.77 & \cc{C9DBF9}.67 & \cc{C3D7F8}.72 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[]
+\centering
+\caption{The Jaccard index between GPT4o and the human annotations for the token-level variables.}
+\label{tab:jaccard}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+ & \multicolumn{2}{c}{implTokens} & \multicolumn{2}{c}{otherTokens} & \multicolumn{2}{c}{subjectTokens} \\ 
+\cmidrule(l){2-3} 
+\cmidrule(l){4-5} 
+\cmidrule(l){6-7} 
+ & Jaccard & Supp. & Jaccard & Supp. & Jaccard & Supp. \\ 
+\midrule
+AR & .26 & 161 & .11 & 17 & .23 & 147 \\
+DE & .22 & 163 & .23 & 54 & .19 & 144 \\
+EN & .18 & 263 & .13 & 91 & .19 & 246 \\
+ES & .25 & 280 & .20 & 45 & .20 & 249 \\
+NL & .19 & 172 & .09 & 37 & .23 & 149 \\
+TR & .29 & 117 & .19 & 26 & .23 & 116 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[]
+% \small
+\setlength{\tabcolsep}{3pt}
+\centering
+\let\mc\multicolumn
+\caption{F1 scores compared to prior baseline for PropositionComposition variables, calculated across all languages.
+Evaluated in 3 scenarios, propagated, conditional on the model predicting there is an implication, and conditional on the relevant \_Tokens variable. }
+\label{tab:f1_prop_comp}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ &  & \multicolumn{3}{c}{GPT4o} & \multicolumn{3}{c}{XLM-RoBERTa} \\
+\cmidrule{3-5} \cmidrule{6-8}
+ &  & \mc{1}{c}{\rule{4pt}{0pt}F1\rule{4pt}{0pt}} 
+                                    & \mc{1}{c}{Prior} & \mc{1}{c}{Supp.} 
+                                                                & \mc{1}{c}{\rule{4pt}{0pt}F1\rule{4pt}{0pt}} 
+                                                                                 & \mc{1}{c}{Prior} & \mc{1}{c}{Supp.}\\
+\midrule
+\multirow{6}{4mm}{\rotatebox{90}{propagated}}
+& subject          & \cc{CEDFFA}.54 & \cc{D3E2FA}.49 & 1051     & \cc{DCE8FB}.39 & \cc{D3E2FA}.49 & 1051  \\
+& subjectGroupType & \cc{E5EEFC}.29 & \cc{F5F8FE}.12 & 1070     & \cc{F4F8FE}.13 & \cc{F5F8FE}.12 & 1070  \\
+& other            & \cc{E2ECFC}.32 & \cc{C7DAF9}.62 & 301      & \cc{E7EFFD}.27 & \cc{C7DAF9}.62 & 301   \\
+& implPolarity     & \cc{C8DAF9}.61 & \cc{B8CFF7}.79 & 1169     & \cc{D7E5FB}.44 & \cc{B8CFF7}.79 & 1169  \\
+& implTemporality  & \cc{CDDEF9}.55 & \cc{CDDEF9}.55 & 1180     & \cc{DCE8FB}.39 & \cc{CDDEF9}.55 & 1180  \\
+& implCategory     & \cc{E1EBFC}.34 & \cc{DDE8FB}.38 & 1170     & \cc{EAF1FD}.24 & \cc{DDE8FB}.38 & 1170  \\ 
+\midrule
+\multirow{6}{4mm}{\rotatebox{90}{cond-impl}}
+& subject          & \cc{BAD1F7}.76 & \cc{D2E1FA}.50 & 583      & \cc{BCD2F7}.74 & \cc{D2E1FA}.50 & 372   \\
+& subjectGroupType & \cc{DAE6FB}.41 & \cc{F5F8FE}.12 & 636      & \cc{E8F0FD}.26 & \cc{F5F8FE}.12 & 419   \\
+& other            & \cc{D4E2FA}.48 & \cc{CBDCF9}.58 & 171      & \cc{BCD2F7}.74 & \cc{C4D8F8}.65 & 68    \\
+& implPolarity     & \cc{B0CAF6}.87 & \cc{B3CCF6}.84 & 627      & \cc{AFC9F6}.89 & \cc{AFCAF6}.88 & 397   \\
+& implTemporality  & \cc{B8CFF7}.79 & \cc{CDDDF9}.56 & 652      & \cc{B9D1F7}.77 & \cc{CDDDF9}.56 & 419   \\
+& implCategory     & \cc{D3E2FA}.49 & \cc{DFEAFC}.36 & 628      & \cc{D4E2FA}.48 & \cc{DEE9FB}.37 & 399   \\
+\midrule
+\multirow{6}{4mm}{\rotatebox{90}{cond-tokens}}
+& subject          & \cc{B0CAF6}.87 & \cc{CCDDF9}.57 & 286      & \cc{B4CDF6}.83 & \cc{CDDDF9}.56 & 15    \\
+& subjectGroupType & \cc{D4E2FA}.48 & \cc{F5F9FE}.11 & 297      & \cc{E0EAFC}.35 & \cc{F3F7FE}.14 & 17    \\
+& other            & \cc{CBDCF9}.58 & \cc{CADCF9}.59 & 46       & -              & -              & 0     \\
+& implPolarity     & \cc{B2CCF6}.85 & \cc{B6CEF7}.81 & 340      & \cc{BBD2F7}.75 & \cc{BED4F8}.72 & 70    \\
+& implTemporality  & \cc{B3CCF6}.84 & \cc{C9DBF9}.60 & 311      & \cc{B2CCF6}.85 & \cc{CCDDF9}.57 & 62    \\
+& implCategory     & \cc{D2E1FA}.50 & \cc{DEE9FB}.37 & 341      & \cc{CFDFFA}.53 & \cc{DFEAFC}.36 & 70    \\ 
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+
+
+\section{Results}
+% This section covers the results of the experiments.
+
+We report F1, Precision, and Recall against the `Prior' baseline for the binary, multiclass and multilabel variables.
+There are two exceptions.
+First, for the \_Tokens variables we report the Jaccard index\punctfootnote[,][.3]{The Jaccard index is defined between two sets as the size of their intersection divided by the size of their union.} because there is no fixed set of labels, as the tokens are different for each comment. 
+Second, for the attitudes we do not report classification scores because the values are from an ordinal scale.
+% Primarily because the \textbf{conditional} setting the number of they are ordinal values .
+%
+To assess the quality of predictions on the level of implications, including the attitudes, we also report another statistic. 
+Specifically, we convert the predictions to summary sentences, as described previously, and then count how often these sentences match at least one of the human annotations.
+
+
+The scores obtained by GPT4o and XLM-RoBERTa can be seen in Tables \ref{tab:f1_majority}, \ref{tab:jaccard}, \ref{tab:f1_prop_comp} and \ref{tab:implication_level_f1}.
+We omit the scores obtained by EuroBERT, since they consistently underperformed XLM-R by a small margin.
+%
+In \autoref{tab:f1_majority}, we can see the classification scores obtained by GPT4o and RoBERTa for the variables we evaluate against a majority vote amongst the annotations. 
+For token-level variables, \autoref{tab:jaccard} shows the Jaccard index between GPT4o and human annotations. 
+In \autoref{tab:f1_prop_comp}, we can see F1 scores for variables which together describe the proposition at the heart of the implication being annotated.
+
+In general, we found that the choice between \textbf{all}, \textbf{random}, and \textbf{max} was of little impact. 
+This may be because a large share of comments were only found to have potentially toxic implications by one or two annotators (see \autoref{tab:nr_of_continuing_annotators}).
+Thus, we only report \textbf{random} for all variables.
+
+
+
+
+\subsection{GPT4o and XLM-R Performance}
+%
+Starting with \autoref{tab:f1_majority}, we can see that both models beat the Prior baseline for the first four variables.
+With GPT4o being evaluated in zero-shot setting, it has had no exposure at all to instances of our dataset, making this performance quite impressive. 
+Simultaneously, there is still room for improvement, with F1 scores for toxicity (.74), justInappropriate (.87), and hasImplication (.78) all remaining well below a perfect score.
+Performance for GPT4o leads on the {toxicity} variable, but is otherwise very similar to XLM-R.
+% Since XLM-R is fine-tuned, whenever its performance is close to the Prior baseline, it may be relying on having learned the label distribution.
+%
+The performance for the \texttt{hasOther} variable is poorer, primarily due to poor recall.
+For XLM-R, we also report an optimistic evaluation, where errors in the first four variables are not propagated. 
+In that setting, we can see that performance for \texttt{hasOther} gets much closer to the Prior baseline.
+%
+GPT4o is not evaluated in the \textbf{optimistic} variant, because similar to the human annotation, the model only produces a full prediction if it did not encounter one of the stopping conditions in the first few variables.
+
+
+Looking at \autoref{tab:f1_prop_comp}, we can see that in the \textbf{propagated} setting, F1 scores for both models often do not outperform the Prior baseline.
+However, when looking at \textbf{cond-impl}, which includes only the instances for which the model predicted an implication, 
+we see that F1 scores are much higher.
+Of course, just because the model predicted an implication, does not mean that this is the same implication the human annotator had in mind. 
+Thus, we also include \textbf{cond-tokens}.
+In that evaluation setting, we only include instances where the tokens selected by the model and the annotation have a Jaccard score of at least $0.5$.
+We use the most relevant \texttt{\_Tokens} variable, that is: 
+\texttt{subjectTokens} for the variables related to the subject, 
+\texttt{otherTokens} for \texttt{other}, and 
+\texttt{implTokens} for the variables related to the implication.
+In this setting, we see the performance of both models rise further.
+This supports the idea that the regular classification scores are too pessimistic.
+At the same time, it should be noted that by selecting samples where the model agrees with human annotators, we might be selecting for the instances that are most straightforward to predict.
+For XLM-R, the number of instances in this last setting is also low to very low, so those particular F1 scores may be unreliable.
+
+The results show that XLM-RoBERTa keeps up in performance when it comes to characterizing implications. 
+However, when it comes to identifying whether a comment may contain toxicity in the first place, or identifying spans of tokens corresponding to elements of the toxicity, GPT4o clearly outperforms XLM-RoBERTa.
+
+
+
+
+\subsubsection{Implication-level Performance}
+Here we investigate the performance of the models on the level of implications. 
+We do this to get a better sense of how well the models perform at the full task, rather than just the individual variables.
+
+Included in the implication-level performance are also the variables that are annotated w.r.t. the earlier variables which characterize component parts of the implication.
+This includes the stakeholder attitudes, as well as the \texttt{implSarcasm} and \texttt{implStereotype} variables.
+
+For \texttt{implSarcasm} and \texttt{implStereotype}, we give F1 scores in \autoref{tab:implication_level_f1}.
+In the cond-impl setting, GPT4o outperforms the Prior baseline on both of these variables.
+XLM-R does as well, although with a slim margin.
+For these variables, we do not include a `cond-tokens' evaluation setting, because there is no single \_Tokens variable that would be suitable.
+
+
+
+\begin{table}[]
+\let\mc\multicolumn
+\centering
+\setlength{\tabcolsep}{3pt}
+\caption{F1 scores for variables that describe the implication.}
+\label{tab:implication_level_f1}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \mc{3}{c}{{GPT4o}} & \mc{3}{c}{{RoBERTa}}  \\
+\cmidrule{3-5} \cmidrule{6-8}
+& & \mc{1}{c}{\rule{4pt}{0pt}F1\rule{4pt}{0pt}}  & \mc{1}{c}{Prior} & \mc{1}{c}{Supp.} 
+  & \mc{1}{c}{\rule{4pt}{0pt}F1\rule{4pt}{0pt}}  & \mc{1}{c}{Prior} & \mc{1}{c}{Supp.} \\
+\midrule
+\multirow{2}{*}{prop.}
+& implSarcasm    & \cc{CDDEF9}.55   & \cc{C7DAF9}.62       & 1169       & \cc{DDE8FB}.38   & \cc{C7DAF9}.62       & 1169  \\
+& implStereotype & \cc{D7E4FB}.45   & \cc{CCDDF9}.57       & 1169       & \cc{E3EDFC}.31   & \cc{CCDDF9}.57       & 1169  \\
+\midrule
+\multirow{2}{*}{cond-impl} 
+& implSarcasm    & \cc{B8CFF7}{.79} & \cc{C4D8F8}.65       & 628        & \cc{BBD2F7}{.75} & \cc{C3D7F8}.67       & 399   \\
+& implStereotype & \cc{C5D8F8}{.64} & \cc{CDDEF9}.55       & 628        & \cc{C8DAF9}{.61} & \cc{CBDCF9}.58       & 399   \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\paragraph{Summary Sentence Accuracy.}
+We perform another evaluation for GPT4o where we count the number of samples for which it produces the same annotation as at least one of the annotators.
+This evaluation is performed on the same subset of English sentences used for the disagreement analysis.
+
+GPT4o's predictions are \textit{identical} to one of the annotators for 10 out of 47 samples. 
+For an additional 13 samples, we see a \textit{match}, but with a small difference.
+Differences are: 
+GPT4o predicts only a subset of the temporalities that the annotator included (3 samples); 
+GPT4o is imprecise in its prediction for \texttt{subjectGroup} (5 samples), for example predicting ``The group mentioned'' or ``Certain individuals''; 
+GPT4o predicted \texttt{hasOther}, when annotators did not (2 samples);
+or,
+GPT4o predicted nature instead of behavior or vice versa (3 samples).
+%
+For 14 samples, GPT4o predicted \textit{no implication}.
+Finally, for 10 samples, there was \textit{no match} with any annotator's implication.
+
+
+
+\begin{table}[]
+\centering
+\newcommand{\mycol}[1]{\multicolumn{1}{r}{#1}}
+\caption{GPT4o stakeholder attitude evaluation. Rows correspond to differences in ordinal values assigned by GPT4o vs. Human annotators. Row marked `\#' shows number of samples where that attitude was annotated.}
+\label{tab:attitudes}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+  & \multicolumn{3}{c}{Author} &  \multicolumn{2}{c}{Typical} & Expert \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-6} \cmidrule(l){7-7}
+  & \mycol{Belief} & \mycol{Prefer} & \mycol{Account} & \mycol{Belief} & \mycol{Prefer} & Belief \\
+\#    & 20     &  9     &   1    & 21    &  8     & 17     \\
+\midrule
+0     & 45\%   &  0\%   &   0\%  & 19\%  & 25\%   & 12\%   \\
+1     & 45\%   & 56\%   & 100\%  & 62\%  & 75\%   & 47\%   \\
+2     &  5\%   & 33\%   &   0\%  & 19\%  &  0\%   & 41\%   \\
+3     &  5\%   & 11\%   &   0\%  &  0\%  &  0\%   & 0\%    \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\paragraph{Attitudes.}
+To evaluate the stakeholder attitudes, we look at samples for which the summary sentences were either a \textit{match} or \textit{identical} to one of the annotators.
+For each attitude, the annotators chose between the ordinal values ``Very low'', ``Low'', ``Medium'', ``High'', ``Very high'', or ``Not applicable''.
+The last option is there to indicate when there is too little information in a comment and its context to tell the author's attitude.
+% And, only when the author's belief is 
+
+In \autoref{tab:attitudes}, we report the number of GPT4o's predictions that were off by 0, 1, 2, or 3 steps in the ordinal scale.
+What we can see is that \texttt{authorPrefer} is the attitude with which GPT4o struggles most.
+For all attitudes, over half of the predictions are 0 or 1 steps away.
+
+
+\subsection{Discussion}
+The results show that toxic reasoning as a task, and the ToxiREX test set in particular, present a challenging problem.
+Neither GPT4o nor the fine-tuned XLM-RoBERTa are full solutions to this problem.
+
+XLM-RoBERTa generally underperforms GPT4o. 
+This is expected as it was fine-tuned on labels produced by GPT4o.
+
+For the part of the data we analyzed, GPT4o gives characterizations of toxic implications that match or are identical to one of the human annotations in 23 out of 47 cases.
+In many of the remaining cases, GPT4o does not match a human's annotation.
+However, looking at GPT4o's free-text description of the implication it (presumably) attempted to characterize, we can see that often those implications do still match (one of) the human annotations. 
+This suggests that the model struggles with correctly using the toxic reasoning schema as presented in the Pydantic model.
+However, for 14 out of 47 instances, GPT4o did not predict any implication.
+Thus, the model still misses out on many of the toxic implications spotted by human annotators.
+And, more deficiencies can be seen in the results on the attitudes and the span-level predictions. 
+
+From the results it is clear that there is still much to improve with regards to models' ability to exhaustively list and characterize the toxic implications of social media comments.
+

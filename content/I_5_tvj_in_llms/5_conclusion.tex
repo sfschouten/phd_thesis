@@ -1,0 +1,36 @@
+\section{Discussion \& Conclusion}
+%
+We have investigated LLM truth-value judgment, which requires correctly incorporating context to determine the truth value of a sentence.
+Based on our expectations of how the probability of a sentence should change in a supporting, contradicting, or neutral context, we created four error scores.
+In our experiments, we used several probing methods on four language models, and quantified how they assign probabilities to hypotheses in different contexts.
+%
+From our results, the following becomes clear:
+\begin{itemize}
+\item 
+LLMs incorporate context when representing sentences as more or less (likely to be) true. 
+However, contexts which should have no bearing on truth values still have a sizable impact on a sentence's position along the direction identified by the probes.
+Thus, in our evaluation the LLMs exhibited only a limited degree of \textit{coherence}, suggesting attributions of belief to LLMs based on current truth-value probes are unfaithful. 
+
+\item The positioning of premises along truth-value directions partially determines the positioning of related hypotheses along the same direction. This shows the directions are causal mediators of the inference process, which is likely part of a mechanism that, when fully uncovered, will help explain how LLMs tackle reasoning tasks. 
+\item Among the tested truth-value probing methods, Logistic Regression did not reveal the same levels of coherence and causal mediation that the others did, showing its limitations.
+\end{itemize}
+
+
+In principle, the lack of coherence can be attributed to both flaws in the probes or flaws in the model. 
+However, we include multiple probing methods, thereby mitigating the risk that the results are due to a particular flaw in any single probing method. 
+The sensitivity to irrelevant information we report is also consistent with previous black-box evaluations \citep{shi_large_2023}.
+If the probes are at fault, then our methodology provides new ways of evaluating, helping to distinguish between good and bad truth-value probes.
+
+
+Our findings further show the existence of separate (albeit possibly related) directions that can be found depending on whether the probes are based on inputs consisting of individual sentences (\texttt{no-prem}), or sentences that occur in a context (\texttt{pos-prem}).
+Recently, \citet{burger_truth_2024} showed that truth-values in LLMs occupy a two-dimensional subspace: 
+one direction consistently points from true to false, and 
+another is polarity-sensitive and points from false to true for negated statements.
+Future work should investigate whether there is a subspace which encodes truth-values in different ways, corresponding more closely to either prior, marginal or conditional beliefs. 
+
+Future work should also seek to better understand the representations of meaning relations in LLMs, and the exact mechanisms responsible for incorporating that information into the truth-value directions.
+For example, by investigating the construction of probes that reveal if a model represents two sentences as having a particular meaning relation. 
+
+
+
+\FloatBarrier

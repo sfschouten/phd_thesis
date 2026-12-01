@@ -1,0 +1,96 @@
+\newcommand*{\PLM}{P_\lambda}
+
+
+\makeatletter
+% \Xh[<sign>]
+%   no arg → “… is [not] …”
+%   [+]    → “… is  …”
+%   [-]    → “… is \textbf{not} …”
+\newcommand{\Xh}[1][\@empty]{%
+  In\ New\ York,\ days\ are\ % ends in space
+  \ifx#1\@empty
+     [not]%
+  \else%
+     \ifx#1-%
+        \textbf{not}%
+     \fi
+  \fi
+  \ shortest\ in\ December%
+}
+\makeatother
+
+
+\makeatletter
+% \Xp[<sign>]
+%   no arg → “… is [not] …”
+%   [+]    → “… is  …”
+%   [-]    → “… is \textbf{not} …”
+\newcommand{\Xp}[1][\@empty]{%
+  December\ is\ %                ← single intended space
+  \ifx#1\@empty
+     [not]%
+  \else%                         ← % kills the unwanted line-break space
+     \ifx#1-%
+        \textbf{not}%
+     \fi
+  \fi
+  \ during\ the\ winter\ for\ New\ York%
+}
+\makeatother
+
+
+
+% == Define min/mid/max ==
+% These are the values at which the cell will obtain the min/mid/max colors.
+\renewcommand*{\MinNumber}{0}
+\newcommand*{\MidNumber}{0.5}
+\renewcommand*{\MaxNumber}{1}
+
+
+\definecolor{lightgray2}{RGB}{220,220,220}
+
+% == Define colors ==
+\newcommand*{\MinColor}{BurntOrange}
+\renewcommand*{\MidColor}{lightgray2}
+\renewcommand*{\MaxColor}{Cyan}
+
+
+
+
+% == The macro that applies the gradients ==
+\newcommand{\ApplyGradient}[1]{%
+    \getargs[q]{#1}%
+    \ifdim \narg pt>0 pt%%%% if cell is empty don't do anything.
+        \edef\argnumber{\argi}
+        \IfDecimal{\argnumber}{% if first argument is something other than a number, just output it.
+            \ifdim \argnumber pt>\MidNumber pt%
+                \pgfmathsetmacro{\PercentColor}{max(min(100.0*(\argnumber-\MidNumber)/(\MaxNumber-\MidNumber),100.0),0.00)}%
+                \ifdim \narg pt<2 pt%% no override
+                    \edef\x{\noexpand\cellcolor{\MaxColor!\PercentColor!\MidColor}}%
+                \else%% color override
+                    \edef\x{\noexpand\cellcolor{\argii}}%
+                \fi%
+                \x\argnumber%
+            \else%
+                \pgfmathsetmacro{\PercentColor}{max(min(100.0*(\MidNumber-\argnumber)/(\MidNumber-\MinNumber),100.0),0.00)}%
+                \ifdim \narg pt<2 pt%% no override
+                    \edef\x{\noexpand\cellcolor{\MinColor!\PercentColor!\MidColor}}%
+                \else%% color override
+                    \edef\x{\noexpand\cellcolor{\argii}}%
+                \fi%
+                \x\argnumber%
+            \fi%
+        }{\argnumber}%
+    \else%
+    \fi%
+}
+
+
+
+% \iflatexml
+% \newcolumntype{R}{c}
+% \else
+% == Define the column type which applies the gradients, we call it R ==
+\newcolumntype{R}{>{\collectcell\ApplyGradient}c<{\endcollectcell}}
+% \fi
+

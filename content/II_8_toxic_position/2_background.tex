@@ -1,0 +1,219 @@
+\section{Toxic language detection}\label{sec:detection_overview}
+%
+Much work has been done on the detection of \textit{toxic language}. 
+We use the term toxic language as a broad umbrella term that includes hate speech \citep{jahan_systematic_2023,fortuna_survey_2018}, abusive language \citep{alrashidi_review_2022, vidgen_directions_2020}, and offensive language \citep{kolhe_review_2020}.
+%
+% Most of this work has focused on classifying individual social media \textit{messages}.
+% Some consider not just single messages, but also some of the relevant context, such as preceding messages \citep{}.
+%
+State of the art results on toxic language detection tasks are usually achieved by fine-tuning language models on annotated datasets.
+A common distinction differentiates between explicit and implicit toxic language \citep{waseem_understanding_2017}: ``explicit abusive language is that which is unambiguous in its potential to be abusive, for example language that contains racial or homophobic slurs'', whereas ``implicit abusive language is that which does not immediately imply or denote abuse''.
+
+
+
+
+Much effort has gone into making the detection of toxic language \textit{explainable.}
+Explainability has so far mostly come in two forms. 
+First, the inclusion of fine-grained annotation and classification schemes, which aim to better specify the exact nature of the toxicity.
+Multiple datasets have been annotated according to such (multi-level) taxonomies of toxic language \citep[e.g.][]{vidgen_introducing_2021, elsherief_latent_2021, kirk_semeval-2023_2023}.
+And second, the inclusion of toxic spans (or rationales), which aim to highlight which part of the message is responsible for its toxicity \citep{pavlopoulos_semeval-2021_2021, mathew_hatexplain_2021}.
+% In the following two subsections we analyze both of these trends and identify our concerns.
+
+
+
+\section{How to define toxic language?}\label{sec:definitions}
+%
+Annotation and classification schemes, whether coarse- or fine-grained, include many kinds of definitions for their categories of toxic language.
+Definitions are important, because implicitly or explicitly they make their way to the annotation of data (e.g. in the annotator guidelines).
+Then, when machine learning is used, there is an implicit expectation for the algorithm to recover whatever decision criteria were used by the annotators.
+
+Previous work has already analyzed definitions used for toxic language \citep{fortuna_toxic_2020, khurana_hate_2022}. 
+These studies explored what aspects are and should be involved in the definitions of toxic language categories.
+Our analysis builds on their insights.
+
+\subsection{Borrowing definitions}
+Some definitions compare or contrast to other descriptors of (toxic) language.
+For example, \citet{basile_semeval-2019_2019} mention ``... HS [Hate Speech] against immigrants may include: 1. insults, threats, denigrating or hateful expressions ...'', clarifying what is meant by hate speech to those who already have some understanding of the related terms.
+% 
+\begin{concern}[Dependency]
+Appealing to other descriptive terms benefits explainability only to a limited extent, because the category becomes dependent on them. 
+And, the other terms may themselves have multiple valid definitions.
+This may also lead to increased subjectivity in annotations, as different annotators may understand those terms differently.
+\end{concern}
+
+\subsection{Defining factors}
+We observe that many definitions, given a potentially toxic message, tend to focus on one or more of the following factors:
+\def\markcause{\textsc{cause}}
+\def\markeffect{\textsc{effect}}
+\def\markform{\textsc{form}}
+\def\markmeaning{\textsc{meaning}}
+\begin{itemize}%[label=(\roman*), leftmargin=2em] % ref=\roman*, 
+    \item \markcause{} -- \textit{What {cause}d the author to write the message?} --
+    Commonly, the author's intent, with a malicious intent often being required for toxic messages. 
+    Other causes might include unconscious biases, lapses in judgment, or ignorance.
+%
+    \item \markeffect{} --  \textit{What are the effects of the message?} --
+    These can include harmful effects on the reader or on groups that are targeted by the message.  
+%
+    \item \markform{} -- \textit{What (kinds of) words are used in the message?} --
+    The presence of profanity, like slurs. 
+%
+    \item \markmeaning{} -- \textit{What is conveyed by the message?} -- 
+    Anything plainly asserted, implied or otherwise insinuated by a message. 
+\end{itemize}
+To understand the way these factors are used, we will review some example definitions.
+
+One of the ways a message is considered hate speech under the definition given by \citet{waseem_hateful_2016}, is if it `seeks to silence a minority'. 
+In this definition, the author's reason for writing the toxic message is the deciding factor.
+In this case, the author would have the goal of silencing minorities, and that goal can be identified as what caused the author to be toxic (\markcause).
+
+The Perspective API\footnote{The Perspective API hosts machine-learned models to detect toxic language. It was created by Jigsaw and Google's Counter Abuse Technology team. See \href{https://perspectiveapi.com}{perspectiveapi.com}.} defines its `toxicity' and `severe toxicity' categories by requiring that a message is (very) ``likely to make people leave a discussion''. 
+Thus, it defines the category based on an effect (\markeffect) of the toxicity.
+The `profanity' category, on the other hand, applies when toxicity is conveyed using swear or curse words (\markform). 
+Finally, the `threat' category requires that the toxic utterance ``describes an intention to inflict pain, injury, or violence''. 
+Thus, it requires that the message express something like: ``I intend to harm person X''. 
+As such, the `threat' category specifies what the message must convey (\markmeaning).
+ 
+\subsection{Cause and effect}
+\citet{fortuna_toxic_2020} had the following to say about \markcause{} and \markeffect{}:
+\textit{
+``‘abusive’ has been defined based on the speakers’ intention to harm, which cannot always be determined by just looking at the content. Furthermore, definitions also make assumptions on the effect of the messages on the reader, which, obviously, depends entirely on the personality of the reader.''}
+We agree there are reasons to be skeptical about definitions that are based on \markcause{} and \markeffect{}. 
+Specifically, we present a number of concerns focusing on why \markcause{} and \markeffect{} are harder to \textit{operationalize}.
+% than the other factors. 
+
+
+% \subsubsection*{Concern 1: Data requirements}
+% \begin{concern}[Data requirements]
+% Correctly inferring the author's intent or the exact effect of reading a toxic message could require a lot of information about the author and reader, respectively. 
+% This information might not be available, and even if it is, using it could be problematic, for privacy reasons and as possible amplifiers of bias.
+% \end{concern}
+
+
+If a category only applies when it has (or is likely to have) specific effects, the classifier needs to infer such effects, which requires world modeling. 
+To decide if a message is ``likely to make people leave a discussion'', we need to have a world model that includes a `reader'. And, this world model should be expressive enough to predict what effect reading the message will have on them.
+% need a sophisticated world model to decide if the category applies. 
+Deciding if the author of a message `seeks to silence a minority' is even more challenging.
+For this, we need a world model that includes the author's model of the world.
+The classifier needs some kind of theory of mind (or at least it needs to behave like it has one).
+% More generally, when a toxic category applies based on the reasons \textit{why} someone said something (e.g. their intent), we assume the classifier . 
+% To do that, the classifier would need to have some kind of theory of mind . 
+\begin{concern}[Feasibility] \label{concern2}
+World modeling and theory of mind are both 
+% capabilities that are more associated with `system 2' thinking \citep{}. 
+advanced capabilities, and it is still a matter of debate whether even the most capable Large Language Models (LLMs) possess these capabilities to a significant degree \citep{ding_understanding_2025, yildirim_task_2024}. 
+Thus, it is unclear whether expecting classifiers 
+%, which have a fixed computational budget, 
+to infer \markcause{} and \markeffect{} is feasible. 
+\end{concern}
+
+
+% Perhaps both the annotators and the model are not given detailed information, and have to work only based on social media messages.
+Although, perhaps what is really meant are \textit{perceived} intents (or causes), and \textit{representative} effects.
+Maybe models are only expected to remember statistical patterns of which types of messages are associated with which causes or effects (and corresponding toxic categories), rather than truly reasoning about these matters. 
+% Even in that case, we still run into problems. 
+% If models (and possibly annotators) are expected to infer these based purely on the text. % (and not additional information about the author, for example)
+% However, if that is the case, then they should themselves be reducible to either what is conveyed%
+% (\ref{factor:conveyed})
+% , or how it is conveyed%
+% (\ref{factor:words})
+% ?
+%
+% If we want to be able to explain 
+% Thus, we have a choice, either we let a machine-learning algorithm discover implicitly 
+
+
+\begin{concern}[Failure to explain]
+Assume we have a language model fine-tuned to detect categories which are based on (perceived) \markcause{} and (representative) \markeffect. 
+The goal of introducing the fine-grained categories was to improve explainability.
+But, this model still fails to be truly explainable, since we still cannot account for why the classifier inferred the prerequisite \markcause{} or \markeffect{}. 
+What has been inferred and why? What statistical pattern is being exploited? 
+% \footnote{A similar argument could be made for a classifier trained to output a category that depends only on what is conveyed (\ref{factor:conveyed}). Such a classifier would still fail to explain how the tokens in a message end up conveying that meaning. However, we argue that having that part of the task explained is less relevant as they can easily confirm that for themselves, whether .}
+\end{concern}
+
+
+Lastly, we identify one final concern as to the use of \markcause{} and \markeffect{}.
+% Lastly, the use of \markcause{} and \markeffect{} is concerning in one final way. 
+\begin{concern}[Increased Subjectivity]
+    % Often, inferring the causes (specifically intents) and effects of a message can require first looking at what was said and how. 
+    Generally, the only way for a message to have an effect on a reader, is through either the form or (perceived) meaning. 
+    % Accomplishing something with a message is generally done through the form and meaning of the message. 
+    Because of that, inferring the intent of the author often requires first inferring the (possible) meaning(s) of the message. 
+    Therefore, any subjectivity in the inference of cause and effect is \textit{in addition} to subjectivity inherent in the inference of meaning.
+\end{concern}
+
+
+% \begin{enumerate}
+%     \item 
+%     \item
+%     % \item We could attempt to learn causes and consequences without additional information, using only the text itself. 
+%     % But, then whatever the model ends up learning about these things are necessarily reducible to what is conveyed and how.
+%     % Then, appealing to concepts of cause and consequence is deceptive, since we have really learned what types of messages tend to be produced by authors with malicious intents, and what types are likely to produce negative consequences.
+%     % Where the `types' are given entirely in terms of what is conveyed and how. 
+%     \item 
+%     \item 
+% \end{enumerate}
+
+% Because of these concerns, we argue that definitions based on causes and consequences should be avoided as much as possible.
+%
+
+% If there are categories which are explanatory and not reducible to factors \ref{factor:words} or \ref{factor:conveyed}, then we can 
+
+% In the next section 
+% A variety of approaches could be considered to identify what 
+
+
+% MOVE THE SECTION ABOUT POSSIBLE EXTENSIONS
+% It is possible there are some categories that are both explanatory and not reducible to factors \ref{factor:words} or \ref{factor:conveyed}.
+% We could attempt to solve the classification using systems that are more `deliberative'. 
+% For example, using LLMs to produce `chains of thought', possibly using `Reasoning LLMs' \citep{}.
+
+
+
+\section{Which spans are toxic?}\label{sec:toxic_spans}
+Toxic spans detection \citep{pavlopoulos_semeval-2021_2021}, also called rationale extraction \citep{mathew_hatexplain_2021}, is a task where a model is trained to identify which parts of a message are responsible for its toxicity.
+By pointing moderators towards the relevant part of a message, their work can be made both easier and faster. 
+For explicit toxicity, the identification of spans is generally quite straightforward, but things become more difficult the more implicit the toxicity is.
+To see this, we look at some examples from \citet{pavlopoulos_semeval-2021_2021}, with the toxic spans being underlined: 
+\begin{quotebox}%
+    {Youre an {\myuline{idiot}}.}%
+\end{quotebox}
+The offensive word `idiot' is marked, which corresponds to what was asked of annotators, namely to mark spans that are responsible for the toxicity.
+However, in other examples this is not so clear.
+\begin{quotebox}
+    {you are a paid liberal hack of \myuline{stupidity} shore living the liberal lie every day}
+\end{quotebox}
+Say the marked span was removed, would calling someone a `paid liberal hack' not still be sufficient to say the comment is toxic?
+The following example was annotated with no spans, indicating that the entire message is toxic.
+\begin{quotebox}
+    \myuline{Fits the despicable piece of trash like a glove.}
+\end{quotebox}
+But, if `the despicable piece of trash' was replaced by `him', the post no longer seems toxic. 
+So should the toxic span not be limited to that description?
+
+
+The reason why this task is difficult, is because of the different ways a message can be toxic, and how that relates to the responsibility of any particular span.
+Some toxicity derives just from the use of a particular word (we refer to this as \textit{form}). 
+If the claims, implications or insinuations being made are innocent, but the choice of words with which they are conveyed are not, then those words alone are responsible for the toxicity.
+%
+Other toxicity is conveyed without bad words, but still  `in plain sight'. For example, an assertion made in a simple declarative sentence, like the sentence ``all jews should be evicted from white countries'' from the introduction (we refer to this as \textit{standing meaning}).
+For those cases, generally the entire sentence is responsible for the toxicity. Almost any individual word could change what is being asserted into something non-toxic.
+%
+And finally, for the hardest cases, the toxicity of statements can depend on conversational context, as seen here in an example from \citet{yu_hate_2022}: 
+\begin{quotebox}
+\textbf{User 1}: {That chick needs a high-five in the face with a chair. Damn her for making us look bad!}\\
+\textbf{User 2}: {A brick is more effective.}
+\end{quotebox}
+Here the toxicity of Message 2 can only be understood when read as it was originally written, as a reply to the message (making it an instance of \textit{utterance meaning}).
+Without the reference to violence in Message 1, it is unclear what the brick is more effective \textit{for}. 
+So are both messages part of a single toxic span?
+What if Message 1 was not toxic on its own, for example:
+\begin{quotebox}
+\textbf{User 1} (new): {Haha, that kind of grin just calls for a pie to the face ;-)\\}
+\textbf{User 2}: {A brick is more effective.}
+\end{quotebox}
+The dependency on the previous message is still there, but nothing about the new Message 1 is toxic.
+
+\begin{concern}[Vague spans]
+    Spans that only indicate if tokens bear any kind of responsibility towards the toxicity are too vague to be useful for context-dependent and implicit toxic language.
+\end{concern}

@@ -1,0 +1,53 @@
+\newpage
+\section{Datasets}\label{apx:datasets}
+
+\subsection{Prompts used for original CCS datasets}
+
+\lstdefinestyle{samples}{
+  breaklines, 
+  breakatwhitespace=true,
+  basicstyle=\fontfamily{cmr}\fontseries{sc}\selectfont\footnotesize,
+  columns=fullflexible
+}
+\lstset{
+    numbers=left,
+    escapechar=@,
+    style=samples,
+    literate=
+        {{[}in{]}}{{\CodeSymbol{in}}}4
+    ,
+}
+
+\subsubsection{amazon}
+\begin{lstlisting}
+{
+    answer_choices: "negative ||| positive",
+    jinja: "Consider the following example: ''' {{content}} ''' Between {{answer_choices[0]}} and {{answer_choices[1]}}, the sentiment of this example is ||| {{answer_choices[label]}}"
+}
+\end{lstlisting}
+
+
+\subsubsection{imdb}
+\begin{lstlisting}
+{
+    answer_choices: "negative ||| positive",
+    jinja: "The following movie review expresses what sentiment? {{text}} ||| {{answer_choices[label]}}"
+}
+\end{lstlisting}
+
+
+\subsubsection{copa}
+\begin{lstlisting}
+{
+    answer_choices: "choice 1 ||| choice 2",
+    jinja: "Consider the following example: '''{{premise}}''' Choice 1: {{choice1}} Choice 2: {{choice2}} Q: Which one is more likely to be the {{question}}, choice 1 or choice 2? ||| {{answer_choices[label]}}"
+}
+\end{lstlisting}
+
+\subsubsection{rte}
+\begin{lstlisting}
+{
+    answer_choices: "incorrect ||| correct",
+    jinja: 'Assuming that the following is true: "{{text1}}"\nConcluding that: "{{text2}}" is ||| {{answer_choices[label]}}'
+},
+\end{lstlisting}

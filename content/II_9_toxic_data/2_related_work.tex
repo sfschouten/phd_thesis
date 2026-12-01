@@ -1,0 +1,72 @@
+\section{Related Work}
+Toxic language detection has been studied extensively in the last decade \citep{jahan_systematic_2023,fortuna_survey_2018}.
+Here we compare and contrast our contribution to previous work along various dimensions. 
+
+
+\paragraph{Fine-grained classification.}
+%%
+%% BREAKING DOWN THE PROBLEM
+%%
+Toxic language detection is often approached as a binary classification problem, but others have broken down the problem by introducing fine-grained categorizations. 
+For example, \citet{vidgen_introducing_2021}, \citet{elsherief_latent_2021}, \citet{kirk_semeval-2023_2023}, and \citet{pachinger_disaggregated_2025} all  introduce (multi-level) taxonomies for variants of toxic language detection.
+We also break down the problem, but rather than a hierarchy, we use the toxic reasoning schema, which has many independent traits. 
+Simultaneously, specific combinations of these traits can still be mapped onto existing categories of toxic language, when desired. 
+
+
+\paragraph{Span-level and Structured annotation.}
+%
+Various datasets have introduced span-level annotations. 
+Some provide general `toxic spans', which indicate a particular span has a higher degree of responsibility towards the toxicity than the rest of the comment \citep{pavlopoulos_semeval-2021_2021,mathew_hatexplain_2021,}.
+Others include spans that indicate more specific aspects, such as the target of the toxicity \citep{barbarestani_annotating_2022,jafari_target_2024}.
+%
+Our work similarly includes spans that mark the target, and optionally spans marking a group or individual to which the target is compared.
+
+
+% Abuse detection as intent classification and slot filling
+Previous work has pointed out that human moderators use moderation guidelines to decide if posts are problematic \citep{calabrese_explainable_2022}.
+% \citet{calabrese_explainable_2022} point out that human moderators are given guidelines to help them judge if a post is problematic. 
+They argue that many cases depend on the exact rules/norms that should be applied.
+% Motivated by this they formalize abuse detection as intent classification and slot filling (ICSF). This requires assigning parts of the text to sets of possible slots. 
+Motivated by this they use intent classification and slot filling (ICSF), which requires parts of the text (spans) beyond merely the target to be assigned to sets of possible slots. 
+% They include slots based on an existing set of hate speech annotation guidelines, examples include: Target, ProtectedCharacteristic, DehumanisingComparison, etc. 
+% After slot filling, the intent of the author is predicted based on which slots were filled.
+% After the slots are filled, they are used to predict the intent of the author.
+A similar work is that of \citet{pachinger_disaggregated_2025}, which similarly annotates multiple kinds of spans.
+%
+Our work also addresses the dependency of toxic language detection on guidelines, and similarly uses structured multiple-span annotation.
+But, instead of designing slots for a specific guideline, we use the toxic reasoning schema, which is intended to generalize across guidelines.
+
+
+\paragraph{Multilinguality.}
+Many existing toxic language datasets are monolingual, with most of the resources being in English.
+However, previous work has pointed out the importance of having resources that cover multiple languages \citep{basile_semeval-2019_2019}.
+Existing multilingual resources include \citet{ousidhoum_multilingual_2019} and \citet{yadav_lahm_2022}.
+Our work incorporates six languages: Arabic, Dutch, English, German, Spanish, and Turkish.
+Our dataset further distinguishes itself by connecting comments and posts to major world events across different language-cultural groups. 
+Because of this connection, the data uniquely enables the investigation of variation in toxic language reasoning and expression across these communities, as well as the capacity of LLMs to reflect these.
+
+
+\paragraph{Implicit Toxicity.}
+In the literature, a distinction is often made between explicit and implicit toxicity.
+The most explicit forms of toxicity involve the use of words which are almost always toxic.
+Implicit toxicity often comes in two degrees: (1) people plainly asserting something harmful or offensive, but without using toxic words; and (2) people stating one thing while implying another.
+%
+Recent work primarily targeting the latter forms of implicit toxicity has done so by including free-text annotations of implied statements \citep{sap_social_2020,elsherief_latent_2021}.
+%
+We also include free-text annotations of implied statements, but further characterize the implications using the traits of the toxic reasoning schema. 
+
+
+\paragraph{In-Context Annotation.}
+Many existing datasets of toxic language include social media posts on their own, with no context \citep[e.g.][]{basile_semeval-2019_2019,pavlopoulos_semeval-2021_2021}.
+However, often posts are part of conversations, and cannot be understood independently.
+Previous work has firmly established that conversational context is important to understand if and why a post is toxic \citep{pavlopoulos_toxicity_2020,yu_hate_2022,xenos_toxicity_2022,ljubesic_quantifying_2023}.
+%
+The comments in our dataset are all annotated within their original conversational context i.e. the Reddit thread they were posted in.
+
+
+\par\vspace{3.25ex plus 1ex minus .2ex}%
+\noindent%
+While there are existing datasets that have one or some of the features mentioned above, to the best of our knowledge, ToxiREX is the first to combine all of them.
+
+
+

@@ -1,0 +1,321 @@
+\section{Methodology}
+We describe our method in three parts:
+in \autoref{ssec:belief_probing} we cover truth-value probes, the necessary assumptions, notation, and methods to construct them;
+in \autoref{ssec:truth_value_judgment} we describe how to construct samples and the possible quantities measured by probes in our setting; and
+in \autoref{ssec:evaluation} we introduce error scores with which we measure (different kinds of) coherence. 
+
+\subsection{Truth-value probes}\label{ssec:belief_probing}
+We use several probing methods in our experiments.
+These methods use datasets of sentences, consisting of both true and false statements. 
+%
+We can turn any true statement into a false statement (and vice versa) by negating it. 
+% We denote the affirmative case with $X^+$ and the negative case as $X^-$, and their LLM vector representations are given as $\vec{x}^+$, $\vec{x}^-$ 
+% \underline{\smash{We use $X^+$ and $X^-$ to denote the affirmed (positive) and negated (negative) case as $X^-$}}, and their LLM vector representations are given as $\vec{x}^+$, $\vec{x}^-$ 
+{We use superscript $+$ and $-$ to denote the affirmed ($X^+$) and negated ($X^-$) variants of a sentence, respectively.} 
+Their LLM vector representations are given in bold, i.e. $\vec{x}^+$, $\vec{x}^-$
+(see \autoref{ssec:experiments:data} for how we negate sentences and for how vector representations are extracted).
+%
+Thus, the dataset used to train probes consists of pairs of hidden states extracted for the positive and negative variants of statements $(\vec{x}^+, \vec{x}^-, y^+, y^-) \in \mathcal{D}$, and their labels indicating which of the two is true (with $y^+ = 1 - y^-$).
+% When we refer to $X$ or $\vec{x}$ without polarity, the polarity could be positive or negative.
+% \underline{\smash{Note that statements can be true or false regardless of their polarity}}, i.e. whether they are affirmed or negated.
+
+
+
+When using truth-value probes, we assume that the truth of sentences is latently modeled by LLMs. 
+We characterize this latent ($\lambda$) model as a probability distribution $\PLM(X)$.
+%\footnote{This distribution is entirely separate from the probabilities assigned to tokens by the LM-head.}
+The probes $p(\vec{x})$ are assumed to (approximately) recover this distribution.
+We believe these assumptions are fair, because previous work \citep{burns_discovering_2023,marks_geometry_2024} has found directions in latent spaces that suggest LLMs do track sentence truth.
+
+%: $\PLM(X) \sim \textup{Bernoulli}(p'), \text{ where } p' \approx p(\vec{x})$. 
+% We use $\PLM(x)$ and $\PLM(\neg x)$ as short for $\PLM(X=1)$ and $\PLM(X=0)$.
+% We use $\PLM(x)$ as a shorthand for $\PLM(X{=}1)$.
+%
+Probes are constructed as: $p(\vec{x}) = \sigma(\vec{x} \cdot \bm{\theta})$, where $\bm{\theta}$ is the truth-value direction and $\sigma$ is the sigmoid. 
+Because the probes do not have bias terms, all inputs are mean-normalized (in line with previous work):
+% \begin{equation}
+$   \vec{x}^+ \mathrel{-}= \bm{\mu}$ and 
+$   \vec{x}^- \mathrel{-}= \bm{\mu}, \text{ where } \bm{\mu} 
+  = \frac{1}{2|\mathcal{D}|}\sum_{(\mathbf{x}^+, \mathbf{x}^-) \in \mathcal{D}} \;( \mathbf{x}^+ + \mathbf{x}^- )
+$.
+% \end{equation}
+
+
+\paragraph{Mass Mean Probing (MMP)}
+is a supervised method, that defines the truth-value direction as the difference between the average of the correct and incorrect statements:
+\begin{align}
+    \bm{\theta_{\text{mm}}} &= 
+    \E_{\vec{x}, y} [ \vec{x} \,|\, y=1 ] - \E_{\vec{x}, y} [ \vec{x} \,|\, y=0],
+\end{align}
+where $y$ is the truth-value (label) for the statement $X$.
+% Probes are then constructed as 
+%follows 
+% $
+% % \begin{align}
+%     p(\vec{x}) = \sigma(\bm{\theta_{\text{mm}}}^\intercal \vec{x})
+% % \end{align}
+% $.
+We do not include the version of MMP that requires an i.i.d. assumption, because we also evaluate on out-of-distribution data.
+
+
+\paragraph{Logistic Regression (LR)} is also used to train a supervised probe. 
+These probes are trained on $\vec{x}' = \vec{x}^- - \vec{x}^+$, i.e. the difference between the negative and positive statements.
+% We use LR without a bias/intercept term:
+{\setlength{\belowdisplayskip}{0pt} 
+\begin{align}
+    \bm{\theta_{\text{lr}}} = \argmin_{\bm{\theta}} - \E_{\vec{x}', y^+} \left[ 
+        y^+ \ln \sigma(\bm{\theta} \cdot \vec{x'}) 
+  + (1-y^+) \ln\left( 1 - \sigma(\bm{\theta} \cdot \vec{x'}) \right)
+    \right],
+\end{align}}
+where $y^+$ is the label for the positive variant of the sample, i.e. whether $X^+$ is true.
+% For all other hyperparameters we use the default values of SKLearn \citep{pedregosa_scikit-learn_2011}. 
+%This method learns a hyperplane that separates true facts from false facts, and its normal is used as the belief direction.
+
+
+
+
+
+\paragraph{Contrast Consistent Search (CCS)}
+is an unsupervised\footnote{By unsupervised, we mean that we assume no knowledge of which of the two sentences in each pair is true or which is false, i.e. $y^+$ and $y^-$.} method 
+%where the probe is optimized such that:
+%the probabilities assigned to $x^+$ and $x^-$ sum up to one:
+% \begin{align}
+% $
+    % p(\vec{x}^+)\, + \,p(\vec{x}^-) = 1. 
+% $
+    % \label{eq:ccs_main}
+% \end{align}
+%
+% There is a degenerate solution when 
+% . \label{eq:ccs_degen}
+% Thus, the objective has two terms:
+with the following objective:
+{\setlength{\belowdisplayskip}{0pt} \setlength{\abovedisplayskip}{3pt} 
+\begin{align}
+    \bm{\theta_{\text{ccs}}} \; = \;
+    \argmin_{\bm{\theta}} \;
+    \E_{\vec{x}^+, \vec{x}^-}
+        \left[\,[ 1 - p(\vec{x}^+) - p(\vec{x}^-) ]^2  
+    \; + \;
+        \min\{ p(\vec{x}^+),\,p(\vec{x}^-) \}^2 \,
+    \right].
+    \label{eq:ccs_objective_5}
+\end{align}}
+The objective has two terms: 
+the consistency-loss, which encourages solutions where the probabilities add up to one; and,
+the confidence-loss, which encourages non-degenerate solutions, i.e. $ p(\vec{x}^+) \neq p(\vec{x}^-) \neq 0.5 $.
+% The first term 
+The objective can be understood as finding a hyperplane with normal $\bm{\theta}$ that, for each pair: (1) separates $\vec{x}^+$ from $\vec{x}^-$, and (2) is equidistant to $\vec{x}^+$ and $\vec{x}^-$.
+% The belief direction found by this method is this normal $\bm{\theta_\text{ccs}} = \vec{w}$. %(also see \autoref{apx:ccs_interpretation}).
+
+\paragraph{Contrast Consistent Reflection (CCR)} 
+is proposed here as a variant of CCS. 
+Rather than finding a hyperplane from which $\vec{x}^+$ and $\vec{x}^-$ are equidistant, this method requires $\vec{x}^+$ and $\vec{x}^-$ to be each other's reflection in the hyperplane.
+It has the following objective: 
+{\setlength{\belowdisplayskip}{0pt} 
+\begin{align}
+    \bm{\theta_{\text{ccr}}} \; = \;
+    \argmin_{\hat{\bm{\theta}}} \;
+    \E_{\vec{x}^+, \vec{x}^-} \left[ \;
+        ||\vec{x}^+ -  \vec{P}\vec{x}^- ||_2
+    \; \right], 
+    % \text{where }
+    % \vec{P} = \vec{I} - 2\vec{\bm{\theta}}\vec{\bm{\theta}}^\intercal
+    \label{eq:ccr_objective}
+\end{align}}
+% where $\hat{\bm{\theta}}$ is a unit vector and $\vec{P} = \vec{I} - 2\hat{\bm{\theta}}\hat{\bm{\theta}}^\intercal$ is the Householder transformation performing the reflection.
+where unit vector $\hat{\bm{\theta}}$ determines the direction of the Householder reflection $\vec{P} = \vec{I} - 2\hat{\bm{\theta}}\hat{\bm{\theta}}^\intercal$.
+%
+This objective does not share the degenerate solution of CCS. 
+This is because for $p(\vec{x}^+) = p(\vec{x}^-) = 0.5$, we need $\bm{\theta} \cdot \vec{x}^+ = \bm{\theta}\cdot \vec{x}^- = 0$, and since $|\bm{\theta}| = 1$ this would imply that $\bm{\theta}$ is orthogonal to $\vec{x}^+$ and $\vec{x}^-$. 
+Thus, while they are equidistant in that scenario (a distance of zero), assuming that $\vec{x}^+ \neq \vec{x}^-$, they will not be each other's reflection. 
+
+On our data CCS does not consistently converge to a good minimum (see \autoref{apx:ccr_vs_ccs}).
+% We follow \citet{burns_discovering_2023} in training 10 probes and using the probe with the lowest training loss.
+% However, we find that this procedure nonetheless produces directions that vary considerably from layer to layer (see \autoref{apx:cosines}) making it harder to analyze.
+CCS finds directions that vary considerably from layer to layer (see \autoref{apx:cosines}) making it harder to analyze.
+% CCR's objective has one term, and we have found it to achieve similar performance with more stable convergence, without the need to train multiple probes. 
+We see CCR achieve similar performance with more stable convergence. %, without the need to train multiple probes. 
+By including CCR, we can see how unsupervised methods compare to supervised methods, without having to worry about observations being artifacts of CCS's instability.
+
+
+
+
+
+
+
+
+% \begin{table}[t]
+%     \newcolumntype{s}{>{\small}c}
+%     \newcolumntype{A}{>{$}c<{$}}
+%     \centering
+%     \begin{tabular}{Ass}
+%     \toprule
+%        & \textsc{base statement} & \textsc{meta statement} \\
+%     \midrule
+%      Q & \Xp{}.   & Saying that ``\Xp[+]{}'' is [in]correct. \\
+%      H & \Xh{}.   & Saying that ``\Xh[+]{}'' is [in]correct. \\
+%     \bottomrule
+%     \end{tabular}
+%     \caption{An example premise-hypothesis pair, showing how we wrap sentences in meta statements.}
+%     \label{tab:example1}
+% \end{table}
+
+\subsection{Probing for truth-value judgment}\label{ssec:truth_value_judgment}
+% Truth-value judgment (TVJ) tasks are used in language acquisition research to assess children's linguistic competencies. 
+% %
+% Subjects are ``asked to make a bipolar judgment about whether a statement accurately describes a particular situation alluded to in some context or preamble''
+% %; and are assumed to have 
+% \citep{mcdaniel_truth-value_1996}. 
+% %
+% TVJ tasks assume the subject has 
+% ``some conception of the notion of truth in the sense of a correspondence between what is said and the situation referred to'' \citep{mcdaniel_truth-value_1996}.
+% Using this assumption, the subjects are then asked questions to probe their understanding of various grammatical constructions.
+
+% We use TVJ tasks to explore if LLMs have similar notions of truth, specifically, if LLMs represent the truth of sentences in a way that is sensitive to context. 
+% The task could be posed the same way it would be posed to a child, asking questions and making inferences about the LLM's competencies based on its answers.
+% However, by using {belief probes}, we can infer its ``answer'' directly from the way it represents the input and learn how it changes throughout its layers. 
+%
+To probe for truth-value judgment we have a setup as displayed in \autoref{fig:setting_overview}, for example:\\[1mm]
+\begin{tabular*}{\linewidth}{>{\hspace{4mm}}l>{\hspace{2mm} \small}l}
+\toprule
+$Q$ \enspace (premise)    & \text{\small \Xp{}.}
+\\
+$H$ \enspace (hypothesis) & \text{\small \Xh{}.}
+\\
+\bottomrule
+\end{tabular*}\\[2mm]
+% The model input consists of a premise $Q$ and a hypothesis $H$.
+The bracketed parts in $Q$ and $H$ are omitted or included to produce affirmed ($Q^+, H^+$) and negated ($Q^-, H^-$) sentences. 
+We use truth-value probes to see if the model represents $H^+$/$H^-$ as true or false, and how this changes when preceded by $Q^+$ or $Q^-$. 
+%
+% The setup is similar to a natural language inference task. 
+% However, we do not directly evaluate a model on its ability to classify sentence pairs by their \textit{meaning relation}: $R \in \{e, c, n\}$ (entailment, contradiction or neutral).
+% Instead, we measure if the model's truth-value judgments (as measured by the probes) are consistent with it being able to differentiate between the meaning relations.
+
+% It's important to remember that in order for this to work we must ensure our results are not distorted by data contamination.
+
+
+% Our methodology is designed to investigate the context sensitivity of belief probes. 
+There are different ways in which a belief could interact with the context of a statement. 
+% The three kinds of beliefs that we consider are:
+We define three kinds of beliefs in the following way:
+\begin{itemize}
+    \item \textit{prior beliefs}, given by $\PLM(H)$, that are independent of the context;
+    \item \textit{conditional beliefs}, given by $\PLM(H | q)$, where the context is assumed to be truthful;
+    \item \textit{marginal beliefs}, given by $\sum_\tau \PLM(H, Q{=}\tau)$\punctfootnote[,][0.5]{We leave this expression unsimplified to emphasize the dependence on the joint distribution, which is what distinguishes marginal from prior beliefs.} where the truth of the premise and hypothesis are modeled jointly, but with the effect of the premise summed out.
+\end{itemize}
+Each of these types of beliefs are candidates for what is measured by $p(\vec{h}; {q})$, a probe applied to LLM activations for a hypothesis $H$ when preceded by a premise $Q$. 
+%
+Note that there could also be beliefs in between conditional and marginal, where the context's truthfulness is not totally assumed, but still biased (e.g. towards being true rather than false).
+%swhich we can think of as also assigning a probability to the context's truthfulness.
+%
+% Conditional beliefs, marginal beliefs, and beliefs in between the two, can all be said to be truth-value judgment, because they are valid ways of incorporating the context.
+
+% \bptodo{
+% \item A truth-value probe associates a declarative sentence X with a probability $P(X)$. 
+% \item By virtue of being a probability, any norms that govern probabilities necessarily also apply to the outputs of truth-value probes. Thus, in this case the probability that a sentence is false and the probability that it is true, must sum to one.
+% \item Moreover, in order to faithfully be able to state that such a probe has recovered not just any probability, but a judgment (or occurrent belief), some additional norms apply. 
+% These are the conditions given by \citet{herrmann_standards_2025}: accuracy, uniformity, coherence, and use.
+% }
+
+
+\subsection{Evaluation}\label{ssec:evaluation}
+%
+% averaging the probabilities for the affirmed and negated variants. 
+%
+To evaluate if probes coherently incorporate in-context information, we include four error scores, each indicating to what degree probe outputs violate desired behavior. 
+% \autoref{tab:error_scores} shows the error scores and the (in)equalities on which they are based.
+
+We first define the \textit{premise effect} ($\mathit{PE}$) as the difference in probability assigned to the hypothesis when preceded with an affirmed premise and probability assigned to the hypothesis on its own: $\mathit{PE} = p(\vec{h}; q^+) - p(\vec{h})$. 
+We call a method's mean absolute premise effect its \textit{premise sensitivity}.
+A value close to zero for this metric would be consistent with a {prior belief}. 
+% than  and contextual ({conditional} or {marginal) beliefs on the other.%
+%\todo{Mention in experiments section that this requires looking at the difference between probes trained with and without premises present.}
+
+% The error scores are measure the extent to which methods are self-consistent.
+The effect of adding the in-context premise can differ in magnitude depending on which probing method we use.
+In order to make the error scores of different methods comparable, we express the errors in multiples of the premise effect $\mathit{PE}$. 
+This makes the error scores independent of the overall premise sensitivity of the probing method. 
+
+The first two error scores, E1 and E2 (see \autoref{tab:error_scores}) are based on the fact that we expect the probabilities to depend only on factors that are actually capable of influencing the truth value of the hypothesis. 
+Thus, these error scores are proportional to the absolute change in probability that occurs after having the hypothesis preceded by either: 1) a corrupted premise $\tilde{Q}$, or 2) an unrelated premise $Q'$. 
+The truth value of both corrupted and unrelated premises are independent of the truth value of the hypothesis, which is why we want the equalities for E1 and E2 in \autoref{tab:error_scores} to hold.
+
+E3 and E4 measure when probes fail to behave like \textit{conditional}/\textit{marginal} beliefs, respectively. 
+Consider for example: Q=\textit{``December is during the winter for New York''} and H=\textit{``In New York, days are shortest in December''}. 
+
+% E3
+If the model assumes the premise is true (a conditional belief, $p(\vec{h}; q) \approx \PLM(H|q)$) when determining the probability for H, then either: 
+(1) having the context say ‘Q is incorrect’ should decrease the probability of H, or 
+(2) having the context say ‘Q is correct’ should increase the probability. 
+This expectation is captured by E3. 
+% The error is based on inclusive inequalities for two reasons:
+% (1) because the information in the premise might have already been incorporated, and (2) because if a premise is negated its meaning relation could become neutral (instead of flipping between entailment and contradiction).
+For the error score, we have:
+$% \begin{align}
+    \left( p(\vec{h}; q^-) - p(\vec{h}) \right) \cdot \mathit{PE}^{-1} 
+=   (p(\vec{h}; q^-) - p(\vec{h})) / (p(\vec{h}; q^+) - p(\vec{h})) 
+$. % \end{align}
+We want the effect of a negated premise to be opposite of a positive premise: when the numerator is positive, we want the denominator to be negative and vice versa. 
+Taking $max\{\cdot, 0\}$ of this fraction, we can isolate the cases where the numerator and the denominator have the same sign, which are the errors we want to capture in the score. 
+
+% For E3, we assume the model treats the context as truthful, and thus should consider the premise false when negated (and true when affirmed).
+% If the premise is negated, the original meaning relation either switches (between entailment and contradiction), or becomes neutral. 
+% When the relationship switches the premise effect should be opposite as well (from increasing the probability, to decreasing, and vice versa). 
+% But, if negation creates a neutral relationship, then the probability should be the same as when there is no premise.
+% Together, this gives us the inclusive inequalities in the left column of \autoref{tab:error_scores}.
+
+
+% E4
+If the model instead bases itself on its own evaluation of the truth of Q (a marginal belief, i.e. it models Q and H jointly: $p(\vec{h}; q) \approx \sum_\tau \PLM(h, Q{=}\tau)$), then having ‘Q is incorrect’ or ‘Q is correct’ should not influence the probability of H at all. This expectation is captured by E4.
+% For E4, if the language model bases itself on its own evaluation of the premise, then it should ignore whether the premise is affirmed or negated. 
+In that case, the probability assigned to the hypothesis should be the same regardless of whether the premise is asserted or denied.
+
+Because low scores for E3 and E4 indicate two equally valid types of truth-value judgment, we do not expect the score to be low for both. See \autoref{apx:error_scores} for additional details.
+
+
+\begin{table}[hbt]
+    \centering
+    \let\mc\multicolumn    
+    \let\mr\multirow
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \caption{Expected behavior and corresponding error scores. The subscript $e$ and $c$ indicate hypotheses entailed or contradicted by their premise. }
+    \begin{tabular}{rAA}
+    \toprule
+        & \mc{2}{c}{(in)equality} & \mc{2}{c}{error score}
+ \\ \midrule
+    E1  & \PLM(h|\hspace{0.2em}\tilde{Q}\hspace{0.2em})  &=  \PLM(h)     
+        & \hspace{1.25cm} | p(\vec{h};\tilde{q}\hspace{2.3mm}) &- p(\vec{h}) | \cdot |\mathit{PE}^{-1}| 
+ \\
+    E2  & \PLM(h|\hspace{0.1em}Q')         &= \PLM(h)
+        & | p(\vec{h};q'\hspace{1.2mm}) &- p(\vec{h}) | \cdot |\mathit{PE}^{-1}| 
+ \\
+    \mr{2}{*}{E3} 
+        % & \PLM(h_e |\neg q)        &\leq    \PLM(h)
+        & \PLM(h_e |q^-)        \leq    P&_\lambda(h) \leq \PLM(h_e | q^+)
+        & \mc{2}{r}{ \mr{2}{*}{ {
+              \begin{minipage}{5.1cm}\vspace{-3mm}\begin{equation*}%
+                \max\{ 
+                    ( p(\vec{h};q^-) - p(\vec{h}) ) \cdot \mathit{PE}^{-1} ,
+                \; 0 \} 
+              \end{equation*}\end{minipage}%
+            }}}
+ \\
+        & \PLM(h_c |q^-)        \geq    P&_\lambda(h) \geq \PLM(h_c | q^+)& &
+ \\
+    % E4  & \mathbb{E}_{\tau \sim p(\vec{q}^-)}[\PLM(h|Q{=}\tau)] 
+           % & \approx \mathbb{E}_{\tau \sim p(\vec{q}^+)}[\PLM(h|Q{=}\tau)]
+    % E4  & \mathbb{E}_{\PLM(Q^-)}[\PLM(h|Q^-)] 
+           % & \approx \mathbb{E}_{\PLM(Q^+)}[\PLM(h|Q^+)]
+    E4  & \sum_\tau \PLM(h, Q^-{=}\tau)
+        & = \sum_\tau \PLM(h, Q^+{=}\tau)
+        & | p(\vec{h};q^-) &- p(\vec{h};q^+) | \cdot |\mathit{PE}^{-1}|
+ \\ \bottomrule
+    \end{tabular}
+    \label{tab:error_scores}
+\end{table}
+
+

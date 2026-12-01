@@ -1,0 +1,84 @@
+\section{Methodology}
+% Here you describe your main contribution, the method you use to answer your RQs.
+
+The following section describes the method by which we collect our data (\ref{method:dataset}), and the two methods we used to perform our analysis (\ref{method:diagnostic_models}, \ref{method:entity_mention_substitution}).
+
+
+\subsection{Dataset Collection} \label{method:dataset}
+%\mytodo{Motivation}
+We collect a novel news topic classification dataset based on articles that are linked to from Wikipedia. 
+For our investigation we prefer data that is categorized across a large number of (hierarchical) topics, which can be used to construct datasets of varying difficulties. 
+
+% - Looking for hierarchical
+% - future: multilingual
+% - future: large part of IPTC categories
+
+We use the Multilingual Wiki Extraction Pipeline \citep{vossen_large-scale_2020}.
+This tool takes as input a set of Wikidata Event Types and queries Wikidata for each type's set of incidents. For example, for the Wikidata Item `homicide' (Q149086) the pipeline finds items that are instances of homicides, i.e. all items that link to it with the `instanceOf' property. 
+The incidents that we select are those Wikidata Items for which a time and place are known. These incidents'  Wikipedia pages are then scraped for links to news articles. 
+Besides the articles linked on the Wikipedia pages, we also include the page itself. 
+The links to other Wikipedia pages can be used to supervise named entity recognition and entity linking.
+
+To obtain the initial set of Wikidata Event Types, we make use of IPTC's Media Topics standard. This standard consists of a hierarchical taxonomy of terms intended for use by media to categorize their productions.
+Along with the hierarchy of topics, IPTC also distributes a mapping of these topics to Wikidata. 
+We query the Wikidata Event Types referenced in the mapping to obtain the number of incidents available for each topic. 
+
+The dataset we collect for the experiments in this paper is based on a selection of 12 diverse topics, each with a number of incidents that is manageable but sufficient. We call this dataset RefNews-12.
+See \autoref{tab:dataset_topics} for an overview of the selected topics, their Wikidata ID, the number of incidents, and the total number of articles we scraped.
+
+RefNews-12 is based on news articles from a wide variety of publications, none of which we obtained (or attempted to obtain) permission from to redistribute their work. To circumvent this legal obstacle, we do not directly distribute the articles themselves, but rather a set of URLs. To further increase the reproducibility, each URL is also accompanied by the timestamp of a `capture' in the Internet Archive's Wayback Machine from which we obtained our copy. This set can be used by any interested party to obtain a dataset near-identical to that used for the experimentation in this work. This set of URLs for the articles which constitute RefNews-12 can be found at \url{https://github.com/sfschouten/refnews}, along with instructions and code to collect the dataset.
+
+\begin{table*}
+    \centering
+    \small
+    \caption{RefNews-12: topics, number of incidents and articles.}
+    \begin{tabular}{clrr}
+    \toprule
+        IPTC Name                             & Wikidata ID & \#Incidents & \#Articles \\
+    \midrule
+        homicide                              & Q149086     &   938       & 25,123 \\
+        natural disaster                      & Q8065       & 1,103       & 10,900 \\
+        referenda                             & Q43109      &   722       & 5,627 \\
+        transportation accident and incident  & Q11822042   & 1,822       & 16,551 \\
+        sport event                           & Q167170     &   518       & 7,188 \\
+        coup d'etat                           & Q45382      &   339       & 3,416 \\
+        educational testing and examinations  & Q27318      & 1,352       & 8,168 \\
+        record and achievement                & Q1241356    & 2,352       & 15,034 \\
+        armed conflict                        & Q350604     &   137       & 4,155 \\
+        sports transaction                    & Q18515440   &   196       & 4,018 \\
+        primary election                      & Q669262     &   193       & 2,612 \\
+        transport                             & Q7590       &   206       & 3,375 \\
+    \midrule %\cmidrule(lr){1-4}
+        Total                                 &             & 9,878       & 106,167 \\
+    \bottomrule
+    \end{tabular}
+    \label{tab:dataset_topics}
+\end{table*}
+% average article length?
+% average number of entities?
+
+
+\subsection{Diagnostic Models} \label{method:diagnostic_models} 
+Diagnostic models\footnote{Also known by various other names, including `diagnostic classifiers', `auxiliary prediction tasks' and `probing tasks'. } \citep{veldhoen_diagnostic_2016,adi_fine-grained_2017,conneau_what_2018} are used to investigate if the representations learned by a system include information about some feature of interest. 
+The diagnostic model is trained to predict this feature from the representations. 
+Its architecture is chosen to be as simple as possible, which allows for the diagnostic model's performance to be attributed to the information in the representation.
+
+
+
+\subsection{Entity Mention Substitution} \label{method:entity_mention_substitution}
+Substituting the entities mentioned in the data allows us to establish if entities are important for news topic classification and masked language modeling. It also tells us whether entity representations capture the entity's type. 
+Finally, we use it to investigate if either of these things depend on the frequency of the entity in the data, or the entity's distribution over the classes. 
+
+The core of this method involves measuring the effect of the substitutions on the final prediction.
+If a model's prediction consistently does not change after substitution then clearly the original entities' representations are not meaningfully different from the substitute representations.
+By identifying a few key ways in which entities can be (dis)similar, and substituting such that one particular property is either changed or kept the same, we can test if that property is present in the model's representations. 
+
+Specifically, we hypothesize that the effect of a mention's replacement depends on at least the following variables.
+\paragraph{Type Equality} \label{h1a} Whether or not the original and substitute entities are of the same type. 
+If type is present in the representations, then substituting by entities of the same type should give better performance than if we substitute for random entities. 
+\paragraph{Frequency} \label{h1b} How frequently the original and substitute entities occur in the training data. We expect that embeddings associated with more frequently occurring entity mentions will have acquired more distinctive representations during training, and thus have a greater impact on the model's predictions.
+\paragraph{Topic Shift} How much difference there is between the distribution over topics of the original and substitute entity mentions. 
+For example, if `entity1' is only mentioned in articles of topics A and B and we replace it with `entity2' which is only mentioned in articles of topics C and D, we would expect that to have a greater impact than if we had replaced `entity1' with an entity that is mentioned in a collection of articles with similar topics.
+
+
+

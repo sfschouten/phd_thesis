@@ -1,0 +1,28 @@
+\section{Related Work}
+\label{sec:RelatedWork}
+% how does our work relate to previous work
+%
+\paragraph{Probing.}
+%
+% Semantic role labeling
+Previous work has investigated probes for semantic role labeling, which involves predicting what role different noun phrases play in the meaning of a sentence~\citep{conia_probing_2022}. 
+The probing task would then involve predicting the roles of each phrase from the representation of (parts of) this sentence \citep{thawani_learn_2023,liu_understanding_2025}.
+This is a specific case of our probing task, in which we try to specifically recover the argumentative structure that comes closest to what is either explicitly stated or {implicitly} said  by a sentence. 
+
+% The probe training is separate from the LLM training, ensuring they measure the LLM's pre-existing knowledge. 
+A key difference among different approaches is how the LLM internal representations are mapped to the probe inputs. 
+Some previous work has used sentence representations~\citep{ettinger_probing_2016,kuznetsov_matter_2020}, whereas others take representations specific to the spans of the relevant noun phrases~\citep{tenney_what_2019,tenney_bert_2019,conia_probing_2022,jin_exploring_2025}.
+% 
+Our probe does not operate only on those representations known already to be related to the span of the argument noun phrases, but \emph{learns} to attend to the relevant parts of the sentence as part of its training procedure.
+
+
+
+
+\paragraph{NeSy Architectures.}
+In recent years, a number of researchers have focused their attention on NeSy architectures for post-hoc interpretability \citep{padalkar_nesyfold_2023}.
+Logic Tensor Networks (LTNs)~\citep{badreddine_logic_2022} and Real Logic (RL) are NeSy architectures used in various image tasks such as zero-shot learning and Sudoku puzzle classification, as well as reasoning tasks in combination with NeSy models and curriculum learning~\citep{morra_designing_2023,manigrasso_fuzzy_2023,kyriakopoulos_continual_2023}.
+RL refers to the mapping of FOL to a differentiable fuzzy logic, and LTNs refer to the neural nets built to implement an RL knowledge base. LTNs are typically incorporated as an additional module, to enhance the reasoning capabilities of the overall architecture. \citet{manigrasso_faster-ltn_2021} demonstrated that an end-to-end training approach can facilitate knowledge sharing between a feature extractor and the LTN block. 
+Two recent works have applied LTNs in the natural language domain, focusing on Aspect-Term Sentiment Analysis~\citep{zhang_sentiment_2022} and argument mining~\citep{galassi_investigating_2021}. 
+To the best of our knowledge we are the first to use LTNs as a~\emph{probe}, with the weights of the main network explicitly frozen.
+
+

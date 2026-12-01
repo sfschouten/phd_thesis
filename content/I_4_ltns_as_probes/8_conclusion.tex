@@ -1,0 +1,19 @@
+\section{Conclusion}
+\label{conclusion}
+We have shown that LTNs can be effectively repurposed to probe large language models.
+We envision practitioners using this tool to investigate LLMs, and in particular whether they perform certain logical inferences, and how much information needs to be present in an LLM's inputs before it does so.
+To accomplish this, they will write a small knowledge base of domain-specific facts and rules for the type of reasoning they are interested in, together with a method for translating a given logical sentence into natural language.
+Then, a probe may be trained and queried to provide insight into the LLM.
+
+Our WordNet experiments revealed that LLM layers differ in capturing logical predicates, with deeper layers generally performing better on complex predicates. 
+For instance, satisfiability scores of axioms $\phi_8$, $\phi_9$, and $\phi_{10}$ showed that deeper layers (e.g., layer 24 in OpenLLaMA) were more effective. 
+This suggests that as the model progresses, it refines abstract representations crucial for complex predicates. 
+In BERT, early to middle layers (e.g., layer 8) perform better, while in OpenLLaMA, deeper layers (e.g., layer 24) are more effective. 
+In FrameNet experiments, it appears that the model simultaneously arrives at conclusions about both types of frames. 
+This may indicate that information relevant to identify semantic roles emerges within these specific layers. 
+This versatility makes LTPs valuable for applications like natural language understanding, automated reasoning, and decision-making systems. Insights from LTPs can guide the development of future LLMs, helping to design models with better logical capabilities, leading to more robust and interpretable AI systems.
+
+
+We believe that our approach can be further extended in several ways. For example, it is possible to introduce other datasets to investigate other kinds of logical deductions. The knowledge base could also be extended to consider other types of relationships, beyond class hierarchies or geographical location. Finally, several kinds of large language models can be used.
+
+

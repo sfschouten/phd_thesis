@@ -1,0 +1,58 @@
+\section{Introduction}
+% Here you motivate the work, why does it matter, who does this benefit, etc. 
+
+Natural language understanding and reasoning are not independent skills:
+reasoning in natural language presupposes a level of understanding, and fully understanding language can require reasoning to resolve ambiguities.
+In particular, complex ambiguities could benefit from explicit `out loud' reasoning, such as the reasoning that is produced with chain-of-thought prompts.
+
+Existing resources that are used to evaluate reasoning are not well suited to investigate the capability of resolving ambiguity by explicit reasoning.
+Some existing benchmarks require the resolution of ambiguity, but focus only on ambiguity that humans can resolve intuitively \citep[e.g. Winograd schemas,][] {levesque_winograd_2012}. 
+The ability to reason with natural language is often evaluated with tasks considered complex enough to require it.
+These may or may not include ambiguities of various types, making them poorly suited to evaluate when models are able to resolve ambiguity and which types.
+Such tasks may also benefit from abilities besides explicit reasoning, such as factual recall.
+Thus, improvements on these tasks cannot be easily attributed to improvements in reasoning.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[
+        trim={1mm 0mm 0 0mm},
+        width=.7\columnwidth,
+        clip
+    ]{content/I_3_radd/RADD.pdf}
+    \caption{Example ambiguous definite description. 
+    Since a person's native language does not change over time, we know that the \textit{de dicto} interpretation is correct.}
+    \label{fig:intro_example}
+\end{figure}
+
+In this paper, we create a new benchmark dataset which requires resolving ambiguous definite descriptions.
+Definite descriptions are phrases that denote entities by describing the properties or roles that are unique to them within the relevant context (e.g. ``the pope'', ``our king'', ``John's mother'').
+%The truth of sentences that include descriptions often depend on what the descriptions denote.
+We use ambiguous descriptions which denote exactly one of two possible entities, and include information on both entities in context.
+Specifically, we introduce \textit{de dicto} / \textit{de re} ambiguities by including a temporal operator (see \autoref{fig:intro_example} for an example).
+By asserting something that is true of only one of these entities, one of the two interpretations can be excluded through reasoning.
+
+We demonstrate the value of this approach by creating a new benchmark dataset generated from Wikidata.
+We explicitly include the knowledge required for disambiguation in the prompt of each instance.
+Doing so ensures that when a system answers incorrectly, its failure stemmed from its inability to adequately reflect on the given information.
+%Another benefit is that when a system succeeds we can repeat the evaluation with specific premises omitted, which could be used to investigate if it relied on those premises to resolve the ambiguity.
+% And, because the required rule or regularity is included among the premises, we can use this method not just with commonsense (which we would usually expect the model to intuit or recall), but also with encyclopedic and expert knowledge. 
+%
+We perform experiments showing the performance of recent large language models on our benchmark. 
+We find that: (1) GPT-4 and chain-of-thought prompting perform best; (2) the LLaMA-based OpenAssistant model beats GPT-3.5 in average accuracy, although the latter is more consistent; and (3) \textit{de re} instances are harder than \textit{de dicto} instances for all models.
+
+%Specifically, we suggest to use Intensionally Ambiguous Definite Descriptions (IADDs).
+%Unlike Winograd schemas, which consist of one sentence and one question, our reasoning problems can span many sentences.
+
+% By using methods that allow for the generation of many variants of the same problems we can minimize the likelihood of memorization of test data by LLMs.
+
+% Resources used to evaluate if a system is capable of reasoning are often downstream tasks thought complex enough to require reasoning, but such tasks often benefit from other skills as well.
+% Because of this, improvements in performance do not necessarily imply improvements in reasoning.
+
+
+In summary, our contributions are
+\begin{enumerate*}[label=(\alph*), before=\unskip{: }, itemjoin={{; }}, itemjoin*={{, and finally }}]
+    \item an outline of {ambiguous definite descriptions}, an under-explored class of problems useful for the evaluation of systems that reason with and about natural language (\autoref{sec:ambiguous_definite_descriptions})
+    \item a new benchmark dataset consisting of ambiguous definite descriptions, showcasing the value of the problem class (\autoref{sec:dataset})
+    \item experimental results showing the performance of recent large language models on this benchmark (\autoref{sec:dataset:experiments}).
+\end{enumerate*}
+

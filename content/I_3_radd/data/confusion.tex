@@ -1,0 +1,28 @@
+\setlength{\tabcolsep}{3pt}
+
+\newcommand\g{\color{gray}}
+
+\begin{tabular}{l@{\hspace{4mm}}lrrrrrrrrr}
+\toprule
+ & & \mc{3}{c}{Direct} & & \mc{3}{c}{CoT} & 
+\\ \cmidrule(lr){3-5} \cmidrule(lr){7-9}
+ & & \rb{0}{\textit{de dicto}} & \rb{0}{~~~\textit{de re}} & \rb{0}{~neither} & & \rb{0}{\textit{de dicto}} & \rb{0}{~~~\textit{de re}} & \rb{0}{~neither} 
+\\ \midrule
+\mr{2}{*}{Koala-13B} 
+& \textit{de dicto}& \g 21.2 &    27.2 & 1.6 && \g 25.4 &    20.6 & 4.0\\
+& \textit{de re}   &    25.0 & \g 23.6 & 1.4 &&    19.8 & \g 26.8 & 3.4 
+\\ \midrule
+\mr{2}{*}{OAsst-33B}      
+& \textit{de dicto}& \g 39.6 &     6.2 & 4.2 && \g 42.2 &     6.0 & 1.8\\
+& \textit{de re}   &    27.6 & \g 18.0 & 4.4 &&    22.8 & \g 25.4 & 1.8 
+\\ \midrule
+\mr{2}{*}{GPT3.5}        
+& \textit{de dicto}& \g 49.8 &     0.2 & 0.0 && \g 41.0 &     8.8 & 0.2\\
+& \textit{de re}   &    45.0 & \g  5.0 & 0.0 &&    23.8 & \g 23.8 & 2.4 
+\\ \midrule
+\mr{2}{*}{GPT4}           
+& \textit{de dicto}& \g 50.0 &     0.0  & 0.0 && \g 49.6 &     0.4 & 0.0\\
+& \textit{de re}   &    39.8 & \g  10.2 & 0.0 &&    16.2 & \g 33.6 & 0.2 
+\\
+\bottomrule
+\end{tabular}

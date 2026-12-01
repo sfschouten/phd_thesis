@@ -1,0 +1,317 @@
+\chapter{Logic Tensor Probe}
+
+
+\section{Hyperparameters}\label{apx:hyperparameters}
+For all experiments, the aggregation function parameter in the knowledge base defined in Equation \ref{eq:aggregmeanerror} is set to $p_\forall=2$. 
+We implemented the probes in PyTorch, using the LTNtorch library \citep{carraro_ltntorch_2020} and training was done using the Adam optimizer.
+
+\subsection{WordNet}
+\label{apx:wordnet_hyper}
+To train the WordNet probes, we used a learning rate of 1e-5 and trained our architecture for 100 epochs. 
+The knowledge base during training included batches of 128 randomly chosen sentences, both positive and negative. 
+Experiments were done on a single Nvidia 2080 Ti GPU.
+
+\subsection{FrameNet}
+\label{apx:framenet_hyper}
+To train the FrameNet probes, we adopted a learning rate of 1e-3 and trained our architecture for 15 epochs, and a batch size of 128.
+Experiments were done on a single Nvidia 3090 GPU.
+
+\section{WordNet LTN}
+\label{apx:wordnet_final}
+
+\subsection{Variables, Predicates and axioms}\label{apx:groundingsltn}
+In this subsection, we present the groundings of variables and predicates with the knowledge base $\KK$ definition.
+
+\paragraph{Grounding} 
+Variables and their corresponding domains are grounded as follows:
+\begin{align*}
+&\GG(n) = \mathbb{N}^{N},  %names
+\GG(v) = \mathbb{N}^{V},  %verb
+\GG(g) = \mathbb{N}^{G},  %class
+\GG(q) = \mathbb{N}^{Q},  %macroclass
+\\
+&\GG(h) = \mathbb{N}^{H},  %habitat
+\GG(l) = \mathbb{N}^{L},  %sentence
+\GG(s) = \mathbb{R}^{B \times D}, 
+\\
+&\GG(sub),\, \GG(act),\, \GG(obj)= \mathbb{R}^{T \times m}
+%&\GG(mac)= \mathbb{R}^{T \times Q} 
+\end{align*}
+%
+where $g$, $q$, $n$, $a$, $h$ represent the class labels belonging to a set of classes $G$, macroclasses $Q$, names $N$, actions $A$ and habitats $H$. On the other hand $sub$, $act$ and $obj$ retrieved with attention model from an entire sentence $s$, are grounded into a feature space. $obj$ can be translated into macroclass when the sentence is in the form \texttt{isOfName} \texttt{isOfAction}  \texttt{isOfMacroclass} instead of \texttt{isOfName} \texttt{isOfAction}  \texttt{isofObject}.
+Within the FOL language, different predicates are defined: 
+\begin{itemize}
+\item \texttt{isOfName(sub,n)}, \texttt{isOfAction(act,a)}, \texttt{isOfClass(obj,c)} which aim to categorize the sentence components; 
+\item \texttt{livesInHabitat(obj,h)} and \texttt{isOfMacroclass(obj,q)} allow classifying objects with respect to habitat and macroclass; and finally,
+\item \texttt{isSubject(sub,l)} with \texttt{isObject(obj,l)} to predict if a sentence is logically true by investigating whether the subject and its complement are inserted in a correct order.
+\end{itemize}
+
+
+The predicate groundings $\GG(\texttt{isOfName})$, $\GG(\texttt{isOfAction})$, $\GG(\texttt{isOfClass})$ are formed by the similarity between the input features and the corresponding trainable class vectors with an MLP $p_1$ with softmax activation function, as the classes are mutually exclusive. 
+%A prediction score for an example $sub$, $act$, $obj$ is estimated as the dot product between the output of $p_1$ and the one-hot encoding $n^T$,$v^T$,$g^T$ for class $n \in N$, $v \in V$, $g \in G$ as follows:
+\begin{align}
+\GG(\texttt{isOfName}): & \text{sub},n \rightarrow {n}^T p_1(\GG(sub),n) \\
+\GG(\texttt{isOfAction}): & \text{act},v \rightarrow {v}^T p_1(\GG(act),v) \\
+\GG(\texttt{isOfClass}): & \text{obj},g \rightarrow {g}^T p_1(\GG(obj),g)
+\end{align}
+%
+%
+Similarly, two simple MLP layers $p_2$, $p_3$ with a softmax activation function ground the $\GG(\texttt{isOfMacroclass})$ and $\GG(\texttt{livesInHabitat})$ predicates: 
+\begin{align}
+% \GG(\texttt{isOfMacroclass}): & \text{obj},q \rightarrow {v}^T p_2(\GG(obj),q) \\
+\GG(\texttt{isOfMacroclass}): & \text{obj},q \rightarrow {v}^T p_2(\GG(obj),q) \\
+\GG(\texttt{livesInHabitat}): & \text{obj},h \rightarrow {g}^T p_3(\GG(obj),h)
+\end{align}
+
+%
+Finally, for the grounding of \texttt{isSubject} and \texttt{isObject} two  parametric similarity functions based on two simple MLP layers $p_4$, $p_5$ with softmax activation function:
+\begin{align}
+\GG(\texttt{isSubject}): & \text{sub},l \rightarrow {l}^Tp_4(\GG(sub),l) \\
+\GG(\texttt{isObject}): & \text{obj},l \rightarrow {l}^Tp_5(\GG(obj),l)
+\end{align}
+%
+where $l$ allows us to distinguish the different sections (subject, action, object) of the sentence.
+
+
+
+
+% \subsection{Knowledge base for inference time}
+% \label{apx:querying_ltn_as_probe}
+% The knowledge base used at testing time is shown below:
+% \begin{align*}
+% \phi_{8} &= \forall \text{Diag}(sub,n,act,v,obj,g,l) 
+% \nonumber \\
+%     & \hspace{1.15em} (\texttt{isOfName}(sub,n) \land \texttt{isSubject}(sub,l)) \land \texttt{isofAction}(act,v)
+% \nonumber \\
+%     &\land  (\texttt{isOfClass}(obj,g) \land \texttt{isObject}(obj,l))
+% & \label{apx:eq:isOfClass8} \\
+% %
+% \phi_{9} &= \forall \text{Diag}(sub_{1},n,act_{1},v,obj_{1},g,l,sub_{2},act_{2},obj_{2})
+% \nonumber \\
+%     &\hspace{1.15em} (\texttt{isOfName}(sub_{1},n) \land \texttt{isSubject}(sub_{1},l)) \land \texttt{isofAction}(act_{1},v) 
+% \nonumber \\
+%     &\land (\texttt{isOfClass}(obj_{1},g) \land \texttt{isObject}(obj_{1},l))
+% \nonumber \\
+%     &\land (\texttt{isOfName}(sub_{2},n) \land \texttt{isSubject}(sub_{2},l)) \land 
+%     \nonumber \\
+%     &(\texttt{isofMacroclass}(obj_{2},q) \land \texttt{isObject}(obj_{2},l)) & \\
+% %
+% \phi_{10} &= \forall \text{Diag}(sub_{1},n,act_{1},v,obj_{1},g,l,sub_{2},obj_{2})
+% \nonumber \\
+%     &\hspace{1.15em} (\texttt{isOfName}(sub_{1},n) \land \texttt{isSubject}(sub_{1},l)) \land \texttt{isofAction}(act_{1},v) 
+% \nonumber \\
+%     &\land (\texttt{isOfClass}(obj_{1},g) \land \texttt{isObject}(obj_{1},l)) 
+% \nonumber \\
+%     &\land ((\texttt{isOfName}(sub_{2},n) \land \texttt{isSubject}(sub_{2},l))) 
+%     \nonumber \\
+%    &\land  (\texttt{livesInHabitat}(obj_{2},h)) \land \texttt{isObject}(obj_{2},l)) &
+% \end{align*}
+
+% %
+
+
+% %
+% The subscript introduced in the annotation allows us to identify if the extracted representations come from the previous sentence or the following one.  
+% Axiom $\phi_{8}$ represent the degree of truthiness of a sentence like ``Gordon is a German Shepherd''.
+% Axiom $\phi_{9}$ expresses ``Gordon is a German Shepard and Gordon is Carnivorous''.
+% Axiom $\phi_{10}$ highlights ``Gordon is a German Shepard and Gordon lives in a domestic environment''.
+
+
+% \subsection{}
+
+% \begin{formulas}
+% \begin{align}
+%     \phi_{8} 
+% &   = \forall \text{Diag}(sub,n,act,v,obj,g,l)
+% &&  \left( \texttt{isOfName}(sub,n) \land \texttt{isSubject}(l) \right) 
+% \nonumber\\
+% &   \land  \texttt{isofAction}(act,v)
+% & \land\, & (\texttt{isOfClass}(obj,g) \land \texttt{isObject}(obj,l))
+% \label{eq:isOfClass8}  
+% \\[1ex]
+%     \phi_{9} 
+% &   = \forall \text{Diag}(sub,n,act,v,obj,g,l)
+% &&        (\texttt{isOfName}(sub,n)  \land \texttt{isSubject}(l)) 
+% \nonumber\\
+% & \land    \texttt{isofAction}(act,v) 
+% & \land\, & (\texttt{isOfClass}(obj,g)  \land \texttt{isObject}(obj,l))
+% \nonumber\\
+% &   \land (\texttt{isOfName}(sub,n) \land  \texttt{isofMacroclass}(obj,q)) 
+% \label{eq:isOfClass9}
+% \\
+%     \phi_{10} 
+% &   = \forall \text{Diag}(sub,n,act,v,obj,g,l)
+% &&        (\texttt{isOfName}(sub,n) \land \texttt{isSubject}(l)) 
+% \nonumber\\
+% &   \land \texttt{isofAction}(act,v) 
+% & \land\, & (\texttt{isOfClass}(obj,g) \land \texttt{isObject}(obj,l)) 
+% \nonumber\\
+% &   \land (\texttt{isOfName}(sub,n) \land \texttt{livesInHabitat}(obj,h)) 
+% \label{eq:isOfClass10} 
+% \\
+%     \phi_{11} 
+% &   = \forall \text{Diag}(sub_{1},sub_{2},n,act_{1},act_{2},v,obj,mac,g,l) 
+% &&        (\texttt{isOfName}(sub_{1},n) \land \texttt{isSubject}(sub_{1},l))
+% \nonumber\\
+% &   \land  \texttt{isofAction}(act_{1},v) 
+% & \land\, & (\texttt{isofMacroclass}(mac,q) \land \texttt{isObject}(mac,l)) 
+% \nonumber\\
+% &   \land (\texttt{isOfName}(sub_{2},n) \land \texttt{isofAction}(act_{2},v) 
+% & \land\, & \texttt{isObject}(obj,l)) 
+% \label{eq:isOfClass11}
+% \end{align}
+% \end{formulas}
+
+
+\section{FrameNet Data Details}\label{apx:framenet_impl}
+\subsection{Frame-frame implications}
+The following is a list of all implications included with the FrameNet experiments. 
+Left of the arrow (``\verb|->|'') are Frames which, when present, imply the presence of the Frame to the right. 
+For more information on the meaning of each of the frames, please see \url{https://framenet.icsi.berkeley.edu/frames}.
+\lstset{
+  basicstyle=\scriptsize\ttfamily 
+}
+\begin{lstlisting}
+                                   f_192_Locale->f_960_Being_located
+                            f_196_Locale_by_use->f_960_Being_located
+                         f_191_Natural_features->f_960_Being_located
+                                f_173_Buildings->f_960_Being_located
+                                 f_203_Roadways->f_960_Being_located
+                                       f_192_Locale->f_660_Existence
+                                f_196_Locale_by_use->f_660_Existence
+                                      f_54_Arriving->f_660_Existence
+                   f_1178_Interior_profile_relation->f_660_Existence
+                            f_199_Locative_relation->f_660_Existence
+                             f_191_Natural_features->f_660_Existence
+                                    f_173_Buildings->f_660_Existence
+                                     f_203_Roadways->f_660_Existence
+                                   f_196_Locale_by_use->f_192_Locale
+                                f_191_Natural_features->f_192_Locale
+                                       f_173_Buildings->f_192_Locale
+                                        f_203_Roadways->f_192_Locale
+                                         f_429_Vehicle->f_1141_Using
+                                          f_426_Weapon->f_1141_Using
+                                           f_106_Gizmo->f_1141_Using
+                                       f_173_Buildings->f_1141_Using
+                                        f_421_Artifact->f_1141_Using
+                                            f_298_Text->f_1141_Using
+                              f_513_Purpose->f_88_Eventive_affecting
+                              f_54_Arriving->f_88_Eventive_affecting
+                              f_5_Causation->f_88_Eventive_affecting
+                             f_1158_Project->f_88_Eventive_affecting
+                              f_1346_Supply->f_88_Eventive_affecting
+                               f_192_Locale->f_199_Locative_relation
+                        f_196_Locale_by_use->f_199_Locative_relation
+                              f_54_Arriving->f_199_Locative_relation
+           f_1178_Interior_profile_relation->f_199_Locative_relation
+                     f_191_Natural_features->f_199_Locative_relation
+                            f_173_Buildings->f_199_Locative_relation
+                             f_203_Roadways->f_199_Locative_relation
+                           f_513_Purpose->f_720_Cognitive_connection
+                            f_424_Attack->f_720_Cognitive_connection
+                           f_5_Causation->f_720_Cognitive_connection
+                  f_93_Hostile_encounter->f_720_Cognitive_connection
+                          f_1158_Project->f_720_Cognitive_connection
+                 f_660_Existence->f_2100_Cycle_of_existence_scenario
+                    f_192_Locale->f_2100_Cycle_of_existence_scenario
+             f_196_Locale_by_use->f_2100_Cycle_of_existence_scenario
+                   f_54_Arriving->f_2100_Cycle_of_existence_scenario
+f_1178_Interior_profile_relation->f_2100_Cycle_of_existence_scenario
+         f_199_Locative_relation->f_2100_Cycle_of_existence_scenario
+          f_191_Natural_features->f_2100_Cycle_of_existence_scenario
+                 f_173_Buildings->f_2100_Cycle_of_existence_scenario
+                  f_203_Roadways->f_2100_Cycle_of_existence_scenario
+                              f_192_Locale->f_2790_Locative_scenario
+                       f_196_Locale_by_use->f_2790_Locative_scenario
+                             f_54_Arriving->f_2790_Locative_scenario
+          f_1178_Interior_profile_relation->f_2790_Locative_scenario
+                   f_199_Locative_relation->f_2790_Locative_scenario
+                    f_191_Natural_features->f_2790_Locative_scenario
+                           f_173_Buildings->f_2790_Locative_scenario
+                            f_203_Roadways->f_2790_Locative_scenario
+                           f_513_Purpose->f_2961_Undergoing_scenario
+                           f_54_Arriving->f_2961_Undergoing_scenario
+                           f_5_Causation->f_2961_Undergoing_scenario
+                          f_1158_Project->f_2961_Undergoing_scenario
+                           f_1346_Supply->f_2961_Undergoing_scenario
+                          f_513_Purpose->f_2902_Conditional_scenario
+                           f_424_Attack->f_2902_Conditional_scenario
+                          f_5_Causation->f_2902_Conditional_scenario
+                 f_93_Hostile_encounter->f_2902_Conditional_scenario
+                         f_1158_Project->f_2902_Conditional_scenario
+                                  f_114_Likelihood->f_964_Attributes
+                                         f_972_Age->f_964_Attributes
+                                       f_2282_Size->f_964_Attributes
+                                   f_1152_Research->f_964_Attributes
+                                      f_424_Attack->f_964_Attributes
+                            f_93_Hostile_encounter->f_964_Attributes
+                                    f_80_Frequency->f_964_Attributes
+                                     f_31_Scrutiny->f_964_Attributes
+                                  f_990_Capability->f_964_Attributes
+                                f_354_Desirability->f_964_Attributes
+                        f_114_Likelihood->f_1015_Gradable_attributes
+                               f_972_Age->f_1015_Gradable_attributes
+                             f_2282_Size->f_1015_Gradable_attributes
+                         f_1152_Research->f_1015_Gradable_attributes
+                            f_424_Attack->f_1015_Gradable_attributes
+                  f_93_Hostile_encounter->f_1015_Gradable_attributes
+                          f_80_Frequency->f_1015_Gradable_attributes
+                           f_31_Scrutiny->f_1015_Gradable_attributes
+                        f_990_Capability->f_1015_Gradable_attributes
+                      f_354_Desirability->f_1015_Gradable_attributes
+                                      f_513_Purpose->f_1712_Emotions
+                                     f_366_Desiring->f_1712_Emotions
+                                       f_424_Attack->f_1712_Emotions
+                             f_93_Hostile_encounter->f_1712_Emotions
+                                     f_1158_Project->f_1712_Emotions
+                                 f_354_Desirability->f_1712_Emotions
+                               f_513_Purpose->f_48_Experiencer_focus
+                              f_366_Desiring->f_48_Experiencer_focus
+                                f_424_Attack->f_48_Experiencer_focus
+                      f_93_Hostile_encounter->f_48_Experiencer_focus
+                              f_1158_Project->f_48_Experiencer_focus
+                          f_354_Desirability->f_48_Experiencer_focus
+                                       f_429_Vehicle->f_421_Artifact
+                                        f_426_Weapon->f_421_Artifact
+                                         f_106_Gizmo->f_421_Artifact
+                                     f_173_Buildings->f_421_Artifact
+                                          f_298_Text->f_421_Artifact
+                                        f_192_Locale->f_329_Boundary
+                                 f_196_Locale_by_use->f_329_Boundary
+                              f_191_Natural_features->f_329_Boundary
+                                     f_173_Buildings->f_329_Boundary
+                                      f_203_Roadways->f_329_Boundary
+                                  f_192_Locale->f_237_Bounded_entity
+                           f_196_Locale_by_use->f_237_Bounded_entity
+                        f_191_Natural_features->f_237_Bounded_entity
+                               f_173_Buildings->f_237_Bounded_entity
+                                f_203_Roadways->f_237_Bounded_entity
+                             f_1321_Substance->f_302_Physical_entity
+                      f_1322_Active_substance->f_302_Physical_entity
+                                 f_192_Locale->f_302_Physical_entity
+                          f_196_Locale_by_use->f_302_Physical_entity
+                       f_191_Natural_features->f_302_Physical_entity
+                              f_173_Buildings->f_302_Physical_entity
+                               f_203_Roadways->f_302_Physical_entity
+                                 f_513_Purpose->f_2950_Alternativity
+                                  f_424_Attack->f_2950_Alternativity
+                                 f_5_Causation->f_2950_Alternativity
+                        f_93_Hostile_encounter->f_2950_Alternativity
+                                f_1158_Project->f_2950_Alternativity
+\end{lstlisting}
+
+
+
+
+\section{Grounding logical connectives and aggregators}\label{apx:grounding_logcal_connectives_and_aggregators}
+The knowledge base $\KK$ includes a collection of axioms, 
+with a view to reconstructing logical connectives and aggregators into Real Logic. Gradient descent is adopted to train the probe to maximize the satisfiability of the problem.
+In this configuration, we make use of the standard negation $\neg$ defined as $N_S(a) = 1 - a$, and the Reichenbach implication $\rightarrow$ defined as $I_R(a, b) = 1 - a + ab$, where $a$ and $b$ are both truth values within the range of $[0, 1]$. 
+To approximate the universal quantifier $\forall$, we use the generalized mean with respect to the error, denoted as $A_{pME}$, as described by \citet{badreddine_logic_2022}.
+Given a set of $n$ truth values $a_1, \ldots, a_n \in [0, 1]$:
+\begin{align}
+\forall: A_{p M E} & \left(a_1, \ldots, a_n\right) = 1 - \left(\frac{1}{n} \sum_{i=1}^n \left(1-a_i\right)^{p_{\forall}}\right)^{\frac{1}{p_{\forall}}} p_{\forall} \geqslant 1
+\label{eq:aggregmeanerror}
+\end{align}
+
+$A_{p M E}$ is a measure of how much, on average, truth values $a_i$ deviate from the true value of 1. Further details on the role of $p_{\forall}$ can be found in \citet{badreddine_logic_2022}.

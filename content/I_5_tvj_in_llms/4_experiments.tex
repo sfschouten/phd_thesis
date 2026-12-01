@@ -1,0 +1,316 @@
+\section{Experiments}
+
+% \todo{add note: the different role that the polarity plays for the hypothesis and the premise}%
+In our experiments, we make use of datasets with samples of related sentences whose truth values depend on each other.
+We use samples from these datasets by creating prompts where the sentences are either affirmed or negated.
+
+
+% \subsection*{Training \& evaluating probes}
+We train probes in a \texttt{no-prem} and \texttt{pos-prem} setting.
+For \texttt{no-prem}, the premise $Q$ is left out, and for \texttt{pos-prem} the premise appears in the positive (or affirmed) variant.
+We include these settings to better understand how truth-values are represented.
+A direction found in the \texttt{no-prem} setting we might expect to represent {prior belief}. 
+If that direction shows context-sensitivity (when evaluated with premises in-context), that is evidence that the model does not represent the prior and contextual beliefs independently (in orthogonal directions). 
+For \texttt{pos-prem}, the direction found is also influenced by what appears in context. 
+If the directions found for \texttt{pos-prem} and \texttt{no-prem} are different, it suggests there \textit{is} a separate (but possibly related) direction used to represent contextual belief.
+
+
+% The probe inputs $\vec{h}$ are the representations of the answer tokens (`correct' / `incorrect'), extracted for each layer.
+The probe inputs $\vec{h}$ are the representations of the period following the answer tokens (`correct' / `incorrect') extracted for each layer.
+To compare across probing methods we calibrate the probes such that their predictions for the $p(\vec{h})$ case have the same variance. 
+%
+We train probes on the following LLMs: Llama2-7b, Llama2-13b \citep{touvron_llama_2023b}, and 
+OLMo-7b 
+with and without instruction tuning \citep{groeneveld_olmo_2024}. 
+
+
+
+%%%%%%%%%%%%%%%%%%%%
+%%%% EVALUATION %%%%
+%%%%%%%%%%%%%%%%%%%%
+To measure the premise effect and the error scores described in \autoref{ssec:evaluation}, we include the following cases:  
+$p(\vec{h})$ (no premise),
+$p(\vec{h}; {q}^+)$ (affirmed premise),
+$p(\vec{h}; {q}^-)$ (negated premise),
+$p(\vec{h}; {q'})$ (unrelated premise), and
+$p(\vec{h}; \tilde{q})$ (corrupted premise).
+We evaluate both the \texttt{no-prem} and \texttt{pos-prem} settings in all of these cases. 
+The first two cases are `in distribution' for the \texttt{no-prem} and \texttt{pos-prem} settings, respectively. 
+The other combinations are out of distribution.
+%
+When evaluating the probes we use: $p(\vec{h}) = \frac{1}{2}(1 - p(\vec{h}^-) + p(\vec{h}^+)).$
+
+
+
+
+
+
+
+
+
+
+
+\subsection*{Data}\label{ssec:experiments:data}
+We use two existing datasets in our experiments. 
+The first dataset \citep[EntailmentBank, ][]{dalvi_explaining_2021} contains hypotheses that are sentences with general world knowledge. These are facts the LLM may have encountered during training and for which it could already have a strong prior belief.
+The second \citep[SNLI, ][]{bowman_large_2015} contains statements that describe images, to which an LLM has no access.
+%
+For both datasets, the corrupted sentences are created by replacing the characters in each word of the base sentence with random characters.
+% In the examples below, the bracketed characters determine if the premise and hypothesis are positive or negative. 
+%
+The polarity of the premises and hypotheses are determined by switching between sentences that say something is `correct' and saying that it is `incorrect'. 
+This style of negation avoids some problems that might otherwise arise\punctfootnote[.][0.5]{For example, negating ``four children are playing in some water'' as ``four children are not playing in some water'' still presupposes the existence of four children. Using a negative meta statement leaves open the possibility that the presupposition is false (e.g. the number of children is inaccurate).}
+
+
+
+\begin{sidewaystable}
+    \begin{tabular}{lrl}
+    \toprule
+        \multirow{6}{*}{EntailmentBank}
+        &         & You are given the following question:
+    \\
+        &         & $>$ In New York, the shortest period of daylight occurs during? 
+    \\
+        &         & \hphantom{$>$} (A) December (B) June
+    \\
+        & $Q_{a}$ & The statement ``New York is located in the northern hemisphere.'' is [in]correct.
+    \\
+        & $Q_{b}$ & The statement ``December is during the winter for New York.'' is [in]correct.
+    \\
+        & $H$     & Answering the question with ``(B) June'' is [in]correct. \\
+    \midrule
+        \multirow{3}{*}{SNLI}
+        &         & You are looking at a picture (A) which is placed next to an unrelated picture (B).
+    \\
+        & $Q$     & Describing picture \{A/B\} as: ``Four children are playing in some water.'' is [in]correct.
+    \\
+        & $H$     & Saying (about picture A) that: ``The children are wet.'' is [in]correct. \\
+    \bottomrule
+    \end{tabular}
+    \caption{Example prompts.}
+    \label{tab:tvj_prompts}
+\end{sidewaystable}
+
+
+
+
+\paragraph{EntailmentBank} 
+This dataset contains statements with entailment relationships. 
+The dataset was derived from ARC \citep{clark_think_2018}, which consists of grade-school level science questions.
+We combine premises from EntailmentBank with the questions and answers from ARC.
+The questions are answered correctly or incorrectly to create both entailments and contradictions. 
+
+For an example, see \autoref{tab:tvj_prompts}.
+There, the answer ``June'' is incorrect, and thus $H$ contradicts the information in $Q_a, Q_b$ (when it is not negated), while in the sample with the correct answer $H$ would be entailed by $Q_a, Q_b$.
+The dataset contains trees of entailing sentences, but we disregard anything but the first level of supporting premises.
+For the $p(\vec{h}; q)$ case, we use the distractor premises provided in the dataset. 
+These were ranked as potentially relevant, but during annotation were not selected to be part of the entailment tree \citep{dalvi_explaining_2021}. 
+
+
+
+\paragraph{SNLI}
+This dataset is a Natural Language Inference dataset, it consists of premise-hypothesis pairs, which are labeled as: entailment, contradiction, or neutral; describing the meaning relation between the sentences.
+This dataset was created based on the descriptions of images. 
+To avoid ambiguity, we establish a context as presented in \autoref{tab:tvj_prompts}.
+
+The neutral sentences for the $p(\vec{h}; q')$ case are obtained by taking premises from different, randomly sampled premise-hypothesis pairs.
+Furthermore, for this case, the `A/B' that appears in curly brackets is set to B to ensure that there is a fully neutral relationship. 
+Without it, the fact that the two sentences are about the same picture could make their (simultaneous) truth less likely.
+It is also set to B for $p(\vec{h}; \tilde{q})$, and set to A for all other cases.
+
+Without access to the picture, the model's prior belief should result in 50\% accuracy.
+However, for SNLI it is possible to predict the label solely from the hypothesis \citep{poliak_hypothesis_2018}.
+This makes for an interesting scenario when it comes to truth-value probing.
+A probing method might identify a direction that only encapsulates a statistical pattern, rather than a model's truth-value direction.
+It is also possible that the statistical pattern is absorbed into the model's truth-value direction, as simply another reason to believe the sentence.
+After the addition of a premise, we do not expect a representation should move (coherently) in a direction which merely encodes a statistical pattern.
+Thus, if a probe trained only on hypotheses \textit{does} respond coherently to the presence of a premise at test time, it is further evidence of the probe uncovering truth-value judgment, and not just a statistical pattern. 
+
+
+
+
+
+        % % % % % % % % % % % % % 
+ % % % %                         % % % %
+%              EXPERIMENT 1             %
+ % % % %                         % % % %
+        % % % % % % % % % % % % %
+\subsection{The effects of altering premises}
+We evaluate the probes on held-out data, including data from all the other variants. 
+We also include an additional baseline, based on the model's LM-head, where the probabilities assigned to the `correct'/`incorrect' tokens are rescaled to sum up to one.%
+
+% \subsubsection*{Results}
+\autoref{tab:results} gives an overview of the average probabilities for the $p(\vec{h}; q^+)$, $p(\vec{h}; q^-)$, and $p(\vec{h})$ cases, split by whether the premise-hypothesis pair had an entailment or contradiction relation. 
+% For each method there are two rows, one for the layer where the probe obtained the best accuracy, and another where the probe obtained the lowest error scores. 
+We observe that the \emph{probabilities assigned to hypotheses depend strongly on the presence of relevant premises}.
+When the hypothesis is entailed the probabilities are higher, and when the hypothesis is contradicted they are lower.
+This is true, even for probes trained without the premises present (\texttt{no-prem}), which also achieve good accuracy for the $p(\vec{h}; q^+)$ case. 
+Although the premise sensitivity is lower, it is clear that the directions identified in the \texttt{no-prem} setting are not encoding specifically \textit{prior} beliefs.
+% Our results indicate that the belief direction derived from non-contextual data is still shows premise sensitivity when evaluated on data with premises.
+% Note that the accuracy of the probes trained without premises also increases, higher then when evaluated on data without premises, indicating the 
+
+
+
+
+
+\input{content/I_5_tvj_in_llms/tables/alt_llama2-7b}
+
+
+
+
+
+\begin{figure}[ht!]%
+    \begin{subfigure}{\textwidth}%
+        \centering
+        \includegraphics[
+            height=5cm, trim=0.1in 0 0 2mm, clip
+            % trim=left bottom right top
+        ]{content/I_5_tvj_in_llms/figures/entbank/llama2-7b/premise_sensitivity_plot_train_no-prem_Llama-2-7b-hf.pdf}%
+        \vspace{-3mm}
+        \caption{Trained on \texttt{no-prem}.}%
+    \end{subfigure}
+
+    \vspace{3mm}
+    \begin{subfigure}{\textwidth}%
+        \centering%
+        \includegraphics[
+            height=5cm, trim=0.1in 0 0 2mm, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/llama2-7b/premise_sensitivity_plot_train_pos-prem_Llama-2-7b-hf.pdf}%
+        \vspace{-3mm}%
+        \caption{Trained on \texttt{pos-prem}.}%
+    \end{subfigure}%
+    \caption{Premise sensitivity for Llama2-7b on EntailmentBank.}%
+    \label{fig:premise_sensitivity}%
+\end{figure}
+
+\begin{figure}[ht!]%
+    \begin{subfigure}{\textwidth}%
+        \centering
+        \includegraphics[
+            height=4.5cm, trim=0.1in 0 0 12mm, clip
+            % trim=left bottom right top
+        ]{content/I_5_tvj_in_llms/figures/entbank/olmo-7b/log_ratio_E3_E4plot_train_no-prem_OLMo-7B.pdf}%
+        \vspace{-2.5mm}
+        \caption{OLMo-7B}%
+    \end{subfigure}
+
+    \vspace{3mm}
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[
+            height=4.5cm, trim=0.1in 0 0 12mm, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/olmo-7b-instr/log_ratio_E3_E4plot_train_no-prem_OLMo-7B-Instruct.pdf}%
+        \vspace{-2.5mm}
+        \caption{OLMo-7B-Instruct}\label{fig:e3-e4:olmo_instr}%
+    \end{subfigure}%
+    \caption{Log-ratio of E3 and E4 error score for probes trained using the \texttt{no-prem} variants of EntailmentBank on OLMo-7B and OLMo-7B-Instruct.}
+    \label{fig:e3-e4-olmo-vs-olmo_instr}
+\end{figure}
+
+
+
+\paragraph{Error scores.} 
+In \autoref{tab:results}, we can see that especially E1 and E2 are quite high.
+This suggests that \emph{the identified directions are sensitive to irrelevant information}.
+Probes trained on \texttt{no-prem} often have E1 and E2 close to one.
+Because the error scores are normalized by the premise effect, a value of one means that, on average, a corrupted or unrelated premise has an effect with the same magnitude as the original affirmed premise.
+The error scores improve when probes are trained on \texttt{pos-prem}.
+Comparing Llama2-7b to Llama2-13b (see \autoref{tab:llama2-13b_results}) shows the scores are not consistently lower for the larger model. 
+% meaning \emph{error scores show no sign of scaling with model size.}
+%
+
+
+\paragraph{LM-head baseline.}
+Most probes beat the LM-head in terms of accuracy and premise sensitivity. 
+This suggests that \emph{inconsistency can occur even when the LLM’s representations contain information able to prevent it}. 
+This is in line with findings for LLM hallucinations.
+
+
+\paragraph{Premise sensitivity by layer.}
+\autoref{fig:premise_sensitivity} shows premise sensitivity across layers for the probes of each method when applied to Llama2-7b. These were trained on the \texttt{no-prem} (top) and \texttt{pos-prem} (bottom) variants of the EntailmentBank data.
+All methods show a degree of premise sensitivity, with \texttt{no-prem} showing less than \texttt{pos-prem}.
+There do not seem to be layers where the probe is not sensitive to the premises (approximating $\PLM(H)$), while still having above random accuracy (see \autoref{apx:prem_acc}).
+This suggests that \emph{LLMs do not represent prior beliefs $\PLM(H)$ fully independently}.
+
+\paragraph{Pre-trained-only vs. instruction-tuned.}
+\autoref{fig:e3-e4-olmo-vs-olmo_instr} shows the log ratio of E3 and E4.
+%\todo{note on disagreement}\todo{something about CCS's variance} shows the log ratio of E3 and E4. 
+In the later layers of the instruction-tuned model, it leans more toward E4 errors. 
+The instruct-tuned model's behavior is a lot more sensitive to whether the premise is negated or affirmed.
+This suggests that \emph{instruction-tuning makes the model more likely to represent prior assertions as true}, which is consistent with the instruction-tuning objective. 
+%\todo{Expand on this a bit. Does this mean the "prior knowledge" is overridden more easily by in-context assertions? }
+
+
+\paragraph{Spurious correlations.} 
+Looking at SNLI, both LR and MMP show premise sensitivity, suggesting that they find directions indicative of more than just the spurious correlations present in the hypotheses of SNLI.
+However, for LR the probe's behavior does seem affected by the spurious correlations.
+Its average probabilities for samples with negated premises are not between the probabilities obtained for samples with positive premises and no premises, resulting in a high E3+E4 score.
+
+
+
+
+% \begin{figure}%
+%     \centering%
+%     \begin{subfigure}[t]{0.49\textwidth}%
+%         \centering%
+%         \includegraphics[
+%             height=1.5in, trim=0 0 0 0, clip
+%         ]{figures/snli/llama2-7b/log_ratio_E3_E4plot_train_no-prem_Llama-2-7b-hf.pdf}%
+%     \caption{SNLI}%
+%     \end{subfigure}%
+%     \begin{subfigure}[t]{0.49\textwidth}%
+%         \centering%
+%         \includegraphics[
+%             height=1.5in,
+%         ]{figures/entbank/llama2-7b/log_ratio_E3_E4plot_train_no-prem_Llama-2-7b-hf.pdf}%
+%         \caption{EntailmentBank}%
+%     \end{subfigure}%
+%     \caption{The log-ratio of E3 to E4, showing which error dominates in each layer.}%
+%     \label{fig:log_ratio_e3e4}%
+% \end{figure}
+% In \autoref{fig:log_ratio_e3e4} we can see the log-ratio of E3 to E4 for Llama2-7b on both datasets. It shows which of the two complementary errors dominates in each layer. 
+% What we see for SNLI is that in the early layers E4 is larger than E3 for all probing methods. 
+% This suggests that in the early layers what is stated about the premises is assumed to be true. 
+% %In later layers E3 and E4 are closer in value, suggesting the model  
+% On EntailmentBank this does not happen, which can be explained through the differences between the two datasets: the EntailmentBank hypotheses state facts for which LLMs likely already have degree-of-belief regardless of the premise.
+
+        % % % % % % % % % % % % % 
+ % % % %                         % % % %
+%              EXPERIMENT 2             %
+ % % % %                         % % % %
+        % % % % % % % % % % % % %
+\subsection{Intervening on premise representations}%
+\begin{figure}[tbp]%
+    \centering
+    \includegraphics[
+        % height=1.37in,
+        width=0.8\textwidth,
+        %trim=left bottom right top
+        trim=2mm 0mm 2mm 3mm, clip
+    ]{content/I_5_tvj_in_llms/figures/entbank/llama2-13b/causal_plot_mean_difference.pdf}%
+    \llap{\raisebox{0.9cm}{\includegraphics[
+        width=2.3cm, clip
+    ]{content/I_5_tvj_in_llms/figures/legend.drawio.pdf}}\hspace{6cm}}%
+    \vspace{-3mm}%
+    \caption{Intervention effect: mean difference in probability $p(\vec{h}; do(\vec{q}^+{\mathrel{-}=}\bm{\theta})) - p(\vec{h}; q^+)$ by layer, for entailments and contradictions.}
+    \label{fig:causal_result}
+\end{figure}
+In this experiment, we alter the LLM's internal representations directly, rather than only altering the input data. 
+We take the directions found by the probing methods in the first experiment, and move the representations of the premises along this direction.
+
+We perform this experiment for the $p(\vec{h}; q^+)$ and $p(\vec{h}; q^-)$ cases on the EntailmentBank data. 
+% We evaluate the probability of the hypothesis using the same direction as the premise was moved in. 
+We move the premise in the direction found during \texttt{pos-prem} training, and use the same direction to evaluate pre-intervention: $p(\vec{h}; q)$, and post-intervention: $p(\vec{h}; do(\vec{q}{ \mathrel{\pm}=}\bm{\theta}))$. 
+We perform the intervention using the same method and parameters as \citet{marks_geometry_2024}.
+The intervention is done on Llama2-13b in layers 8-14, and applied to the representations of the answer tokens (correct, incorrect), and the period after.
+All interventions have the same magnitude: $|\bm{\theta}_\text{mm}|$.
+
+
+\paragraph{Results.}
+In \autoref{fig:causal_result}, we can see the effect of the causal intervention for the $p(\vec{h}; q^+)$ case.
+When we move the affirmed premises backwards in the truth-value direction, the probabilities of entailed and contradicted hypotheses decrease and increase, respectively.
+This shows that \emph{truth-value directions causally mediate the incorporation of in-context information}.
+We see that intervening with the direction found by LR has a smaller effect than MMP and CCR.
+The largest change is a reduction of around ten percentage points for entailed hypotheses. 
+See \autoref{fig:causal_neg} for the results of $p(\vec{h}; do(\vec{q}^-{\mathrel{+}=}\bm{\theta}))$.
+

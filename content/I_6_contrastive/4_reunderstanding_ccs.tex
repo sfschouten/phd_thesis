@@ -1,0 +1,231 @@
+\section{The Geometry of a Binary Feature}\label{sec:geometry_binary}
+Before continuing to test the `relative contrast consistency' hypothesis we formulated in the previous section, we will first identify what we want from linear probes in the ideal case.
+
+% The  hypothesis with which we ended the last section has interesting implications.
+% In the next section, we will use it to approach CCS as an eigenvalue problem. 
+% Not only will this experimentally validate the hypothesis, but it will also enable a number of new use cases.
+
+
+\subsection{Two Kinds of Linear}
+% We have been working with linear probes, but we have not fully explored what exactly it is meant to learn.
+There are (at least) two different ways to think about what is involved in learning the latent-space direction associated with a given binary feature.
+%
+On the one hand, we can think of our probe as learning to separate latent space into two regions that correspond to the possible values of the binary feature of interest.
+In that case, we are learning a hyperplane's normal vector $\vec{n}$.
+In the context of contrast pairs, we want to have the following property:
+\begin{equation}
+    % \forall \vec{x}^+, \vec{x}^-  \;:\;
+    \forall_i   \;:\;
+    \text{sgn}(\vec{n}^\tp\vec{x}^+_i)
+    \enspace = \enspace
+    -\text{sgn}(\vec{n}^\tp\vec{x}^-_i).
+    % \left( \vec{n}^\tp\vec{x}^+_i > 0 
+    % \enspace\land\enspace
+    % \vec{n}^\tp\vec{x}^-_i < 0 \right)
+    % \quad
+    % \vee
+    % \quad
+    % \left( \vec{n}^\tp\vec{x}^+_i < 0 
+    % \enspace\land\enspace
+    % \vec{n}^\tp\vec{x}^-_i > 0 \right).
+    \label{eq:classification_property}
+\end{equation}
+That is, we want it to separate positive from negative samples.
+This property is what we need if we want our probe to accurately predict the feature value.
+Logistic Regression is a common method to train such a probe.
+%\footnote{More specifically, logistic regression converges to the maximum margin separator \citep{soudry_implicit_2018}}.
+And, when previous work has used classification metrics such as accuracy, they were (implicitly) treating linear probes in this way.
+%
+On the other hand, we can think of our probe as learning a direction $\vec{t}$ along which representations need to be translated for the model to treat the variable as having the opposite value. 
+For contrast pairs, it is along this direction that a representation $\vec{x}^+$ would have to be translated to reach $\vec{x}^-$: 
+\begin{equation}
+    % \forall \vec{x}^+, \vec{x}^-    \;:\;
+    \forall_i    \;\;
+    \exists \alpha_i                \;:\;
+    \vec{x}^+_i 
+    \enspace = \enspace 
+    \vec{x}^-_i + \alpha_i \vec{t}.
+    \label{eq:intervention_property}
+\end{equation}
+% These identify a direction in latent space which is predictive of the truth of propositions expressed by the input text.
+% We call such a direction: a \textit{belief direction}.
+This is a direction we can use to intervene in a language model \citep[ActivationAddition,][]{turner_steering_2024}. 
+And, when previous work \citep[e.g.][]{marks_geometry_2024} used such interventions to test if a direction models a causal variable,
+%using ActivationAddition \citep{turner_steering_2024}, 
+they (implicitly) use this way of thinking about linear probes. 
+
+
+\begin{sidewaysfigure}
+    \centering
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[
+            width=\linewidth,
+            % trim=13mm 10mm 2mm 0,
+            clip,
+        ]{content/I_6_contrastive/figures/two_scenarios/plot1.pdf}
+        \caption{Ideal scenario where $\vec{x}_i^+ = \vec{x}_i^- + \alpha_i \vec{t}$, and the only other feature is represented orthogonally to $\vec{t}$.}
+        \label{fig:ideal_situation}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[
+            width=\linewidth,
+            % trim=13mm 10mm 2mm 0,
+            clip,
+        % ]{figures/plot_2.pdf}
+        ]{content/I_6_contrastive/figures/two_scenarios/plot2.pdf}
+        \caption{Scenario where $\vec{x}_i^+ = \vec{x}_i^- + \alpha_i \vec{t}$, but the only other feature is represented obliquely to $\vec{t}$. 
+        The separating hyperplane's normal $\vec{n}$ is no longer the same as $\vec{t}$.}
+        \label{fig:correlated_situation}
+    \end{subfigure}
+    \vspace{-1mm}
+    \caption{Comparison of feature alignments with $\vec{t}$ in two scenarios.}
+    \label{fig:both_scenarios}
+\end{sidewaysfigure}
+
+
+% \subsection{Learning the bias/intercept}
+
+% \paragraph{Desideratum 2}
+% ...
+
+
+\subsection{Contrast Error and Displacement}\label{ssec:contrast_error_displacement}
+% Next, we will take the above two views on linear probes, and see what properties we can derive when they are applied to data consisting of contrast-pairs.
+% 
+CCS most closely adheres to the classification-style linear probing, with its consistency loss requiring:
+\begin{align*}
+    \sigma(\dir^\tp \xp) = 1{-}\sigma(\dir^\tp \xm)
+    \enspace \implies \enspace
+    \sigma(\dir^\tp \xp) = \sigma(-\dir^\tp \xm)
+    \enspace \implies \enspace
+    \dir^\tp \xp = - \dir^\tp \xm.
+\end{align*}
+Thus, with $\dir = \vec{n}$, it requires a stronger version of the property given in \autoref{eq:classification_property}. 
+Contrasting samples must not only be on opposite sides of a hyperplane but also need to be equidistant from it.
+It follows that in the ideal case, we find $\dir$ in the null space of the following matrix:
+\begin{align*}
+    \dir^\tp ( \xm + \xp ) = 0 
+    \enspace \implies \enspace
+    || \dir^\tp ( \Xm + \Xp ) || = 0.
+\end{align*}
+We call this matrix the commonality matrix $\vec{C} = \Xm + \Xp$, since it captures the features that the positive and negative pairs have in common, i.e. the non-contrastive features that do not cancel out. 
+%
+For the intervention-style linear probing, we have:
+\begin{align*}
+    \xp_i + \alpha_i \vec{t} = \xm_i 
+    \enspace \implies \enspace
+    \Xp + \bm{\alpha} \vec{t}^\tp = \Xm 
+    \enspace \implies \enspace
+    \bm{\alpha} \vec{t}^\tp = \Xm - \Xp.
+\end{align*}
+Therefore, in order to identify $\vec{t}$ we are looking for a rank-one decomposition of $\Xm - \Xp$. 
+Borrowing the terminology of \citet{fry_comparing_2023}, we will call this matrix the displacement matrix $\vec{D} = \Xm - \Xp$.
+
+
+
+\subsection{The Ideal Case}
+% Given that the confidence-loss alone seems to work well, what role is left for the consistency-loss?
+% What role is left for the consistency loss, if searching the principal components often already yields a competitive probe?
+% There are, in fact, at least two good reasons to keep the consistency loss.
+%
+% First, consistency requires that probabilities of propositions and their negations add up to one. 
+% This is a desirable property for representations claiming to capture beliefs \citep{herrmann_standards_2024}.
+% So, even if we do not need the consistency-loss to train probes that perform well in terms of accuracy, if we want to understand our probes as \textit{belief} probes, then previousconsistency is a good property to look for.
+%
+% Second, it need not always be the case that the first principal component is close to the direction used to represent beliefs.
+% For example, in the experiments of \citet{farquhar_challenges_2023}, distractors are introduced specifically to test the performance of CCS under such conditions.
+% CCS is shown to not perform well, possibly because of the confidence loss.\todo{test?}
+%
+% Finally, it is possible that the direction of interest is correlated with other features, as was pointed out by \citet{marks_geometry_2023}. 
+% But, to see how this might affect the loss terms, we will first have to build some intuition. 
+%
+In \autoref{fig:both_scenarios}, we can see an idealized 2-dimensional representation how samples might be distributed in a model's latent space.
+In both subfigures, the direction $\vec{t}$ is rotated onto the x-axis.
+In \autoref{fig:ideal_situation}, the only other feature is uncorrelated with the binary feature of interest. % and thus represented orthogonally.  
+% thus positive and negative samples are each other's exact reflection.
+
+However, %there are a number of factors that might change this scenario.
+% First, there might be multiple directions with the same degree of consistency, meaning that the consistency-loss alone does not specify a single direction.
+% Second, 
+we cannot always assume that features are uncorrelated. 
+\citet{marks_geometry_2024} point out that the feature of interest (such as sentence truth) can be correlated with other features, thereby preventing classification-style probes from finding directions like $\vec{t}$.
+%
+% Geometrically, a linear correlation looks like a shear transformation. 
+% Between \autoref{fig:ideal_situation} and  \autoref{fig:correlated_situation}, we can see what artificially introducing such a correlation looks like. 
+% In like those we introduced in \autoref{fig:correlated_situation} \citep{marks_geometry_2024}.
+In \autoref{fig:correlated_situation}, a feature is represented in a direction {not orthogonal} to the feature of interest.
+This non-orthogonal representation of the second feature, amounts to a shearing w.r.t. the situation in \autoref{fig:ideal_situation}.
+% \todo{develop this more intuitively}However, such a shear does not affect he confidence-loss would still find the direction parallel to the x-axis, because each pair is still separated along this direction.
+
+For both subfigures, we can see that: 
+(1) the vectors $\xm_i + \xp_i$ lie on the separating hyperplane (the dotted gray line); and,
+(2) each $\xm_i - \xp_i$ lies on the x-axis. 
+While in \autoref{fig:ideal_situation} the hyperplane's normal vector also lies on the x-axis, in \autoref{fig:correlated_situation} it does not.
+Assuming the feature of interest is not correlated with any other features, then $\vec{t} = \vec{n}$, but in other cases the vectors can differ.
+
+The properties we have derived for the sum and difference vectors both involve changes in variance along the direction of interest. 
+When the elements of the contrast pairs are summed, the variance \textit{shrinks} (to zero for the ideal case) in the direction $\vec{n}$; and, 
+when we take their difference, the variance \textit{grows} in the translation direction $\vec{t}$ (while shrinking in all other directions, to zero in the ideal case). 
+% Furthermore, for $\vec{n}$ we are trying to find a direction where the variance of the contrast pairs shrinks after being summed, while for $\vec{t}$ we are trying to find a direction where the variance grows after being subtracted.
+
+% However, the consistency-loss now finds a different direction, because the hyperplane from which the points are equidistant is now slanted.
+% In this scenario, $\vec{n}$ is identical to $\vec{t}$.
+
+% With probes being evaluated on both their ability to demonstrate: 
+% (1) (maximum) classification performance; and,
+% (2) (degrees of) causal implication;
+% (unsupervised) interpretability methods should be able to learn both $\vec{t}$ and $\vec{n}$.
+% Ordinarily, CCS finds a single direction, falling short on this expectation. 
+
+
+
+% To construct a probe that can simultaneously:
+% (1) identify the direction along which contrasting pairs are translated; and (2) find the hyperplane from which the elements in each pair are equidistant;
+% we need it to model any shearing present in the model's latent space.
+% accurately predict if a sample is true or false;
+% The consistency loss will therefore be applied to dnew role for the consistency loss, is to learn the shear that needs to be undone.
+
+
+
+
+\subsection{Imperfections}
+In the introduction, we said ``$X^+$ and $X^-$ are inputs who primarily (and ideally, exclusively) differ in [a] feature's value''.
+And it is certainly useful to pay attention to whether changes between positive and negative samples are indeed as minimal and as closely tied to the feature of interest as possible. 
+However, in practice it is impossible to perfectly isolate all features this way.
+%
+It may also be tempting to naively assume that if we did have the perfect contrastive dataset, that the properties we expect or desire from linear representations would hold exactly. 
+However, besides any imperfections in the data, the model may also simply represent the data imperfectly. 
+% The reason for this is that it increases the chance of finding a direction that represents that feature, and only that feature.
+%
+For both these reasons, in the next section, we will focus on finding directions with the highest increase or decrease in variance, rather than exact solutions to the equations given in \autoref{ssec:contrast_error_displacement}.
+
+
+% We can identify at least the following ways in which our assumptions may not hold:
+% \begin{itemize}
+%     \item Besides the feature of interest, each contrast pair $\xp, \xm$ differs in another feature's value. 
+%     % This would cause there to be multiple solutions to the optimization problem, only one of which is one we care about.
+%     For example, this may occur when we create pairs of statements through negation (changing its polarity).  
+%     This scenario can be further broken down into subtypes.
+%     \begin{itemize}
+%         \item Truth and polarity are uncorrelated in the dataset, i.e. there equal numbers of negated-true, negated-false, affirmed-true, and affirmed-false. 
+%         \item Truth and polarity are (perfectly) correlated.
+%     \end{itemize}
+%     \item 
+% \end{itemize}
+% When changing the target feature comes with other changes, we can distinguish between two scenarios.
+% Either the additional changes are correlated with the target feature, or they are uncorrelated. 
+
+% We want to account for correlations in the design of the probe, and not just in the data. 
+% We have two reasons for this.
+% First, some correlations are prohibitively difficult to remove from the training data.
+% For example, 
+
+% Second, we know that LLMs do not generally represent features orthogonally. 
+% This `superposition' hypothesis \citep{elhage_toy_2022} predicts  correlation's between directions in latent space need not correspond to correlations between features of the data. 
+
+
+
+

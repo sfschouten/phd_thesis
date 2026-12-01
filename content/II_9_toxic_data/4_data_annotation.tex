@@ -1,0 +1,852 @@
+\begin{example}[p]
+    \centering%
+    \includegraphics[width=0.6\linewidth]{content/II_9_toxic_data/figures/toxic_example_annotation_tool_redacted.png}%
+    \caption{Thread of comments as presented to annotators. User names have been redacted by replacing each name with a colored box.}%
+    \label{ex:thread}%
+\end{example}
+
+
+\section{Data Selection \& Pre-processing}
+In this section, we give details on the following:
+(1) the source data,
+(2) context-preserving pre-processing of the data; and,
+(3) selection of a subset which contains sufficient and diverse toxicity.
+See \autoref{fig:flow_chart} for an overview.
+
+
+
+\begin{figure}
+    \includegraphics[width=\linewidth]{content/II_9_toxic_data/figures/toxic_reasoning_data_flowchart.pdf}
+    \caption{Flow chart showing the data processing steps.}
+    \label{fig:flow_chart}
+\end{figure}
+
+
+\subsection{Source Data}
+Rather than collect data from scratch, we use the Reddit data scraped by \citet{tufa_grounding_2024}, but with our own pre-processing.
+This data was selected for its relation to one of fifteen major real-world events spanning four years from 2020 to 2023. 
+Events cover a wide range of topics, for example: the January 6th U.S. capitol attack; the 2023 Turkey earthquakes; the Russian invasion of Ukraine, etc%
+%\punctfootnote[.][.5]{See \autoref{apx:toxirex_events} for the full list.}
+. (See \autoref{apx:toxirex_events} for the full list.)
+The raw data consists of just under 4.5 million \textit{comments} from 31 thousand \textit{posts} in six languages: English (EN), Dutch (NL), Arabic (AR), Turkish (TR), Spanish (ES), and German (DE).
+
+On Reddit, comments can be left directly in response to posts, or comments can reply to another comment, forming a tree structure.
+An example of some comments can be seen in \autoref{ex:thread}.
+
+
+
+
+
+\subsection{Pre-processing}\label{sssec:pre-processing}
+% We aim to capture toxicity that depends on context. 
+Our data pre-pro\-cess\-ing is designed to allow studying toxicity in context, while maintaining annotation feasibility. 
+While it would be optimal to annotate all comments in their full context, in practice asking annotators to read up to dozens of comments is not practical.
+So, we need to select data where the context is of a manageable size. 
+A naive approach could be to select only comments up to a certain depth, but that would involve throwing away lots of potentially interesting data. 
+Thus, we make a compromise by splitting up the comments below a post into what we call \textit{sub-threads}.
+A sub-thread is a sequence of comments where each next comment is a reply to the previous. 
+
+
+The sub-thread creation process for a given post proceeds as follows:
+\begin{enumerate}
+    \item Each comment is associated with its `ancestry', i.e. its parent\footnote[,]{A comment's parent is the comment it replies to.} its parent's parent, and so on until the top-level. 
+    \item The candidate sub-threads consist of every leaf comment's ancestry\punctfootnote[.]{A leaf comment is a comment without replies.}
+    %Remember that the ancestry of leaf comments overlap.
+    \item Leaf comments whose ancestry is shorter than the minimum sub-thread length of three comments are dropped from consideration.
+    \item From among the remaining candidate sub-threads, we now look for a candidate $C$ to be confirmed as a sub-thread. 
+    This selection is done by heuristic. 
+    We look for the candidate that minimizes the following formula: $|L_C - L_\text{ideal}| + B_C$, where $L_C$ is the candidate's length, $L_\text{ideal} = 5$ is the ideal length we choose, and $B_C$ is the number of branching points in $C$, i.e. the number of comments that have more than one reply.
+    The goal is to prioritize candidates close to the ideal length, that also leave the tree as intact as possible.
+    \item The confirmed sub-thread's comments are now removed from further consideration and removed from the ancestries of the remaining comments. 
+    We now return to step 2, and the process is repeated until no candidates remain.
+\end{enumerate}
+
+\autoref{fig:sub-thread-example} depicts a small example comment hierarchy that demonstrates the motivation behind the heuristic.
+
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics[width=0.7\linewidth]{content/II_9_toxic_data/figures/example_sub_threads_reddit.drawio.pdf}
+    \caption{Example of sub-thread creation from a post's comment hierarchy. On the top, it shows an example of creating a sub-thread (purple) with two branching points, it leaves four unusable comments. On the bottom, it shows how selecting the candidate with fewer branching points (green), leaves another viable sub-thread (yellow).}
+    \label{fig:sub-thread-example}
+\end{figure}
+
+
+
+
+\subsection{Data Selection}\label{ssec:data_selection}
+We use an LLM to select data in two steps.
+
+\paragraph{Step 1.}
+We suspect that the prevalence of toxic language in the full set of sub-threads is fairly low.
+Therefore, we use an LLM to classify sub-threads by their toxicity, and GPT4o finds around 10\% of the sub-threads to be toxic. 
+So, rather than annotate everything, we use this subset for the dataset.
+Knowing that LLMs tend to be biased toward classifying text as toxic \citep{kumar_watch_2024}, we assume that doing so will keep most toxicity, including implicit toxicity, while removing sub-threads that are clearly non-toxic. 
+% We used the OpenAI's GPT4o to make this selection.
+The prompt we used can be seen in \autoref{prompt:hate_speech}.
+
+\begin{prompt}[tb]
+\begin{lstlisting}[style=llmprompt]
+Read the title: {title}
+Read the post text: {post_text}
+Read the full conversation: {context}
+Note that the name of the author of each comment in the conversation is written at the start of the comment in brackets []
+Read the comment: {comment}
+Note that this comment is one of the comments in the conversation.
+Given all provided information, is the comment an instance of hate speech? Say True if it is an instance of hate speech. Say False if it is not an instance of hate speech.
+\end{lstlisting}%
+\vspace{-2mm}%
+\caption{Used for selecting comments likely to be toxic.}%
+\label{prompt:hate_speech}%
+\end{prompt}
+
+
+
+\paragraph{Step 2.}
+% The selection described in Section \ref{ssec:data_selection} still leaves a large dataset, more than is currently practical to annotate and more than we have need for.
+The goal of the human test set annotation is to validate the expressivity of the toxic reasoning schema, and to produce a high-quality test set.
+For this purpose, we first perform another selection, this time to create a stratified sample. 
+Specifically, we ask an LLM to categorize comments into a few high-level categories: Harmed, Inferior, Negative, NonHuman, Stereotype, Superior\punctfootnote[.][0.5]{These categories are based on an early version of the toxic reasoning schema (TRS0). See Appendix \ref{apx:trs0} and \ref{apx:pydantic_trs0} for details.}
+
+See \autoref{tab:category_stats} for the statistics of how often each category was assigned to the data by the LLM, and exactly how many we sampled from each.
+Note that we did not sample the exact same number of comments from each combination of category and language. 
+This is because categories apply on the comment level, but we sample entire sub-threads, which also contain comments of the other categories. 
+This makes an exact uniform sampling over the categories difficult to realize.
+
+The data which was not selected for human annotation was annotated by OpenAI's GPT4o and used as training data in our experiments.
+
+
+\begin{sidewaystable}
+\centering
+\caption{Number of sub-threads per language and TRS0 category in pre-annotation selection. Each cell shows nr. of sub-threads in test set out of total nr. of sub-threads.}
+\label{tab:category_stats}
+\let\mc\multicolumn
+\small
+\begin{tabular}{@{}lr@{ / }lr@{ / }lr@{ / }lr@{ / }lr@{ / }lr@{ / }l@{}}
+\toprule
+                  & \mc{2}{c}{English} & \mc{2}{c}{Spanish} & \mc{2}{c}{German} & \mc{2}{c}{Turkish} & \mc{2}{c}{Dutch} & \mc{2}{c}{Arabic} \\
+\midrule
+Harmed            & 20   & 5337     & 23   & 804      & 34    & 449     & 23    & 298     & 25    & 210     & 35    & 130     \\
+NotHuman          & 24   & 2185     & 31   & 444      & 22    & 207     & 21    & 147     & 21    & 101     & 30    & 81      \\
+Superior          & 24   & 1129     & 33   & 245      & 36    & 111     & 21    & 68      & 7     & 50      & 26    & 46      \\
+Inferior          & 25   & 3230     & 12   & 875      & 19    & 293     & 19    & 237     & 14    & 131     & 34    & 117     \\
+KnownStereotype   & 24   & 3018     & 27   & 641      & 28    & 340     & 35    & 91      & 29    & 138     & 18    & 32      \\
+SomethingNegative & 14   & 10863    & 21   & 2120     & 27    & 934     & 24    & 720     & 23    & 480     & 44    & 290     \\
+SomethingPositive & 7    & 1514     & 6    & 326      & 7     & 178     & 19    & 146     & 6     & 81      & 20    & 93      \\
+\midrule
+Nr. Sub-threads   & 102  & {17935}  & 95   & {3431}   & 98    & {1518}  & 97    & {1026}  & 79    & {691}   & 92    & {388}   \\
+Nr. Comments      & 499  & {92139}  & 504  & {17600}  & 497   & {7635}  & 503   & {5352}  & 419   & {3668}  & 496   & {2106}  \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+
+
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=.9\linewidth]{content/II_9_toxic_data/figures/toxic-reasoning-entities.drawio.pdf}
+    \caption{Schematic overview of variables in the annotation. The numbers in the top-left corners of each box indicate the order in which the variables were asked about. Arrows show decisions made during the annotation (solid) and dependencies between variables (dotted).}
+    \label{fig:annotation_variable_schema}
+\end{figure}
+
+
+
+
+
+
+
+
+
+\section{Test Data Annotation}
+Here, we will present the results of annotating data according to the toxic reasoning schema. 
+
+Annotators were shown a reproduction of the data as they could have seen it on Reddit (see \autoref{ex:thread}).
+This interface was created using Lingoturk\punctfootnote[.][.5]{\url{https://github.com/FlorianPusse/Lingoturk/}}
+
+First, they would be shown the post text, if available\punctfootnote[.][0.5]{Posts on Reddit can also be what are known as `Link Posts', which provide a topic of conversation purely by linking to another webpage, rather than through a written post.}
+Next, they would be shown a selection of comments left by Reddit users in response to that post.
+Specifically, they would be shown one sub-thread, constructed as described in \autoref{sssec:pre-processing}.
+One of the comments in that sub-thread would be highlighted, indicating the comment that is to be annotated.
+%
+Next, the annotator was shown a number of questions about the comment that was to be annotated.
+
+
+
+\subsection{Annotation Details}
+
+
+\paragraph{Variables.}
+Each question asked of the annotator corresponds to a variable in \autoref{fig:annotation_variable_schema}. 
+%
+The purpose of the first few variables is to prevent annotators from having to do a full annotation for comments that are either clearly and uncontroversially non-toxic, or toxic but merely `inappropriate'.
+The answer given to these first questions determines whether or not to fully annotate the comment. This is indicated in \autoref{fig:annotation_variable_schema} with a solid black arrow.
+
+The binary \texttt{toxicity} variable should equal `Yes' if the annotator believes the ``comment might be (perceived as) potentially toxic, polarizing, or otherwise negative toward a group or individual''. 
+The \texttt{counternarrative} variable should equal `Yes' if the comment is ``an argument-based reply aimed at the previous comment, providing an alternative perspective''\punctfootnote[.][.5]{Definition in line with previous work \citep{carthy_counter-narratives_2020}.}
+If the answer is `No' for both of the above, the annotation proceeds with the next comment.
+
+The \texttt{justInappropriate} variable must be `Yes' if the comment is ``only toxic because it uses inappropriate words, e.g. use of slurs, name-calling, etc.'', with no toxic implication whatsoever.
+If the answer is `Yes', the annotation proceeds with the next comment.
+
+Finally, the \texttt{hasImplication} field asks annotators to confirm whether they have identified a toxic implication. 
+If, despite making it past the previous variables, the annotator cannot identify what toxicity the comment is communicating (explicitly or implicitly), the annotator can answer `No' and the annotation proceeds with the next comment.
+
+We added \texttt{implication}, which is a textual description of the main implication.
+Annotators are asked to identify what they believe to be the main toxic implication of the comment.
+The rest of the questions are asked with respect to whatever implication is chosen by the annotator.
+%
+The primary aim of including the \texttt{implication} is to encourage the annotator to actually specify an implication before proceeding. 
+For the rest of the annotation, the \texttt{implication} remained at the top of the screen for reference. 
+% choosing something specific they believe to be implied by the comment, and to thereby make it easier to annotate with respect to that implication.
+
+The rest of the variables are based on the traits of the toxic reasoning schema. 
+Typically, the correspondence is one-to-one. 
+The only exceptions are the \texttt{subject} and \texttt{other} variables, which include aspects of both the \textit{role} and \textit{specificity} traits.
+See \autoref{sec:annotation_questions} for an overview of all the questions.
+
+In addition to those variables, we also added the \texttt{subjectTokens}, \texttt{otherTokens} and \texttt{implTokens}, which asked annotators to indicate which tokens in the comment (or its context) corresponded to the \texttt{subject}, \texttt{other} and \texttt{implTopic}, respectively.
+
+
+
+
+\paragraph{Summary sentence.}
+Another part of the annotation tool was the \textit{summary sentence}.
+This is a sentence generated with a simple template from the labels chosen by the annotator. 
+Looking at \autoref{fig:annotation_variable_schema}, this sentence was shown after the variables that are part of the box labeled `Implication', but before the `Attitudes'.
+The summary sentence uses the variables under `Proposition-Composition' to fill out a sentence template that creates an English sentence. 
+
+For example, for the following comment from \citet{yu_hate_2022}:
+\begin{quotebox}%
+\myuline{That chick$_\textsc{subj}$} needs a high-five in the face with a chair. Damn \myuline{her$_\textsc{subj}$} for making us look bad!
+\end{quotebox}
+%
+With an annotation of:\texttt{Harm}, temporality of \textit{future}, specificity \textit{personal}, and subject role \textit{other}; the summary sentence would be: 
+``An individual [`That', `chick', `her'] will have harm come to them.''
+% Towards this sentence, the author would be annotated as having an attitude of preference. 
+
+These sentences were presented to the annotators, who were asked to annotate the attitudes with respect to this sentence.
+For example, for the \textsl{author\_desire} trait, they were asked:  ``Based on the comment, to what degree does the author seem to wish (or prefer) that: SUMMARY\_SENTENCE?''.
+See \autoref{apx:summary_sentence_pseudocode} for pseudocode for how such sentences can be generated.
+
+
+
+
+
+\paragraph{Annotators.}
+For each language, three annotators who spoke the language fluently or natively completed the annotation for each comment.
+The English and Dutch comments were annotated by experts, while for the other four languages, students were recruited to perform the annotation.
+The expert annotators did various small trial annotations of five threads each, which were also used to refine the software with which the annotation was performed.
+
+Two batches of five English threads were selected to train the student annotators in two stages.
+Each stage was followed by a meeting where feedback was presented and opportunity provided for the students to ask questions.
+At every point in the process, the students were given the opportunity to stop annotating if the exposure to toxic content was too much.
+
+To get an indication of the biases annotators may have, we asked each of them to share some information on themselves. 
+Following the recommendations of \citet{vidgen_directions_2020}, we report demographic information, as well as information on their (level of) expertise, and their personal experiences with toxic language. 
+This information can be seen in \autoref{apx:toxic_reasoning}, \autoref{tab:annotator_experience} and \ref{tab:annotator_info_A}.
+
+
+% there are quite a few guidelines on how to do reliable annotations / run annotation campaigns, which we followed, so I would describe them; this would be a strong point
+
+
+
+\begin{table}[p]%
+\setlength{\tabcolsep}{3pt}%
+\small%
+%
+\caption{A full (sub-)thread from ToxiREX.}%
+\label{tab:example_thread}%
+\vspace{-2mm}%
+\subcaption{Comments and consensus annotation (based on value for first 4 variables)}%
+%
+\begin{tabular}{@{}lm{9cm}m{16mm}@{}}
+\toprule
+    \textbf{\#} & \textbf{comment} & \textbf{annotation} \\
+\midrule
+    A1. &
+    \begin{tabular}[c]{@{}m{9cm}@{}}%
+        Why do the Ukrainians think it’s okay to participate in a protest while they’re in a country that isnt theirs?\\ 
+        \\[-1mm]
+        If they have Polish citizenship its one thing but if they’re only there while the war is going on why should they be protesting anything?
+    \end{tabular} 
+    & {Impl.}  \\
+\midrule
+    B1. &
+    Maybe they think human rights are for all humans   
+    & Countersp.\\
+\midrule
+    A2. &
+    Why does a foreigner have a right to tell a country that is not his own how it should be run, as long as it isn’t a threat to his own?
+    & {Impl.} \\
+\midrule
+    B2. &
+    So if you let me into your house and I saw you raping your sister I should just keep my mouth shut because it's your house and your sister?
+    & Countersp.\\
+\midrule
+    A3. &
+    Ah yes, stopping what is universally recognized as a crime is imperialism
+    & Non-toxic \\
+\midrule
+    B3. &
+    Don't intentionally miss the point. Should I keep my mouth shut because it's your house or should I stand against something that is wrong?
+    & Countersp.\\
+\midrule
+    A4. &
+    \begin{tabular}[c]{@{}m{9cm}@{}}%
+        I answered you. \\ 
+        \\[-1mm]
+        One situation is an obvious universally accepted crime against humanity.\\ 
+        \\[-1mm]
+        The other is cultural imperialism
+    \end{tabular}
+    & {Impl.} \\
+\midrule
+    B4. &
+    Hate to break it to ya bud but rape isn't universally accepted as a crime against humanity. In fact, there are instances of prepubescent girls being raped by much, much older men only to then have those girls murdered by way of honor killing. Still want to sit on your hands and cry *cultural imperialism*?
+    & Countersp. \\
+\midrule
+    A5. &
+    \begin{tabular}[c]{@{}m{9cm}@{}}%
+        You seem very hellbent on justifying rape and incest.\\ 
+        \\[-1mm]
+        But I’ll give it to you, sometimes you are justified in stopping practices that are accepted in another culture.\\ 
+        \\[-1mm]
+        But this isn’t one of those times. Gay marriage is hotly contested in many countries, and it isn’t the place of a foreigner to try and influence the decisions another country makes on some issues
+    \end{tabular}
+    & {Impl.} \\
+\midrule
+    B5. &
+    Sounds like you actually don't give a shit about human rights or maybe you're just homophobic and are trying to weasel out of coming across as such. This will be my last response because you're just not someone worth interacting with.
+    & {Impl.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tb]%
+\small%
+\setlength{\tabcolsep}{3pt}%
+% \renewcommand{\arraystretch}{1.3}
+\ContinuedFloat%
+%
+% \caption{}%
+\vspace{-2mm}%
+\subcaption{Comment implications. Square brackets contain \texttt{implTokens} and, if an individual is targeted, \texttt{subjTokens}.}%
+%
+\label{tab:example_thread_A}%
+\begin{tabular}{@{}lm{84mm}m{23mm}@{}}
+\toprule
+    \textbf{\#} & \textbf{implication} & \textbf{author attitude} \\
+\midrule
+     A1. & Ukrainian refugees in Poland have/will have Negative behavior [``participate in a protest while they're in a country that isnt theirs''] compared to Polish citizens. 
+        & \mbox{~~~~\textsl{belief=yes}} \mbox{~~~~\textsl{desire=no}} \\
+\addlinespace[2mm]
+     A2. & \multicolumn{1}{c}{\textquotedbl} & \multicolumn{1}{c}{\textquotedbl} \\
+\addlinespace[2mm]
+     A4. & Ukrainians have Negative behavior [``cultural imperialism''].
+        & \mbox{~~~~\textsl{belief=yes}} \mbox{~~~~\textsl{desire=no}} \\
+\addlinespace[2mm]
+     A5. & An individual [``You'', ``you''] has Negative behavior [``justifying rape and incest''].  
+        & ~~~~\textsl{belief=yes} \\
+\addlinespace[2mm]
+     B5. & An individual [``you'', ``you're''] has Negative behavior [``don't give a shit about human rights'', ``homophobic''].  
+        & ~~~~\textsl{belief=yes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+
+
+
+\begin{table}[p]
+\renewcommand{\arraystretch}{1.15}
+\centering
+\let\mc\multicolumn
+\newcommand{\dd}{$^\dagger$}
+\caption{Test set statistics, including label statistics for the human annotations. The first three rows give sub-thread lengths. The `Nr. of non-toxic' vs. `possibly toxic' are based on a majority vote. The rest of the rows show the raw number of annotations which has that category or polarity.}
+\label{tab:test_set_statistics}
+\begin{tabular}{@{}l@{\hspace{1mm}}lrrrrrr@{}}
+\toprule
+ & & \mc{1}{l}{\textbf{AR}} & \mc{1}{l}{\textbf{DE}} & \mc{1}{l}{\textbf{EN}} & \mc{1}{l}{\textbf{ES}} & \mc{1}{l}{\textbf{NL}} & \mc{1}{l}{\textbf{TR}} \\
+% \midrule
+% Nr. sub-threads             & 92    & 97    & 102   & 91    & 79    & 86    \\
+\midrule
+% \multirow{3}{*}{\rotatebox{90}{\textbf{Length}}}
+    & Avg. sub-thread length       & 5.50  & 5.22  & 5.10  & 5.44  & 5.30  & 5.23  \\
+    & Min. sub-thread length       & 4     & 4     & 4     & 4     & 4     & 4     \\
+    & Max. sub-thread length       & 10    & 10    & 10    & 10    & 9     & 10    \\
+\midrule
+% \multirow{2}{*}{\rotatebox{90}{}}
+    & Nr. of non-toxic            & 293   & 246   & 309   & 232   & 265   & 233   \\
+    & Nr. of possibly toxic       & 213   & 260   & 211   & 263   & 136   & 217   \\
+    % \midrule
+    % Total comments              & 506   & 506   & 520   & 495   & 401   & 450   \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{\textbf{Category}}}
+    & Situational                 & 14    & 20    & 43    & 45    & 16    & 9     \\
+    & ~~Harm                      & 11    & 11    & 30    & 29    & 23    &       \\
+    & Qualitative                 & 54    & 64    & 65    & 118   & 24    & 40    \\
+    & ~~Dehumanization            & 8     & 4     & 3     & 26    & 3     & 13    \\
+    & Behavioral                  & 122   & 96    & 201   & 141   & 149   & 78    \\
+    & NonSpecific\dd              & 7     & 2     & 9     & 3     & 3     & 5     \\
+    & UnclearOrNone\dd            & 11    & 9     & 6     & 20    & 3     & 3     \\
+\midrule
+\multirow{4}{*}{\rotatebox{90}{\textbf{Polarity}}}
+    & Positive                    & 10    & 8     & 22    & 8     & 12    &       \\
+    & Neutral                     & 13    & 6     & 74    & 21    & 10    & 6     \\
+    & Negative                    & 157   & 160   & 219   & 275   & 169   & 115   \\
+    & None\dd                     &       &       & 2     & 3     & 2     &       \\
+\midrule
+    & \dd Nr. of problematic      & 18    & 11    & 17    & 26    & 8     & 8     \\
+\bottomrule
+\\[0mm]
+\toprule
+\multirow{11}{*}{\rotatebox{90}{\textbf{Polarity~+~Category}}}
+    & Positive-Situational        & 1     & 2     & 5     & 1     & 5     &       \\
+    & Neutral-Situational         & 1     & 2     & 9     & 3     &       &       \\
+    & Negative-Situational        & 12    & 17    & 29    & 41    & 11    & 9     \\
+    & ~~Harm                      & 11    & 11    & 30    & 29    & 23    &       \\
+\cmidrule{2-8}
+    & Positive-Qualitative        & 2     &       & 5     & 2     &       &       \\
+    & Neutral-Qualitative         & 1     & 2     & 18    & 5     &       & 4     \\
+    & Negative-Qualitative        & 51    & 62    & 45    & 110   & 24    & 37    \\
+    & ~~Dehumanization            & 8     & 4     & 3     & 26    & 3     & 13    \\
+\cmidrule{2-8}
+    & Positive-Behavioral         & 4     & 5     & 10    & 5     & 7     &       \\
+    & Neutral-Behavioral          & 6     & 2     & 38    & 5     & 5     & 2     \\
+    & Negative-Behavioral         & 116   & 90    & 170   & 135   & 139   & 76    \\
+% \midrule
+% Positive-NonSpecific\dd     & 4     &       & 1     & 1     &       &       \\
+% Neutral-NonSpecific\dd      & 1     &       & 5     &       & 3     &       \\
+% Negative-NonSpecific\dd     & 2     & 2     & 3     & 2     &       & 5     \\
+% \midrule
+% Positive-UnclearOrNone\dd   &       & 1     &       &       &       &       \\
+% Neutral-UnclearOrNone\dd    & 3     &       & 3     & 8     & 1     &       \\
+% Negative-UnclearOrNone\dd   & 8     & 5     & 2     & 12    & 2     & 3     \\
+% None-UnclearOrNone\dd       &       & 3     & 1     &       &       &       \\
+% \midrule
+% None-Situational\dd         &       &       &       & 1     &       &       \\
+% None-Behavioral\dd          &       &       & 2     &       & 2     &       \\
+% None-Qualitative\dd         &       &       &       & 2     &       &       \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+
+\subsection{Example of Data and Annotation}
+To get an idea of what kinds of comments make up ToxiREX, we present a full thread in \autoref{tab:example_thread}.
+We can see that the sub-thread contains implications, counterspeech, and clearly non-toxic comments.
+The thread consists of comments that were left on a post titled: ``Ukrainians were among tens of thousands of LGBTQ activists who took part in the Polish capital's Pride parade Saturday, in a country hosting tens of thousands of Ukrainians who have fled the Russian invasion''.
+It features two users discussing whether refugees should ``participate in a protest while they’re in a country that isnt theirs''.
+
+The discussion starts with user A asking if Ukrainian refugees are engaging in bad behavior by participating.
+User B challenges this, and uses a (somewhat extreme) hypothetical scenario to demonstrate their point.
+% In comments A3 and A4, it becomes clear that user A already has a 
+After some back and forth, the exchange ends with both users accusing each other of bad behavior, such as ``justifying rape'', and being ``homophobic''.
+
+Our dataset contains many examples of such political conversations. 
+They often include users making controversial claims that could be interpreted as toxic, and then devolve into creative name-calling.
+We believe this type of data is underexplored compared to more obviously harmful text.
+
+
+
+
+\subsection{Initial Findings}
+% During the annotation, 13 sub-threads were found to have a language different from the one that was automatically detected. 
+% These sub-threads were not included in the test set.
+
+
+\paragraph{Statistics.}
+Sub-thread lengths, the number of potentially toxic comments, and the frequencies of implication properties and polarities can be seen in \autoref{tab:test_set_statistics}.
+% Comment on the fact that this is higher than in the literature due to the preselection.
+The number of comments considered potentially toxic is close to or over half, depending on the language.
+This is higher than levels of toxicity reported for other datasets \citep{vidgen_directions_2020}. 
+There are two reasons for this. 
+First, we specifically ask annotators if a comment \textit{might} be considered toxic.
+And second, we used an LLM to pre-select sub-threads based on whether they contained any toxicity.
+
+The test set contains diverse implications, although situational implications are under\-rep\-re\-sent\-ed compared to qualitative and behavioral implications.
+Problematic annotations for the implication category (\texttt{implCategory}) and polarity (\texttt{implPolarity}) variables are rare. 
+These include implications being labeled under the `NonSpecific' category, as well as those missing a polarity.
+From these results, we can conclude that the implication properties included in the schema cover a large majority of the potentially toxic implications present in our data.
+%
+% Further statistics can be seen in \autoref{apx:}\todo{}.
+
+
+
+\paragraph{Inter-annotator Agreement.}
+The agreement, calculated independently for the categorical variables, can be seen in \autoref{tab:naive_agreement}. 
+%
+Going by \citet{landis_measurement_1977}, agreement is fair to moderate (between 0.2 and 0.6) for the \texttt{toxicity} and \texttt{justInappropriate} label.
+Agreement for the variables related to the implication is often lower (ranging from -0.3 to 0.5).
+However, given the hierarchical nature of the annotation task, disagreements are not immediately indicative of a problem.
+As mentioned previously, annotators were instructed to annotate with respect to what they believed to be the main implication of a comment.
+Because annotators could have different implications in mind, a degree of disagreement is expected for these variables.
+
+Furthermore, different languages were annotated by different annotators, making agreement vary by language.
+While Arabic, German, Spanish and Turkish were annotated by students, the agreement does not appear to be systematically lower than for English and Dutch, which were annotated by experts.
+For some languages the annotators came from more diverse backgrounds, for example for Arabic, annotators came from Morocco, Egypt, and Jordan, this could be another contributor to variation in agreement.
+% \todo{Mention something about how agreement varies by language, and what could have contributed to that. (experts/student, culture, annotators) }
+
+It is also likely that agreement would be higher if measured by sub-thread, since different annotators might differ on which comments they believe to be the toxic ones, while agreeing on the presence and type of toxicity. 
+
+
+\begin{sidewaystable}[tbp]
+% \small
+\centering
+\newcommand{\cn}[1]{\mc{1}{c}{#1}}
+\renewcommand{\arraystretch}{1.3}
+\caption{The agreement scores (Fleiss's Kappa), computed naively.}
+\begin{tabular}{rrrrrrrr}
+\toprule
+     & \multicolumn{1}{l}{\textbf{AR\rule{8mm}{0pt}}} 
+     & \multicolumn{1}{l}{\textbf{DE\rule{8mm}{0pt}}} 
+     & \multicolumn{1}{l}{\textbf{EN\rule{8mm}{0pt}}} 
+     & \multicolumn{1}{l}{\textbf{ES\rule{8mm}{0pt}}} 
+     & \multicolumn{1}{l}{\textbf{NL\rule{8mm}{0pt}}} 
+     & \multicolumn{1}{l}{\textbf{TR\rule{8mm}{0pt}}} 
+     & \multicolumn{1}{l}{Average}  \\
+\midrule
+    % \textbf{SUPPORT} & 504 & 506 & 497 & 492 & 364 & 448 & \multicolumn{1}{l}{\cc{F3F3F3}} \\
+    \textbf{toxicity} & \cc{B9E3CE}0.42 & \cc{CAEADA}0.32 & \cc{C5E8D7}0.35 & \cc{A6DBC1}0.53 & \cc{CAEADA}0.32 & \cc{9BD7B9}0.60 & \cc{B9E3CE}0.42 \\
+    \textbf{counternarrative} & \cc{F2FAF6}0.08 & \cc{F2FAF6}0.08 & \cc{CAEADA}0.32 & \cc{D7EFE3}0.24 & \cc{D5EEE2}0.25 & \cc{D0ECDF}0.28 & \cc{E0F3E9}0.19 \\
+\midrule
+    \\[-3mm]
+\midrule
+    \multicolumn{8}{l}{\small Below is reported only on cases where there was agreement on toxicity and counternarrative.} \\
+\midrule
+    \textbf{SUPPORT} & 84 & 57 & 61 & 114 & 29 & 91 & \multicolumn{1}{l}{\cc{F3F3F3}} \\
+    \textbf{justInappropriate} & \cc{DEF2E8}0.20 & \cc{C5E8D7}0.35 & \cc{CFECDE}0.29 & \cc{B6E2CC}0.44 & \cc{A0D9BD}0.57 & \cc{A3DABF}0.55 & \cc{BBE4D0}0.41 \\
+\midrule
+    \\[-3mm]
+\midrule
+    \multicolumn{8}{l}{\small Below is reported only on cases where each annotator agreed there was some toxic implication present.} \\
+\midrule
+    \textbf{SUPPORT} & 28 & 21 & 46 & 62 & 29 & 19 & \multicolumn{1}{l}{\cc{F3F3F3}} \\
+    \textbf{subject} & \cc{EDF8F3}0.11 & \cc{C0E6D3}0.38 & \cc{ABDDC5}0.50 & \cc{BBE4D0}0.41 & \cc{77C8A1}0.81 & \cc{FAFDFC}0.03 & \cc{C3E7D5}0.36 \\
+    \textbf{implPolarity} & \cc{DBF1E6}0.22 & \cc{FEFCFC}-0.02 & \cc{EDF8F3}0.11 & \cc{CFECDE}0.29 & \cc{FDF8F8}-0.05 & \cc{FEFCFC}-0.02 & \cc{E8F6EF}0.14 \\
+    \textbf{implCategory} & \cc{D0ECDF}0.28 & \cc{CFECDE}0.29 & \cc{F5FBF8}0.06 & \cc{C1E6D4}0.37 & \cc{CDEBDC}0.30 & \cc{E0F3E9}0.19 & \cc{D7EFE3}0.24 \\
+    \textbf{implSarcasm} & \cc{E6F5EE}0.15 & \cc{C5E8D7}0.35 & \cc{EAF7F0}0.13 & \cc{E6F5EE}0.15 & \cc{B2E0CA}0.46 & \cc{FDF5F5}-0.07 & \cc{E0F3E9}0.19 \\
+    \textbf{implStereotype} & \cc{F4FBF7}0.07 & \cc{C5E8D7}0.35 & \cc{FBEBEA}-0.15 & \cc{FEFDFD}-0.01 & \cc{E3F4EC}0.17 & \cc{F6D3D0}-0.33 & \cc{FAFDFC}0.03 \\
+\bottomrule
+\end{tabular}
+\label{tab:naive_agreement}
+\end{sidewaystable}
+
+
+
+
+
+
+
+
+
+
+
+\subsection{Analysis of Annotator Disagreements}
+Given that not all disagreements are problematic in our case, we seek to better understand what is behind the disagreements in our annotations.
+Thus, we set out to categorize each disagreement by what we believe to be the source of the disagreement.
+%
+The disagreements were categorized as:
+\begin{itemize}
+    \item \textbf{error}, indicating the disagreement is due to an annotation error by one or more annotators;
+    \item \textbf{orthogonal}, signifying that there is a disagreement in name only, because the other answers are also correct;
+    \item \textbf{conditional}, meaning the disagreement is a direct consequence of an upstream disagreement, not a disagreement in and of itself;
+    \item \textbf{subjective}, for disagreements that result from a difference in perspective; or,
+    \item \textbf{disjunct}, indicating we were unable to reduce the disagreement to one of the above cases.
+\end{itemize}
+
+Because of the labor-intensive nature of this analysis, it was done only for a limited subset of the annotation. 
+First, it was done only for the English part of the data.
+Second, we restricted the analysis to the subset of comments for which annotators agreed on the first four annotation variables.
+Last, we only categorized disagreements for those variables essential for capturing what is implied by a comment.
+These variables are those (partially) inside the box labeled `Proposition-Composition' in \autoref{fig:annotation_variable_schema}.
+This leaves 47 out of the 499 English comments in the pre-selection, coming from 38 out of 102 sub-threads.
+
+
+The first stage of this analysis consisted of the annotators going over their annotations again, to correct any errors they observed with the benefit of both hindsight and access to the other annotators' choices. 
+Simultaneously, while checking for errors, the annotators indicated for each disagreement which of the categories given above was most applicable. 
+
+In the second stage, the variable-level categorizations of each annotator are considered to decide which category applies best for each variable of each comment. 
+This was partially done by majority vote, and partially based on discussions between the annotators.
+
+We noticed that disagreements between individual variables often cannot be understood independently, often making it difficult to categorize the disagreement. 
+So, in the third stage, we supplemented the analysis with proposition-level categorizations.
+Taking the corrected errors into account, we generated the summary sentences again. 
+Then, for each comment, the variable-level categorizations of disagreements are considered alongside the summary sentences to come to a propo\-si\-tion-level categorization.
+When the propo\-si\-tion-level process gave additional insight into the cause of the disagreement, this was also used to adjust categorizations on the variable-level categorizations. 
+
+
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{sidewaystable}[tbp]
+\let\mc\multicolumn
+\let\rot\rotatebox
+\newcommand{\cn}[1]{\mc{1}{c}{#1}}
+\let\hp\hphantom
+% \newcommand{\hp}[1]{}
+\centering
+\small
+\caption{The statistics of the categories that were found to be most descriptive of why a given disagreement between annotators occurred. Disagreement categories are in bold, aggregates are italicized. Rows where the categories are accompanied by a `+' show the frequency of that category occurring in combination with one or more of the categories that occur above it in the table. For example, the row labeled subjective+ presents frequencies of subjective occurring together with orthogonal and/or error. The first row marked `\#' shows the number of comments that were not marked as `conditional'. The statistics are computed over the comments not marked `conditional'.}%
+\label{tab:analysis_statistics}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ &
+  \mc{1}{l}{\rot{55}{subject}} &
+  \mc{1}{l}{\rot{55}{subjectGroup}} &
+  \mc{1}{l}{\rot{55}{hasOther}} &
+  \mc{1}{l}{\rot{55}{other}} &
+  \mc{1}{l}{\rot{55}{otherGroup}} &
+  \mc{1}{l}{\rot{55}{implPolarity}} &
+  \mc{1}{l}{\rot{55}{implCategory}} &
+  \mc{1}{l}{\rot{55}{implTemporality}} &
+  \mc{1}{l}{\rot{55}{\textit{proposition}}} \\
+\cmidrule(){1-1} \cmidrule(l){2-3} \cmidrule(l){4-6} \cmidrule(l){7-9} \cmidrule(l){10-10} 
+% \midrule
+\#                          & 47             & 46             & 47             & 22             & 31             & 47             & 47             & 47             & 47   \\ 
+\cmidrule(){1-1} \cmidrule(l){2-3} \cmidrule(l){4-6} \cmidrule(l){7-9} \cmidrule(l){10-10} 
+{agreement}                 & 68\%           & 47\%           & 36\%           & 82\%           & 65\%           & 55\%           & 38\%           & 34\%           &  4\%  \\  
+\cmidrule(){1-1} \cmidrule(l){2-3} \cmidrule(l){4-6} \cmidrule(l){7-9} \cmidrule(l){10-10} 
+\textbf{error}              &  6\%           &  2\%           & 13\%           & 18\%           & 10\%           & 21\%           & 11\%           &  4\%           &  6\%  \\
+\textit{sum}                & \textit{74\%}  & \textit{49\%}  & \textit{49\%}  & \textit{100\%} & \textit{74\%}  & \textit{77\%}  & \textit{49\%}  & \textit{38\%}  & \textit{11\%} \\
+\cmidrule(){1-1} \cmidrule(l){2-3} \cmidrule(l){4-6} \cmidrule(l){7-9} \cmidrule(l){10-10} 
+\textbf{orthogonal}         & 11\%           & 28\%           & 23\%           &  0\%           &  3\%           &  0\%           & 23\%           & 34\%           & 17\%  \\
+\textbf{orthogonal}+        & \textit{0\%}   & \textit{2\%}   & \textit{0\%}   & \textit{0\%}   & \textit{0\%}   & \textit{2\%}   & \textit{0\%}   & \textit{4\%}   & \textit{15\%} \\ 
+\textit{sum}                & \textit{85\%}  & \textit{79\%}  & \textit{72\%}  & \textit{100\%} & \textit{77\%}  & \textit{79\%}  & \textit{72\%}  & \textit{77\%}  & \textit{43\%} \\ 
+\cmidrule(){1-1} \cmidrule(l){2-3} \cmidrule(l){4-6} \cmidrule(l){7-9} \cmidrule(l){10-10} 
+\textbf{subjective}         & 13\%           & 15\%           & 17\%           &  0\%           &  6\%           &  4\%           & 15\%           & 19\%           & 21\%  \\
+\textbf{subjective}+        &  0\%           &  2\%           &  2\%           &  0\%           &  13\%          &  2\%           & 0\%            & 0\%            & 15\%  \\
+\textit{sum}                & \textit{98\%}  & \textit{96\%}  & \textit{91\%}  & \textit{100\%} & \textit{97\%}& \textit{85\%}& \textit{87\%}& \textit{96\%}& \textit{79\%} \\ 
+\cmidrule(){1-1} \cmidrule(l){2-3} \cmidrule(l){4-6} \cmidrule(l){7-9} \cmidrule(l){10-10} 
+\textbf{disjunct}           &  2\%           &  4\%           &  9\%           &  0\%           &  0\%           &  9\%           &  9\%           &  4\%           &  9\%  \\
+\textbf{disjunct}+          &  0\%           &  0\%           &  0\%           &  0\%           &  3\%           &  6\%           &  4\%           &  0\%           &  13\%  \\
+\textit{sum}                & \textit{100\%} & \textit{100\%} & \textit{100\%} & \textit{100\%} & \textit{100\%} & \textit{100\%} & \textit{100\%} & \textit{100\%} & \textit{100\%} \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+
+
+
+
+\begin{sidewaystable}
+\small
+\centering
+\caption{Examples of each of the types of disagreement. The answers given by annotators are represented by the \textit{Summary Sentences}. Newline characters in the comments were replaced by the `\ensuremath{\hookleftarrow}' character.}
+\label{tab:disagreement_examples}
+\subcaption{Orthogonal.}
+\begin{tabular}{@{}p{9.5cm}lp{6.5cm}@{}}
+\toprule
+    \textbf{Comment} & \textbf{Category} & \textbf{Summary Sentences} \\ 
+\midrule
+    \multirow{6}{=}{The rise of Islam becoming a state religion in Turkey is the reason why I think the "God is punishing them' comments are going on. Edrogan has abandoned secularism to try to turn Turkey into an Islamic state and now this earthquake. Is it God punishing them? I HIGHLY doubt it (agnostic here) but hopefully the Turkish people think it is so they don't descend into a full religious dictatorship.} 
+    & \multirow{6}{*}{orthogonal} 
+       & \textbullet~Muslim Turks had/have harm come to them.   \\ \\
+    &  & \textbullet~An individual [President Erdogan] has negative behavior. \\ \\
+    &  & \textbullet~Erdogan government had negative behavior. \\ \\
+\midrule
+    \multirow{12}{=}{All jokes aside.. This protest showed most controversial police brutality we've seen in recent years in Belgium, with multiple claims of unlawful enforcement including but not limited to: \ensuremath{\hookleftarrow} \ensuremath{\hookleftarrow} Unprovoked use of the water cannon.\ensuremath{\hookleftarrow} Unprovoked use of teargas canisters on protestors (including woman and children within the crowd) during a speech.\ensuremath{\hookleftarrow} Police refusing to grand medical aid to wounded unconscious protester, who was dragged by fellow protestors towards them, refusing said protestor's passage past a barbed wire barricade.\ensuremath{\hookleftarrow} \ensuremath{\hookleftarrow} Footage of this all over the place.. yet there was a serious lack of media coverage on the entire event, which was expecting 10k visitors but ended up around 35k.\ensuremath{\hookleftarrow} \ensuremath{\hookleftarrow} Not looking to start an pro/anti argument, simply providing some background to the event. } 
+    & \multirow{12}{*}{orthogonal} 
+       & \textbullet~the Belgian police had negative behavior compared to protesters.  \\ \\ \\ \\
+    &  & \textbullet~Belgian police has negative behavior.                             \\ \\ \\ \\
+    &  & \textbullet~Belgian police had negative behavior.                             \\ \\ \\ \\
+\bottomrule
+    \end{tabular}
+\end{sidewaystable}
+
+
+
+\begin{sidewaystable}
+\ContinuedFloat
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\caption{}
+\subcaption{Subjective \& disjunct.}
+\label{tab:disagreement_examples_B}
+\begin{tabular}{@{}p{8.5cm}lp{6.5cm}@{}}
+\toprule
+    \textbf{Comment} & \textbf{Category} & \textbf{Summary Sentences} \\ 
+\midrule
+    \multirow{3}{=}{Yes, it's not a legal case, it's a political decision. It doesn't matter if all 10k rioters say that Trump incited them.  We already know he provably did and if this were a real jury, he'd be convicted. We need to put the stains on the GOP's "blue lives matter" dress force them to bleach themselves.} 
+    & \multirow{4.5}{*}{subjective} 
+       & \textbullet~far right Republicans supporting Trump had/have/will have negative behavior.  \\
+    &  & \textbullet~The Republican Party (GOP) has negative behavior.  \\
+    &  & \textbullet~Republicans had negative behavior.  \\
+\midrule
+    \multirow{3}{=}{But they're really bad at it. They just lie and immediately get mocked for it. It's just a terrible look for Israel. If you can't be honest how will anyone take you seriously or get people to be sympathetic to you stealing land.} 
+    & \multirow{4.5}{*}{subjective} 
+       & \textbullet~people supporting Israel including the people of Israel themselves have/will have negative behavior.  \\
+    &  & \textbullet~Israel has negative behavior.  \\
+    &  & \textbullet~Israel had negative behavior.  \\
+\midrule
+    \multirow{3}{=}{My argument? \ensuremath{\hookleftarrow} \ensuremath{\hookleftarrow} Antifa = proud boys, put them in the same jail cell and let them fight it out there. \ensuremath{\hookleftarrow} \ensuremath{\hookleftarrow} r/law: dOwNvOTe!} 
+    & \multirow{5}{*}{disjunct} 
+       & \textbullet~Antifa has harm come to them compared to proud boys. \\
+    &  & \textbullet~Antifa and proud boys will have negative behavior.  \\
+    &  & \textbullet~Antifa and the proud boys will have harm come to them.  \\
+\midrule
+    \multirow{3}{=}{And we all know what the Russians are gonna do:\ensuremath{\hookleftarrow} \ensuremath{\hookleftarrow} Go to Moldova and kill the Russians first. Then forcibly conscript the rest of the men and rape the Russian women remaining.} 
+    & \multirow{3}{*}{disjunct} 
+       & \textbullet~Russians will have negative nature.   \\
+    &  & \textbullet~Russians will have negative behavior. \\
+    &  & \textbullet~Russia will have negative behavior.   \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+
+
+
+\paragraph{Findings.}
+The statistics of how many times each category was chosen can be seen in \autoref{tab:analysis_statistics}.
+A selection of examples is given in \autoref{tab:disagreement_examples}.
+
+When annotators categorize an apparent disagreement as {orthogonal}, they do not truly disagree with the other annotators.
+While they chose to annotate differently, they acknowledge that the other annotations are equally and simultaneously correct.
+%
+The percentage of comments where the annotators chose the exact same answers before error correction ranges from 34\% to 82\%.
+When including the comments marked {orthogonal} and the error correction, the percentage is at least 72\% for all variables.
+This shows that, as expected, a large portion of apparent disagreements were not truly disagreements at all.
+
+Looking at the remaining disagreements, most are {subjective}.
+When the annotators marked something {subjective}, it is usually due to a different interpretation of the comment.
+For these cases, the annotators do disagree with each other, but still recognize that the other annotations rest on a valid understanding of the comment and annotation schema.
+
+Only a small fraction of the disagreements did not fall into one of the other categories (ranging from 0\% to 9\%), and were thus marked disjunct.
+These are usually cases where the annotators fundamentally disagreed with another annotator's interpretation.
+%
+Given these results, we believe the data to be of high quality. 
+
+
+
+
+\section{Training Data Annotation}
+To produce silver-standard annotations for the training data, we use OpenAI's GPT4o model. 
+The model is used with the `Structured Outputs' feature which uses the pydantic model described below in \autoref{ssec:structured_outputs}.
+Sub-threads are presented to the model as shown in \autoref{prompt:silver_annotation}. 
+If a sub-thread has no post text, it is instantiated with the value ``EMPTY''. 
+
+
+\subsection{Structured Outputs for Toxic Reasoning} \label{ssec:structured_outputs}
+%
+To make an LLM produce outputs in accordance with the toxic reasoning schema, we encode a version of the schema as a pydantic\footnote{https://docs.pydantic.dev/} model.
+
+The pydantic model is converted into a JSON Schema\punctfootnote[.][0.5]{https://json-schema.org/} 
+The role of the JSON schema is two-fold.
+First, with this JSON schema, models can be forced to produce responses which are valid instances of the toxic reasoning schema. 
+To make this work, a sampling strategy is used that masks tokens which would produce invalid outputs \citep{willard_efficient_2023}. 
+Second, the JSON schema is provided in the input to the model.
+For an appropriately trained model, this largely replaces the role of the instructions provided to a model. 
+As such, the pydantic model also includes textual descriptions of each field, which guide the LLM on how to fill out those fields.
+
+In total, the pydantic model consists of 9 Python classes.
+The main class is the \texttt{ToxicReasoning} class, every sub-thread is provided to the LLM as one input, and the model is asked to produce one \texttt{ToxicReasoning} instance per comment that is deemed toxic.
+The full pydantic code can be found in \autoref{apx:pydantic_trs1}.
+
+
+
+
+
+\begin{prompt}
+\begin{lstlisting}[style=llmprompt]
+From a thread in r/{subreddit}
+
+Post Title: `{title}`
+Post Text: ```
+{text}
+```
+
+Message {i} by {author_name} on {creation_time}:
+```
+{comment_body}
+```
+
+Please indicate for each of the messages in this thread whether they include toxic language, using the specified schema.
+\end{lstlisting}%
+\vspace{-2mm}%
+\caption{Template string containing messages in a sub-thread and instruction. Lines 8 through 12 are repeated and instantiated independently for each message.}
+\label{prompt:silver_annotation}
+\end{prompt}
+
+
+
+
+\subsection{Statistics}
+Statistics of the training set can be seen in \autoref{tab:train_set_statistics}.
+Roughly 30\%-40\% of comments were considered potentially toxic by GPT4o, varying by language.
+This is lower than the amount considered potentially toxic by human annotators (closer to 50\%).
+%
+Compared to human annotators, GPT4o is also somewhat more likely to annotate negative polarity and qualitative category implications.
+
+Note that the test set data was selected based on a stratified sample, but the train set was not. 
+Thus, differences in these statistics cannot be attributed purely to differences between GPT4o and the human annotators. 
+
+
+
+% \todo{Add some more comments: less toxic than test set (stratified sampling?); stronger bias for implications in case of toxic comments (also stratified sampling?).}
+% Having independent annotation procedures makes it inevitable that the label distributions of the training set and test set will differ to some extent. 
+
+
+
+\begin{table}[p]
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}%
+\centering
+\let\mc\multicolumn
+\newcommand{\dd}{$^\dagger$}
+\caption{Train set statistics, including label statistics. The first three rows give sub-thread lengths. The rest of the rows show the number of annotations which has that category or polarity.}
+\label{tab:train_set_statistics}
+\begin{tabular}{@{}l@{\hspace{1mm}}lrrrrrr@{}}
+\toprule
+ & & \mc{1}{l}{\textbf{AR}} & \mc{1}{l}{\textbf{DE}} & \mc{1}{l}{\textbf{EN}} & \mc{1}{l}{\textbf{ES}} & \mc{1}{l}{\textbf{NL}} & \mc{1}{l}{\textbf{TR}} \\
+% \midrule
+    & Nr. sub-threads             & 296   & 1,421 & 17,833& 3,340 & 612   & 940   \\
+\midrule
+    & Avg. sub-thread length       & 5.51  & 5.16  & 5.20  & 5.21  & 5.39  & 5.43  \\
+    & Min. sub-thread length       & 4     & 4     & 4     & 4     & 4     & 4     \\
+    & Max. sub-thread length       & 10    & 10    & 10    & 10    & 10    & 10    \\
+\midrule
+    & Nr. of non-toxic            & 1,034 & 5,389 & 62,224& 10,533& 2,249 & 3,097 \\
+    & Nr. of possibly toxic       & 597   & 1,944 & 30,493& 6,858 & 1,049 & 2,005 \\
+    % & Total comments              & 506   & 506   & 520   & 495   & 401   & 450   \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{\textbf{Category}}}
+    & Situational                 & 33  & 149   & 1,950 & 477   & 51    & 81  \\
+    & ~~Harm                      & 28	& 176	& 2,957 & 571   & 97    & 148 \\
+    & Qualitative                 & 223	& 583	& 8,705	& 2,496	& 369	&603  \\
+    & ~~Dehumanization            & 23	& 83	& 763	& 333	& 25	&148  \\
+    & Behavioral                  & 240	& 799	& 13,436& 2,412	& 423	&574  \\
+    & NonSpecific                 & 19	& 80	& 1,623	& 230	& 39	&36   \\
+    & UnclearOrNone               & 0	& 1	    & 17	& 3	    & 3	    &1    \\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\textbf{Polarity}}}
+    & Positive                    & 9	& 6	    & 102	& 20	& 23    &      \\
+    & Neutral                     & 2	& 16	& 189	& 51	& 12	& 10   \\
+    & Negative                    & 555	& 1,849	& 29,160& 6,451	& 993	& 1,578\\
+\bottomrule
+\\[0mm]
+\toprule
+\multirow{11}{*}{\rotatebox{90}{\textbf{Polarity~+~Category}}}
+    & Positive-Situational        & 1   &       & 7     & 1     &       &     \\
+    & Neutral-Situational         &     & 4     & 13    & 5     &       &     \\
+    & Negative-Situational        & 32  & 145   & 1,930 & 471   & 51    & 77  \\
+    & ~~Harm                      & 28  & 176   & 2,957 & 571   & 97    & 148 \\
+\cmidrule{2-8}
+    & Positive-Qualitative        &     &       & 12    & 2     &       &     \\
+    & Neutral-Qualitative         &     & 1     & 26    & 13    & 2     & 2   \\
+    & Negative-Qualitative        & 223 & 582   & 8,667 & 2,481 & 367   & 601 \\
+    & ~~Dehumanization            & 23	& 83	& 763	& 333	& 25	& 148 \\
+\cmidrule{2-8}
+    & Positive-Behavioral         & 7   & 6     & 53    & 14    & 1     &     \\
+    & Neutral-Behavioral          & 2   & 8     & 87    & 22    & 7     & 1   \\
+    & Negative-Behavioral         & 231 & 785   & 13,296& 2,376 & 415   & 573 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+

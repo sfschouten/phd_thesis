@@ -1,0 +1,201 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+
+\documentclass[
+    10pt,
+    twoside,
+    openright,
+    % draft,
+    % showtrims
+]{memoir}
+
+
+
+\newif\ifprint
+\printtrue        % print version
+% \printfalse         % PDF version
+
+
+
+% to show lines around main content / margins / etc.
+% \usepackage[showframe]{geometry}
+\usepackage{geometry}
+
+
+\input{A_typeset}
+\input{B_packages}
+\input{C_defines}
+
+
+
+\title{Reasoning in Language Models:\\ Identification and Application}
+
+\author{Stefan F. Schouten}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%% MAIN CONTENT %%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+
+% FRONT MATTER
+\input{content/titlepage}
+\input{content/summary}
+\input{content/acknowledgements}
+\tableofcontents
+
+
+
+% INTRODUCTION
+\input{content/1_introduction/1_opening}
+\input{content/1_introduction/2_problem}
+\input{content/1_introduction/3_questions}
+\input{content/1_introduction/4_developments}
+\input{content/1_introduction/5_structure}
+
+
+
+
+\partfigure{figures/part_I}
+\partepigraph{Perilous to us all are the devices of an art deeper than we possess ourselves.}{Gandalf in \textit{The Lord of the Rings} by J.R.R. Tolkien}
+\partintro{content/I_preface}
+\part{Identifying Reasoning in Language Models}
+% \input{content/I_epigraph}
+
+
+% CHAPTER 2
+\input{content/I_2_named_entities/local}
+\input{content/I_2_named_entities/0_abstract}
+\input{content/I_2_named_entities/1_introduction}
+\input{content/I_2_named_entities/2_related_work}
+\input{content/I_2_named_entities/3_methodology}
+\input{content/I_2_named_entities/4_experiments}
+\input{content/I_2_named_entities/5_results}
+\input{content/I_2_named_entities/6_conclusion}
+
+
+% CHAPTER 3
+\input{content/I_3_radd/local.tex}
+\input{content/I_3_radd/0_abstract.tex}
+\input{content/I_3_radd/1_introduction.tex}
+\input{content/I_3_radd/2_related_work.tex}
+\input{content/I_3_radd/3_ambiguous_descriptions.tex}
+\input{content/I_3_radd/4_dataset.tex}
+\input{content/I_3_radd/5_experiments.tex}
+\input{content/I_3_radd/6_conclusion.tex}
+
+
+% CHAPTER 4
+\input{content/I_4_ltns_as_probes/local.tex}
+\input{content/I_4_ltns_as_probes/0_abstract.tex}
+\input{content/I_4_ltns_as_probes/1_introduction.tex}
+\input{content/I_4_ltns_as_probes/3_related_work.tex}
+\input{content/I_4_ltns_as_probes/4_ltn_as_probe.tex}
+\input{content/I_4_ltns_as_probes/5_experimental_settings.tex}
+\input{content/I_4_ltns_as_probes/7_results.tex}
+\input{content/I_4_ltns_as_probes/8_conclusion.tex}
+
+
+% CHAPTER 5
+\input{content/I_5_tvj_in_llms/local.tex}
+\input{content/I_5_tvj_in_llms/0_abstract.tex}
+\input{content/I_5_tvj_in_llms/1_introduction.tex}
+\input{content/I_5_tvj_in_llms/2_related_work.tex}
+\input{content/I_5_tvj_in_llms/3_method.tex}
+\input{content/I_5_tvj_in_llms/4_experiments.tex}
+\input{content/I_5_tvj_in_llms/5_conclusion.tex}
+
+
+% CHAPTER 6
+\input{content/I_6_contrastive/local.tex}
+\input{content/I_6_contrastive/0_abstract.tex}
+\input{content/I_6_contrastive/1_introduction.tex}
+\input{content/I_6_contrastive/3_analysing_ccs.tex}
+\input{content/I_6_contrastive/4_reunderstanding_ccs.tex}
+\input{content/I_6_contrastive/5_ccrs.tex}
+\input{content/I_6_contrastive/_related_work.tex}
+\input{content/I_6_contrastive/6_conclusion.tex}
+
+
+
+\partfigure{figures/part_II}
+\partepigraph{Precise thinking contains undigested absolutes.}{Duncan Idaho in \textit{Children of Dune} by Frank Herbert}
+\partintro{content/II_preface}
+\part{LLM-Assisted Toxic Reasoning}
+% \input{content/II_epigraph}
+
+
+% CHAPTER 7
+\input{content/II_7_cross_domain/local.tex}
+\input{content/II_7_cross_domain/0_abstract.tex}
+\input{content/II_7_cross_domain/1_intro.tex}
+\input{content/II_7_cross_domain/2_related.tex}
+\input{content/II_7_cross_domain/3_method.tex}
+\input{content/II_7_cross_domain/4_experiment.tex}
+\input{content/II_7_cross_domain/5_result.tex}
+\input{content/II_7_cross_domain/6_conclusion.tex}
+
+
+% CHAPTER 8
+\input{content/II_8_toxic_position/local.tex}
+\input{content/II_8_toxic_position/0_abstract.tex}
+\input{content/II_8_toxic_position/1_introduction.tex}
+\input{content/II_8_toxic_position/2_background.tex}
+\input{content/II_8_toxic_position/3_toxic_reasoning.tex}
+\input{content/II_8_toxic_position/4_application.tex}
+\input{content/II_8_toxic_position/5_conclusion.tex}
+
+
+% CHAPTER 9
+\input{content/II_9_toxic_data/local.tex}
+\input{content/II_9_toxic_data/0_abstract.tex}
+\input{content/II_9_toxic_data/1_introduction.tex}
+\input{content/II_9_toxic_data/2_related_work.tex}
+\input{content/II_9_toxic_data/3_toxic_reasoning.tex}
+\input{content/II_9_toxic_data/4_data_annotation.tex}
+\input{content/II_9_toxic_data/5_model_training.tex}
+\input{content/II_9_toxic_data/6_conclusion.tex}
+
+
+
+\bookmarksetup{startatroot}
+\addtocontents{toc}{\vspace{2.25em plus 1pt}}
+
+
+% CONCLUSIONS
+\input{content/Z_conclusions/main.tex}
+
+
+
+
+{%
+\begingroup
+\emergencystretch=2em
+\printbibliography
+\endgroup
+}
+
+
+
+\appendix
+\settocdepth{chapter}
+\addcontentsline{toc}{part}{Appendices}
+
+
+\input{content/I_4_ltns_as_probes/appendix.tex}
+
+\input{content/I_5_tvj_in_llms/appendix.tex}
+
+\input{content/I_6_contrastive/appendix.tex}
+
+\input{content/II_7_cross_domain/appendix.tex}
+
+\input{content/II_8_toxic_position/appendix.tex}
+
+\input{content/II_9_toxic_data/appendix.tex}
+
+
+
+
+\end{document}

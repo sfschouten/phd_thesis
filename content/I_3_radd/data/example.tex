@@ -1,0 +1,56 @@
+\setlength{\extrarowheight}{1mm}
+\setlength{\tabcolsep}{.8mm}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\begin{tabular}{clP{11.4em}P{14.4em}l}
+    \toprule
+    & \textbf{Component} 
+    & \textbf{Explanation} 
+    & \textbf{Example}
+    &   
+    \\  \midrule
+        \mr{12}{*}{\rotatebox[origin=c]{90}{\textbf{Premises}}}
+    &   \mr{2}{*}{\makecell[l]{\texttt{entity}\\\enspace\texttt{-relations}}}
+    &   \mr{2.8}{=}{A number of relations of the entity and the context in which they are true.}
+    &   \textit{Lars Lervik was part of the Telemark Battalion from January 2010 to January 2013.}
+    &   
+    \\
+    &&&  \textit{Lars Lervik was part of the Brigade Nord from January 2018 to January 2020.}
+    &   
+    \\[1.5em]
+    &   \mr{2}{*}{\makecell[l]{\texttt{relation}\\\enspace\texttt{-properties}}}
+    &   \mr{2}{=}{The value of the property for each relation.}
+    &   \textit{Brigade Nord is a military unit of size class brigade.}
+    &   
+    \\
+    &&&  \textit{Telemark Battalion is a military unit of size class battalion.}
+    &   
+    \\[0.5em]
+    &   \texttt{regularity}
+    &   The relevant rule or regularity that is required to resolve the ambiguity.
+    &   \textit{Military units do not change size class.}
+    &   
+    \\[1.5em] \cmidrule[0.1pt](lr){1-5}
+        \mr{13}{*}{\rotatebox[origin=c]{90}{\textbf{Question}}}
+    &   \texttt{context}
+    &   Establishes the current context.
+    &   \textbf{If the current date is }\textit{June 2019}\textbf{,}
+    &   
+    \\[0.5em]
+    &   \texttt{sentence}
+    &   
+        An ambiguous sentence with a temporal operator and a property being ascribed to an entity denoted by a definite description.
+    &   \textbf{what is the most likely interpretation of the following sentence:} \textit{The military unit of Lars Lervik was of size class brigade in March 2010.}
+    &   
+    \\[3.5em]
+    % &   \multirow[t]{2}{*}{\texttt{interpretations}}
+    &   \mr{2}{*}{\makecell[l]{\texttt{inter-}\\\enspace\texttt{pretations}}}
+    % &   \texttt{inter-}
+    &   \mr{3.3}{=}[-1mm]{Two interpretations for the ambiguous sentence, one of which contradicts the regularity.}
+    &   \textcolor{red}{\textit{ 1. Lars Lervik's unit in March 2010 (Telemark Battalion) was of size class brigade}}
+    &   \mr{3}{*}{\textcolor{red}{\tikzxmark}}
+    \\
+    &&&  \textcolor{blue}{\textit{ 2. Lars Lervik's current unit (Brigade Nord) was of size class brigade in March 2010}}
+    &    \mr{3}{*}{\textcolor{blue}{\tikzcmark}}
+    \\
+    \bottomrule
+\end{tabular}

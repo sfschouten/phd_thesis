@@ -1,0 +1,137 @@
+\begin{figure}
+% ==========================================
+% ||  DIAGNOSTIC CLASSIFIERS:   ACCURACY  ||
+% ==========================================
+\begin{subfigure}[b]{0.49\columnwidth}
+    \centering
+    \hspace{-2mm}
+    \begin{tikzpicture}
+    \begin{axis}[%
+        xbar,
+        table/col sep=comma,
+        % x-axis
+        xmin=0,
+        xmax=0.2,
+        xticklabel style={
+            /pgf/number format/precision=5,
+            /pgf/number format/fixed},
+        % y-axis
+        ytick=data,
+        yticklabels from table={content/I_2_named_entities/results/probing.csv}{layer},
+        % legend
+        reverse legend,
+        legend style={at={(0.03,0.03)}, anchor=south west, cells={anchor=west, align=left}},
+        % size
+        width=1.1\columnwidth,
+        y=25pt,                 % amount of space per y tick
+        bar width=8pt,          % width of each bar
+        axis y line* = left,
+        axis x line = bottom,
+    ]
+        \addplot[
+            fill=frominitCnc, error bars/.cd, x dir=both, x explicit, 
+            error bar style={line width=0.3pt, frominitCnc!60!black}, error mark=triangle*, error mark options={rotate=90, frominitCnc!60!black}
+        ]
+        table[
+            discard if not={1}{scratch-news_clf},
+            col sep=comma,
+            y=layer, %y=pos,
+            x=f1,
+            x error=f1-ci95,
+        ] {content/I_2_named_entities/results/probing.csv};
+        
+        \addplot[
+            fill=randominitC, error bars/.cd, x dir=both, x explicit, error mark=triangle*, 
+            error bar style={line width=0.3pt, randominitC!60!black}, error mark options={rotate=90, randominitC!60!black}
+        ]
+        table[
+            discard if not={1}{random},
+            col sep=comma,
+            y=layer, %y=pos,
+            x=f1,
+            x error=f1-ci95,
+        ] {content/I_2_named_entities/results/probing.csv};
+        
+        \legend{TopicCLF, Random}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Randomly initialized (untrained) model compared to topic classifier trained from initialization.}
+    \label{fig:scratch-vs-random-diagnostic-classifiers}
+\end{subfigure}
+%
+\begin{subfigure}[b]{0.49\columnwidth}
+    \centering
+    \hspace{-2mm}
+    \begin{tikzpicture}
+    \begin{axis}[%
+        xbar,
+        axis x discontinuity=crunch,
+        table/col sep=comma,
+        % x-axis
+        xmin=0.65,
+        xmax=0.9,
+        xticklabel style={
+            /pgf/number format/precision=3,
+            /pgf/number format/fixed},
+        % y-axis
+        ytick=data,
+        yticklabels from table={content/I_2_named_entities/results/probing.csv}{layer},
+        % legend
+        reverse legend,
+        legend style={at={(.03, .03)}, anchor=south west, cells={anchor=west, align=left}},
+        % size
+        width=1.1\columnwidth,
+        y=34pt,                 % amount of space per y tick
+        bar width=8pt,          % width of each bar
+        axis y line* = left,
+        axis x line = bottom,
+    ]
+        \addplot[
+            fill=finetunedCnc, error bars/.cd, x dir=both, x explicit, 
+            error bar style={line width=0.3pt, finetunedCnc!60!black}, error mark=triangle*, error mark options={rotate=90, finetunedCnc!60!black}
+        ]
+        table[
+            discard if not={1}{finetune-news_clf},
+            col sep=comma,
+            y=layer, %y=pos,
+            x=f1,
+            x error=f1-ci95,
+        ] {content/I_2_named_entities/results/probing.csv};
+        
+        \addplot[
+            fill=finetunedCmlm, error bars/.cd, x dir=both, x explicit, 
+            error bar style={line width=0.3pt, finetunedCmlm!60!black}, error mark=triangle*, error mark options={rotate=90, finetunedCmlm!60!black}
+        ]
+        table[
+            discard if not={1}{finetune-mlm},
+            col sep=comma,
+            y=layer, %y=pos,
+            x=f1,
+            x error=f1-ci95,
+        ] {content/I_2_named_entities/results/probing.csv};
+        
+        \addplot[
+            fill=pretrainedCmlm, error bars/.cd, x dir=both, x explicit, error mark=triangle*, 
+            error bar style={line width=0.3pt, pretrainedCmlm!60!black}, error mark options={rotate=90, pretrainedCmlm!60!black}
+        ]
+        table[
+            discard if not={1}{pretrained},
+            col sep=comma,
+            y=layer, %y=pos,
+            x=f1,
+            x error=f1-ci95,
+        ] {content/I_2_named_entities/results/probing.csv};
+        
+        \legend{TopicCLF, MaskedLM, Pre-trained}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Pre-trained and fine-tuned models.}
+    \label{fig:pretrained-finetuned-diagnostic-classifiers}
+\end{subfigure}
+
+% 
+\caption{Diagnostic classifier F1 score (x-axis) on NER for each layer (y-axis) of various models. Error bars display 95\% confidence intervals indicating sensitivity to random initialization (of the diagnostic model, and in the case of the fine-tuned models also the model being probed).}
+
+\label{fig:all_diagnostic_classifier_results}
+
+\end{figure}

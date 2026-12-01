@@ -1,0 +1,73 @@
+\begin{table*}[tbh]
+    \centering
+    \small
+    \setlength{\tabcolsep}{0.5em}
+    \caption{An example from the RADD-Wikidata-5-EN dataset (property pair P7779\_Q21506450). The parts of the example that are bold are the same for each instance. For this example instance the \textit{de re} interpretation is correct.}
+    \input{content/I_3_radd/data/example}
+    \label{tab:dataset-example}
+\end{table*}
+
+\section{RADD-Wikidata-5-EN} \label{sec:dataset}
+In order to demonstrate the value of \textbf{R}easoning about \textbf{A}mbiguous \textbf{D}efinite \textbf{D}escriptions, we create a (semi-)automatically generated dataset based on \textbf{Wikidata}.
+This dataset is based on \textbf{5} Wikidata property-pairs, and is in \textbf{En}glish. 
+We focus on creating ambiguous sentences with a temporal operator.
+Wikidata contains many triples qualified with the `\href{https://www.wikidata.org/wiki/Property:P580}{start time}' and `\href{https://www.wikidata.org/wiki/Property:P582}{end time}' properties to indicate the period in which they were true.
+
+
+In \autoref{tab:dataset-example}, one can see a complete example instance from this dataset.
+For a given main entity (e.g., Lars Lervik) we find the relations corresponding to that entity (Lars Lervik's military units and the beginning and end of his term with them).
+This information is combined with a property of the relations that does not change over time (the size class of the military units).
+Pairs of these relations are sampled such that the property (the size class) has different values for the two relations (in this case, one brigade and one battalion).
+%
+Note that, by changing the property we ascribe to the denotee, we can flip which  interpretation is correct (\textit{battalion} instead of \textit{brigade}) so we can generate two mirror instances for each entity and relation-pair.
+%This allows us to balance the dataset on \textit{de dicto} / \textit{de re}, minimizing one potential source of statistical bias.
+
+We prioritized finding a small diverse set of property-pairs. Besides requiring a property whose value changes over time and a property whose value does not, the combination of properties also must yield sufficient results on Wikidata (we required at least 50 to create the 100 samples). We also filtered out property-pairs where the results were dominated by a single entity, for example, had the data for the `person-military\_unit-size\_class' pair consisted of only a handful of people changing units many different times, we would not have included it. 
+%
+See \autoref{tab:property-pairs} for details on which property-pairs we include and what they represent.
+
+
+We include all facts relevant to the main entity in each prompt whether they are necessary to resolve the ambiguity or not.
+This allows us to measure if models can work around distractor facts.
+
+
+
+\begin{table*}[t]
+    \small
+    \centering
+    \setlength{\tabcolsep}{4pt}
+    \caption{Property-pairs with their marks in \autoref{fig:accuracies} and descriptions, the number of instances (each yielding a \textit{de dicto} and \textit{de re} prompt), and average number of premises per prompt.}
+    \input{content/I_3_radd/data/overview}
+    \label{tab:property-pairs}
+\end{table*}
+
+
+
+\subsection{Template design considerations}
+We use templates to generate the instances in the dataset, and while experimenting we identified a few things to avoid when phrasing them.
+% In experimenting with different ways to phrase the ambiguous sentences, we identified a number of things to avoid.
+
+\paragraph{Avoiding disambiguation by verb tense.}
+Ambiguous descriptions must not contain a verb whose tense favors one interpretation over the other.
+For example with: 
+\begin{quoting}[leftmargin=3mm]
+\textit{``In \texttt{MONTHYEAR}, the club for which \texttt{X} {\color{red}\textbf{is/was}} head coach was from \texttt{Y}.''}
+\end{quoting}
+If we use `\texttt{X} \textbf{is} head coach' it implies that `In \texttt{MONTHYEAR}' does not scope over the definite description, whereas with `\texttt{X} \textbf{was} head coach' the implication is that it does scope over the definite description (assuming \texttt{MONTHYEAR} is in the past).
+Thus, we avoid using such phrases, for example, by formulating the example as: 
+\begin{quoting}[leftmargin=3mm]
+    \textit{``In \texttt{MONTHYEAR}, the club with \texttt{X} \textbf{as its} head coach was from \texttt{Y}.''}
+\end{quoting}
+
+
+\paragraph{Avoiding event-referencing properties.}
+We also avoid references to events in the property ascription, which can cause `in \texttt{MONTHYEAR}' to be read as referring to the time of the event, for example:
+\begin{quoting}[leftmargin=3mm]
+    \textit{``In \texttt{MONTHYEAR}, the club with \texttt{X} \textbf{as its} head coach {\color{red}\textbf{was founded by}} \text{Y}.''}
+\end{quoting}
+Sometimes we can avoid this by rephrasing:
+\begin{quoting}[leftmargin=3mm]
+    \textit{``In \texttt{MONTHYEAR}, the club with \texttt{X} as its head coach had \text{Y} \textbf{as its} founder.''}
+\end{quoting}
+One property-pair was discarded because we could not find a good way to phrase the sentence. This pair was about the location of formation (P740) of distributors of creative works (P750).
+

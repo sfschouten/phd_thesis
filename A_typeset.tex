@@ -1,0 +1,157 @@
+% Typeset the document
+
+
+
+% FONT
+
+% Palladio 1
+% \usepackage{mathpazo}
+% \linespread{1.05}   % needs more leading (space between lines)
+
+% Palladio 2
+% \usepackage{pxfonts}
+
+% Palladio 3  (euler math)
+% \usepackage{newpxtext,eulerpx}
+
+% Palladio 4  (px math)
+% \usepackage{newpxtext,newpxmath}
+
+% Domitian (Open Palatino clone)
+% \usepackage{mathpazo}
+% \usepackage{domitian}
+% \let\oldstylenums\oldstyle
+
+% KP
+% \usepackage[T1]{fontenc}
+\usepackage{kpfonts}
+\linespread{1.03}  % my own addition
+
+
+% Kurier
+% \usepackage[math]{kurier}
+
+% Computer Modern Bright
+% \usepackage{cmbright}
+
+% Computer Moden Sans Serif
+% \usepackage{sansmathfonts}
+% \renewcommand*\familydefault{\sfdefault} %% Only if the base font of the document is to be sans serif
+
+
+\normalfont
+
+
+
+% Calculate desired width of main content.
+\setxlvchars  % 45
+\typeout{Length of 45 characters: \the\xlvchars}
+\setlxvchars  % 65
+\typeout{Length of 65 characters: \the\lxvchars}
+% 305.4
+% for 70, we have 70 * 305.4 / 65 = 329
+% for 75, we have 75 * 305.4 / 65 = 352
+
+
+% The size of the paper we print on
+% \setstocksize{297mm}{210mm} % A4
+% \setstocksize{250mm}{176mm} % B5
+\setstocksize{240mm}{170mm} % Proefschrift B5
+
+% How much is left over after trimming.
+\settrimmedsize{240mm}{170mm}{*}
+
+
+
+
+% Width of the lines of text.
+% Should be between 60-70 characters per line.
+% See calculation above.
+% \settypeblocksize{*}{329pt}{1.618}  % set to 70
+\settypeblocksize{*}{340pt}{1.618}  % in between
+% \settypeblocksize{*}{352pt}{1.618}  % set to 75
+
+
+% Optionally, add extra space to inside margin for binding
+\setbinding{3mm}
+
+
+% Set upper and lower margins {height}{width}{ratio}
+\setulmargins{3cm}{*}{*}
+
+
+% Set left and right margins (fore-edge / spine)
+\ifprint
+  % for a print version, the fore-edge margins are set to be larger than the spine margin, to match the combined margin of the spine of the left and right page, thereby making the whitespace in the middle equal to the left and right side.
+
+  % \setlrmargins{*}{*}{1.1414} 
+  \setlrmargins{*}{*}{1.4142}       % assume that in a tight binding two pages make a right angle near the spine
+\else
+  % for a PDF version, left and right can just be the same
+  \setlrmargins{*}{*}{1}
+\fi
+
+
+
+% Applies all the settings provided above
+\checkandfixthelayout[lines]
+
+
+
+
+
+
+
+% sets the pagestyle
+%   headings: empty footer, header contains folio or chapter name, number and title
+\pagestyle{headings}
+
+
+
+
+\makeatletter
+\renewcommand*\chaptermark[1]{%
+%   \markboth{\MakeUppercase{\chaptername}~\thechapter}{}%
+  \markboth{\thechapter. \MakeUppercase{#1}}{}%
+}
+\makeatother
+
+
+% custom chapter style determines what chapter headings look like
+\makechapterstyle{mystyle}{
+    \setlength\midchapskip{3pt}
+
+    % for numbered and unnumbered
+    \renewcommand\chapterheadstart{}
+    \renewcommand\chapnumfont{\Huge\mdseries}
+    \renewcommand\chaptitlefont{\Huge\mdseries}
+    \renewcommand\afterchaptertitle{\vskip\afterchapskip\hrule\vskip8pt}
+
+    % for numbered
+    \renewcommand\chapternamenum{}
+    \renewcommand\printchaptername{}
+    \renewcommand\afterchapternum{
+        \par\nobreak\vskip\midchapskip\vskip\midchapskip
+    }
+
+    % for unnumbered
+    \renewcommand\printchapternonum{}
+}
+\chapterstyle{mystyle}
+
+
+% number up to subsections
+\setsecnumdepth{subsection}
+
+% keep every individual footnote on one page
+% \interfootnotelinepenalty=0
+
+
+
+
+
+% Hyphenation
+\hyphenation{Trans-form-er}
+
+
+

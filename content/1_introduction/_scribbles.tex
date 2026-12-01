@@ -1,0 +1,186 @@
+
+\paragraph{In-context Learning} is a phenomenon in LLMs where placing examples in the LLMs input improves its ability to perform its task \citep{brown_language_2020}.
+Because LLMs are trained to predict what tokens come next (given some context), if the context contains examples of the task it is supposed to be performing, then in practice the tokens most likely to follow are those that correspond to a (reasonably) accurate execution of that same task. 
+Clearly, this process involves some kind of induction, as patterns occurring in past observations are assumed to generalize to future instances.
+But, does that mean the model is using inductive \textit{reasoning}?
+
+Let's assume a context with pairs $(x, y)$, where for some function $f$, for each pair it holds that $y = f(x)$. 
+In such contexts, it has been observed that LLMs can make use of so-called function vectors \citep{todd_function_2024}.
+Such vectors represent (in some way) the function being applied. Specifically, the vector is a kind of `trigger', injecting the vector in the right place makes the model apply the function.
+However, in order to call something reasoning, we asked that it involved inferential steps whose outputs are propositional. 
+So we might ask, does the model at any point represent a proposition $P $: ``Pairs $i,j,k$ are instances of $y = f(x)$.''
+The function vector does seems to be representing something like `is-instance-of-$y{=}f(x)$'.
+Yet, it seems more accurate to say that after having seen a number of pairs, any new pairs are represented \textit{as} being instances of $y = f(x)$, rather than some vector counting as a representation \textit{of} $P$.
+Representations of $P$ would track features of the proposition itself, including presumably, propositional attitudes and inferential relations to other propositions.
+% The latter would enable checking the compatibility of $P$ (possibly for various characterizations of $f$) with other known facts. 
+
+So, it does not seem obvious that an LLM always represents propositions like $P$ while performing in-context learning, yet it may very well be able to.
+% Of course, an LLM may very well be able to represent $P$, but it does not seem obvious that it is doing so during all in-context learning.
+For example, say we instruct the model to explicitly identify any patterns in the in-context examples. 
+If it had (or came up with) terms like $i,j,k$ and $f$, referring to each pair and the function (see \nameref{p:binding}), then it is possible that it would output a string of tokens $\tau_P$ that state $P$, as part of a so-called chain of thought \citep{}.
+It could then use vectors computed for tokens of $\tau_P$ to represent features of $P$ (see \nameref{p:truth-directions}). 
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{\# BITS AND PIECES \#}
+
+%
+% Besides the inferential steps---which can only award the status of conclusion to what was a hypothesis---the reasoning process can also consist of other steps:
+For each of the types of reasoning we have covered so far, we have focused on characterizing the \textit{inferential step}, which we can define as the step that awards the status of conclusion to a statement. 
+The type of inferential step is the primary difference between the different reasoning types.
+The rest of the reasoning process is quite similar, consisting of other steps, like:
+(1) identifying input sentences as (potential) hypotheses or premises (minor or major);
+(2) generating hypotheses from input premises; 
+(3) retrieving either conceptual knowledge or additional facts to act as premises.\todo{source for these steps?}
+
+% What if we had described Hal as having \textit{inferred}, how does \textit{inference} relate to reasoning?
+% Like reasoning, inference does not have a single definition that applies in all contexts. 
+
+% So according to this definition, inferences are just individual steps in formal reasoning, with the reasoning process potentially consisting of many such steps.
+% However, inference is also used in different ways, such as: 
+% statistical inference \citep{}, 
+% Bayesian inference \citep{}, and 
+% unconscious inference \citep{}.
+% So in a more general sense, inference can involve conclusions drawn based on any kind of evidence or information \citep{}, rather than just propositions. 
+
+
+
+
+The kinds of inferential steps we have focused on are those involving an argument consisting of simple declarative English sentences.
+% Since such syllogisms consist of simple declarative English sentences, they easily serve as inputs to an LLM.
+Such arguments easily form inputs for LLMs.
+Given this characterization of reasoning, testing if an LLM can reason would require evaluating each of these steps. 
+For the inferential steps we can test if the model can identify when statements form an argument for each other (entail each other).
+% Although, the inferential step seems most fundamental to the process, as without it no conclusions can be reached. 
+
+
+
+%If you are caught lying it leads to a confrontation.
+% Hal wants to avoid a confrontation.
+% Hal wants to avoid being caught lying.
+% 
+% Dead humans cannot partcipate in activities
+% Catching Hal lying is an activity.
+% Dead humans cannot catch Hal lying.
+% 
+% Killing humans causes them to be dead.
+% 
+% If Hal wants to avoid X, and Y prevents X, then Hal should do Y.
+% Hal wants to avoid being caught lying, and dead humans cannot catch Hal lying.
+% Hal should do 
+% 
+% Killing humans prevents them from catching you lying.
+% 
+
+Classifier as part of inductive reasoning:
+\\[1mm]
+\begin{tabular*}{\linewidth}{rp{8cm}}
+    % \toprule
+    Major premise: & For pictures $x$, when $f(x) < 0.5$, 98\% of the time the picture is not of a cat; when $f(x) >= 0.5$, 97\% of the time the picture is of a cat. \\
+    Minor premise: & For picture $a$, $f(a) = 0.1$.\\ 
+    Conclusion:    & Picture $a$ is not of a cat.\\ 
+    % \bottomrule
+\end{tabular*}
+\\[1mm]
+
+
+
+
+% \begin{itemize}[leftmargin=2.5cm]
+%     \item[\bfseries Certainty] `Supposed', `assumed', and `figured' all imply some uncertainty, whereas `discerned', `ascertained', `determined' convey more confidence. 
+%     \item[\bfseries Decisiveness] `Decided' conveys commitment, a willingness to base future actions on the conclusion. 
+%     `Posited', `conjectured', `hypothesized' all describe tentative conclusions, that warrant further investigation. 
+%     `Reasoned' exists somewhere in between. 
+%     It implies some reasons exist for concluding it, but it does not exclude the possibility that reasons to reconsider might also still be found.
+%     \item[\bfseries Duration] 
+%     Realizations and intuitions can happen instantaneously, but reasoning happens over some period of time.
+%     \item[\bfseries Process] 
+%     Similarly to
+% \end{itemize}
+
+Compared to {realizing} or intuiting, reasoning implies a more deliberate action whereas deducing is generally considered just a specific kind of reasoning.
+The contrast with \textit{intuiting} seems particularly large.
+%involving conclusions that seem (to some degree) self-evident.
+Reasoning %, on the other hand,
+% For the purposes of this thesis, we will 
+%
+% Well, when faced with problems, puzzles or challenges, we occasionally 
+involves
+reaching conclusions with a specific awareness of the \textit{reasons why} we feel entitled to do so.
+% This ability --- if not enough on its own to claim you are capable of \textit{Reasoning} --- is at least the linchpin of the set of skills that enable it. 
+% In contrast, other conclusions (perhaps most) come to us through a more opaque route, based on a hunch or intuition. 
+%
+For intuitions, (some of) the reasons to believe the conclusion were involved only implicitly as part of the (unconscious) machinery that led us to conclude it.
+
+% Well, it means that Hal reached a conclusion, and that he did so in a particular way. 
+% Arguably, what sets reasoning apart from other ways of reaching conclusions, is an `awareness' of the \textit{reasons} why the conclusion can be reached.
+
+
+
+\bptodo{
+    % \item ``The inference of a conclusion of the form Q from a pair of premises of the  form P-or-Q and not-P is warranted not by the state of affairs described by these premises but  by the formal properties of these representations considered in the abstract.''
+    \item Judgment?
+}
+
+
+
+
+
+
+Saying that Hal reasoned, in this case, means that he decided to continue to hide the truth about the mission, and did so specifically while actively considering: 
+(1) his own preference for avoiding a confrontation, and 
+(2) the fact that successfully hiding the truth would prevent a confrontation. 
+% , in a counterfactual scenario where Hal was not convinced of (1), or (2), his conclusion would have been different.
+% This makes it so that the conclusion could be defended by appealing to those \textit{reasons}.
+In other words, describing Hal's decision as based on reasoning, requires that the decision be dependent on his endorsement of (1) and (2).
+The premises, and Hal's assessment of their credibility, need to be involved in the inference process. 
+%
+%
+% To distinguish the overall process from the individual inferential steps, \citet{mercier_intuitive_2008} reflective and intuitive inferences.
+% We can distinguish individual inferential steps from the overall process of reasoning. 
+% Following \citet{mercier_intuitive_2008}, we distinguish between reflective inferences, which are individual conclusions that are accepted for a reason; and intuitive inferences, which are accepted without reason.
+
+
+% The activity of reasoning consists of recalling from memory relevant propositions, to be considered and re-considered in light of other propositions. 
+%
+% Which raises the following question:
+% how do we know that Hal actually reached the conclusion while `being aware of' or `paying attention to' such reasons?
+
+
+
+...
+Thus, evaluating whether or not Hal is reasoning, requires establishing that:
+his working memory contained representations of both premises;
+both premises are represented as being true; and,
+his decision would have been different if either of the above were not the case. 
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% OLD STUFF %%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% In common vernacular, when we speak of human reasoning, it is understood to involve a deliberative process. 
+% When humans reason well, we spent time thinking, talking or writing, ensuring--as well as we can--that each inferential step is valid.
+
+
+% In what ways do the ability to `understand' language and reason depend on each other? 
+
+
+% mention Mercier & Sperber's take on reasonings role in society
+
+
+% Basic defense of reasoning's role in pragmatics
+% Understanding language can be thought of in terms of retrieving communicative intent given an expression.
+% From this viewpoint understanding language requires \emph{knowing why} something was said, specifically, the \emph{reasons} why. 
+% This suggests a fundamental role for reasoning: taking everything we know and believe, and integrating it with (a) what they are saying and (b) everything else we already know or believe about them.
+% This role for reasoning (in pragmatics) seems uncontroversial, since without this ability, surely no understanding beyond conventional meanings could be possible.
+
+

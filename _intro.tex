@@ -1,0 +1,54 @@
+\documentclass[
+    10pt,
+    twoside,
+    openright,
+    draft,
+    showtrims
+]{memoir}
+
+
+
+% to show lines around main content / margins / etc.
+% \usepackage[showframe]{geometry}
+
+
+\input{A_typeset}
+\input{B_packages}
+\input{C_defines}
+
+
+
+\title{Reasoning in Large Language Models}
+\author{Stefan F. Schouten}
+%\date{January 2023}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%% MAIN CONTENT %%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% \maketitle
+
+% \input{content/titlepage}
+% \input{content/acknowledgements}
+% \tableofcontents
+
+\input{content/1_introduction/1_opening}
+\input{content/1_introduction/2_problem}
+\input{content/1_introduction/3_developments.tex}
+\input{content/1_introduction/4_questions.tex}
+\input{content/1_introduction/5_structure.tex}
+
+
+
+% \part{Methods for Identifying LLM Reasoning}
+% \part{LLM-Assisted Toxic Reasoning}
+
+
+
+
+\printbibliography
+
+
+\end{document}

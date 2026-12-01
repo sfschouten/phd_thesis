@@ -1,0 +1,19 @@
+
+This second part of this thesis is focused on the investigation of an LLM reasoning approach for the detection and explanation of toxic language.
+
+Chapter 7 evaluates various methods on the task of `toxic spans detection' in a cross-domain setting.
+It investigates how robustly a fine-tuned language model can identify which spans in a message are responsible for its toxicity. 
+The main result is that, when evaluated on a different domain, the performance of language models drops below that of a simple lexicon baseline.
+
+The last two chapters cover an approach we call \textit{toxic reasoning}, which we defend in Chapter 8 and then develop a dataset for in Chapter 9.
+
+The toxic reasoning approach aims to identify and characterize what is implied in a comment that makes it toxic. 
+For this purpose, the toxic reasoning \textit{schema} is introduced, which consists of a set of independent traits, which can be used to understand and explain why language is toxic. 
+It is shown how categories of toxic language can be defined in terms of this schema, by producing a mapping from the schema to two existing taxonomies.
+
+In Chapter 9, a multilingual dataset consisting of Reddit conversations is annotated according to the toxic reasoning schema.
+This dataset consists of both an LLM-annotated training set, and a human-annotated test set.
+Baseline results on the test set include evaluations of prompted LLMs and fine-tuned language models.
+
+
+

@@ -1,0 +1,66 @@
+\section{Introduction} \label{sec:introduction}
+%
+% P1  -  identify motivating problem using example
+%
+As Large Language Models (LLMs) enjoy increasing mainstream adoption, it becomes more important to understand why they fail in some cases, while excelling in others. 
+Recent findings show that LLM latent spaces contain directions predictive of the truth of sentences \citep{burns_discovering_2023, marks_geometry_2024}. 
+Probes that leverage these directions to assign truth values to sentences are accurate even in misleading contexts where prompting fails.
+% Given a sentence, the activations for its last token can be projected onto such a direction to assign the sentence a truth value.
+% Recent findings establish that probes can be trained to assign truth-values to sentences based on LLM activations.
+% Such \textit{truth-value probes} can work even in misleading contexts where prompting fails \citep{burns_discovering_2023}.
+When considering simple declarative sentences on their own, it makes sense to evaluate such \textit{truth-value probes} primarily by their accuracy. 
+% The correct truth-value of a simple declarative sentence is typically easily determined. 
+For example, we might have a hypothesis: \textit{``\Xh[+]''}, which we would expect an LLM to represent as true.
+But how should we evaluate if this hypothesis is placed in the context of an incorrect premise, like: \textit{``\Xp[-]''}?
+In that case, we no longer necessarily have the same expectations.
+For example, if the premise is understood as setting up a counterfactual scenario, then we would expect an LLM to represent the hypothesis as false.
+% We now expect that either: 
+% (1) the premise is disbelieved and the hypothesis is evaluated a priori (as though the premise was not there); or
+% (2) the hypothesis is evaluated counterfactually.
+In other words, for multi-sentence inputs, evaluations must prioritize \textit{coherence}: the degree of logical consistency in truth-value assignments.
+
+%
+% P2  -  explain importance of solving the problem
+%
+% When an LLM's activations for a sentence $S$ appear in the ‘true part’ of its latent space, it is tempting to refer to it as \textit{believing} $S$. 
+When a truth-value probe assigns a sentence $S$ the label \textsc{true}, it is tempting to refer to the model as \textit{believing} $S$.
+%
+Especially because such explanations of LLM behavior are highly plausible \citep[convincing to humans, ][]{jacovi_towards_2020}. 
+Explaining LLMs by appealing to attitudes like belief has recently been endorsed as \textit{propositional interpretability} \citep{chalmers_propositional_2025}, and truth-value probes seem like a promising method. 
+Specifically, they could serve to gauge if an LLM---given one or more sentences as input---{judges} them to be true (actively believes them).
+%
+But, if a probe's truth-value assignments are not coherent, it has failed to reveal (representations of) judgment or belief \citep{herrmann_standards_2025}, meaning an interpretation that appeals to those concepts would be unfaithful.
+
+
+%
+% P3  -  outline how we approach the problem
+%
+In this work, we study coherence by probing LLMs on inputs that consist of hypotheses preceded by premises which appear either affirmed or negated. 
+We take inspiration from the \textit{truth-value judgment} task in language acquisition research where subjects are “asked to make a bipolar judgment about whether a statement accurately describes a particular situation alluded to in some context or preamble” \citep{mcdaniel_truth-value_1996}.
+We find that {truth-value assignments} are context sensitive, but also that they are sensitive to irrelevant information.
+
+
+We further investigate if the relevant directions in latent-space causally mediate truth-value judgment, or if they only reflect the outcome of that process.
+Specifically, we establish if a representation's position along a truth-value direction determines (in part) where subsequent statements are positioned along the same direction. 
+% \todo{expand upon with latest results}The different probing methods show similar levels of overall consistency.
+% Our experiments further show that the type of made does depend on the layer, the (type of) model, and the kind of data. 
+Our results suggest that these directions are mediators in the inference process that incorporates in-context information.
+
+
+
+In summary, our contributions are: 
+(1) experiments evaluating the context sensitivity of {truth-value probes} and the consistency with which they incorporate it; we quantify across layers, model sizes (7 and 13 billion), and type of training (pre-trained-only vs. instruction-tuned); and
+(2) an experiment demonstrating that {truth-value directions} causally mediate natural language inference.
+We also propose a new variant of CCS \citep{burns_discovering_2023} for which convergence is more stable, and otherwise behaves and performs similarly. 
+%
+Our code is available at
+% \url{https://anonymous.4open.science/r/lcb2-AF5D}%
+\url{https://github.com/sfschouten/tvj-in-llms}%
+.
+
+\begin{sidewaysfigure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{content/I_5_tvj_in_llms/figures/tvj_in_llms.drawio.pdf}
+    \caption{Overview of our setup. LLM representations $\vec{q}$ and $\vec{h}$ for a premise and hypothesis are extracted and used to train truth-value probes. In experiment 1, the probes are evaluated to determine if and how they incorporate context. In experiment 2, we move a premise's representation in the identified truth-value direction, measuring if the probability assigned to the hypothesis changes accordingly.}
+    \label{fig:setting_overview}
+\end{sidewaysfigure}

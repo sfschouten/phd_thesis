@@ -1,0 +1,64 @@
+\def\g{\color{gray}}
+
+\let\bf\bfseries
+
+\begin{table}[p]%
+\centering%
+\small
+\renewcommand{\arraystretch}{0.8}%
+\setlength\extrarowheight{4pt}%
+\setlength\tabcolsep{1pt}%
+\caption{Accuracy of $p(\vec{h}; q^+)$ (Acc), mean probabilities (orange=0, gray=0.5, blue=1), and trimmed mean error scores for probes of each method on both datasets for Llama2-7b. The probes are from layers (L) with: (1) the best accuracy; and (2) the overall lowest error scores (by average error rank $E*$). The best scores per dataset are in bold, for E3 and E4 the bold values are based on their sum. CCS omitted, full table in \autoref{apx:additional_tables}.}%
+\begin{tabular}{lllccrRRRRRrrrr}%
+    \addlinespace[-1mm]\toprule\addlinespace[0.2mm]%
+       &&&&&& \multicolumn{2}{c}{Entailment} & \multicolumn{1}{c}{} & \multicolumn{2}{c}{Contradiction} \\
+    \addlinespace[0mm]\cmidrule{7-8}\cmidrule{10-11}\addlinespace[-1mm] 
+       & & Method & L & Acc & \multicolumn{1}{c}{$E*$} &
+        \multicolumn{1}{c}{$p(\vec{h}; q^+\hspace{-0.3mm})\hspace{-0.3mm}$} &  
+        \multicolumn{1}{c}{$p(\vec{h}; q^-\hspace{-0.3mm})\hspace{-0.3mm}$} &  
+        \multicolumn{1}{c}{$p(\vec{h})$} &  
+        \multicolumn{1}{c}{$p(\vec{h}; q^-\hspace{-0.3mm})\hspace{-0.3mm}$} &  
+        \multicolumn{1}{c}{$p(\vec{h}; q^+\hspace{-0.3mm})\hspace{-0.3mm}$} 
+        & E1 & E2 & E3 & E4 \\ 
+    \midrule[\heavyrulewidth]\addlinespace[0mm]
+    \multirow{13}{*}{\rotatebox[origin=c]{91}{EntailmentBank}}
+&&LM-head& -  &     .80 &    145.8 & .61 & .52 & .50 & .49 & .38 &     .96 &     .90 &     .31 &     1.11 \\
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]   
+&  \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{no-prem}}}   
+ & CCR   & 14 &    .63 & \g  141.4 & .55 & .52 & .49 & .48 & .45 &    1.04 &    1.22 &     .99 &      .62 \\
+&&       & 29 & \g .58 &     127.4 & .53 & .51 & .49 & .48 & .46 &     .93 &    1.17 &     .86 &      .74 \\
+&& LR    & 16 &    .93 & \g  160.0 & .78 & .59 & .50 & .41 & .24 &    1.04 &     .90 &     .21 &     1.36 \\
+&&       & 14 & \g .92 &     107.6 & .75 & .61 & .50 & .39 & .25 &     .89 &     .85 &     .28 &     1.15 \\
+&& MMP   & 19 &    .89 & \g  145.2 & .71 & .54 & .49 & .46 & .31 &     .68 &     .79 &     .20 &     1.28 \\
+&&       & 22 & \g .86 &     103.6 & .69 & .53 & .49 & .47 & .33 &     .71 &     .83 &     .31 &     1.17 \\ 
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]   
+&  \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{pos-prem}}}   
+ & CCR   & 16 &     .87 & \g  89.0 & .86 & .54 & .50 & .46 & .18 &     .56 &     .67 &     .05 &     1.27 \\
+&&       & 14 & \g  .86 &     70.0 & .84 & .52 & .50 & .49 & .18 &     .57 &     .65 &     .05 &     1.27 \\
+&& LR    & 18 & \bf .96 & \g  51.6 & .92 & .60 & .50 & .40 & .10 &     .52 &     .58 & \bf .08 & \bf 1.16 \\
+&&       & 14 & \g  .95 & \bf 43.6 & .91 & .60 & .49 & .41 & .11 & \bf .43 & \bf .56 & \bf .08 & \bf 1.16 \\
+&& MMP   & 14 &     .89 & \g  60.6 & .86 & .52 & .50 & .49 & .16 &     .51 &     .61 &     .04 &     1.26 \\
+&&       & 14 & \g  .89 &     60.6 & .86 & .52 & .50 & .49 & .16 &     .51 &     .61 &     .04 &     1.26 \\ 
+   \addlinespace[0mm]\midrule[\heavyrulewidth]\addlinespace[0mm]   
+   \multirow{13}{*}{\rotatebox[origin=c]{90}{SNLI}}   
+&&LM-head & -   & .62  &  150.6   & .57 & .54  & .52  & .43  & .43  & .89  &  .88  &  .36 &  1.35 \\
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]   
+& \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{no-prem}}}   
+& CCR     & 7   &    .57  & \g 138.8  & .52  & .52  & .53  & .49  & .49  & .93  & 1.02  & 1.16 &  .26 \\
+&&        & 12  & \g .52  &    100.2  & .51  & .53  & .51  & .47  & .50  & .74  &  .95  &  .99 &  .27 \\
+&&LR      & 13  &    .85  & \g 189.8  & .67  & .75  & .50  & .24  & .32  & .91  & 1.13  &  .89 & 1.13 \\
+&&        & 20  & \g .75  &    103.4  & .65  & .57  & .50  & .42  & .35  & .72  &  .96  &  .37 & 1.21 \\
+&&MMP     & 13  &    .88  & \g 178.2  & .61  & .65  & .50  & .35  & .38  & .91  & 1.06  & 1.03 &  .54 \\
+&&        & 32  & \g .45  &    129.0  & .48  & .51  & .51  & .49  & .52  & .92  & 1.04  &  .68 &  .87 \\
+\addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]
+&  \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{pos-prem}}}
+& CCR     & 26  & .91     & \g  53.8   & .87  & .68  & .50  & .28  & .14  &     .42  &     .53  &  .47 &   .60 \\
+&&        & 28  & \g  .91 &     53.6   & .86  & .70  & .50  & .28  & .14  &     .41  &     .51  &  .49 &   .57 \\
+&&LR      & 16  & \bf .95 & \g  95.6   & .93  & .77  & .51  & .22  & .06  &     .47  &     .61  &  .63 &   .42 \\
+&&        & 26  & \g  .95 & \bf 41.8   & .88  & .68  & .50  & .29  & .11  & \bf .38  & \bf .48  &  .44 &   .61 \\
+&&MMP     & 17  &     .94 & \g  90.0   & .92  & .77  & .50  & .20  & .09  &     .46  &     .57  & \bf .68 & \bf .35 \\
+&&        & 6   & \g  .74 &     49.6   & .69  & .65  & .50  & .34  & .27  &     .39  &     .50  &  .62 &   .44 \\
+    \addlinespace[0mm]\bottomrule[0.8pt]\addlinespace[-1mm]
+\end{tabular}%
+\label{tab:results}%
+\end{table}%

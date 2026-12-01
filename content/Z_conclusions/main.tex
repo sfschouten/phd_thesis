@@ -1,0 +1,604 @@
+\chapter{Conclusions}
+% \addcontentsline{toc}{chapter}{Conclusions}
+
+% summarize central focus of thesis
+% how did we address it
+% what have we learned
+
+
+The goal of the research presented in this thesis has been to better understand the reasoning capabilities of LLMs.
+%  and thereby enable new approaches to problems in natural language understanding. Specifically, we seek to answer the following questions:
+In the first part, we investigated various properties and behaviors we expect a system capable of reasoning to have.
+This involved both the development of new methods and the application of those methods to relevant problems.
+% Specifically, we developed method with which we can identify if a model's input are used 
+% We investigated how we might detect if parts of a model's input are used by the model, which 
+In the second part, we developed an approach for using LLM reasoning to improve automated toxic language detection and understanding.
+
+In this final chapter, we summarize our conclusions and address what we learned in relation to the research questions. 
+Lastly, we will finish with directions for future work.
+
+
+ 
+
+% Part I 
+\section{Properties and Behaviors Expected for Reasoning}
+In the introduction, we formulated Research Question 1 (RQ1): \textit{``Do language models have the properties and behaviors expected of a system capable of reasoning?''}.
+The research in the first part of this thesis addresses this question with the help of three subquestions, which we will address independently first.
+
+
+
+\subsection*{Using Relevant Parts of Model Inputs (RQ1a)}
+% \textit{``How can we identify if relevant parts and aspects of a model's inputs are exploited?''}
+\textit{``How can we identify if parts and aspects of a model’s inputs that are relevant to reasoning are exploited?''}
+\vspace{.4em}
+
+This question was addressed in \textbf{Chapter 2}, where we investigated if fine-tuning language models on news articles causes the model to make use of mentions of named entities.
+We developed a method of analysis that measures the impact of substituting part of the input on the performance of a model.
+The method works by performing substitutions while keeping some aspect(s) of the entity mention constant, for example we can substitute for: random tokens, other mentions, or mentions of the same type.
+% By substituting inputs in a way that keeps certain properties constant, we identify the role played by those properties.
+
+Consider the substitution of entities for others of the same type. 
+If this degrades performance as much as substituting for random entities, it suggests entity type plays no role. 
+If it does not affect a model's performance at all, it suggests that to this model, the type of an entity is its only relevant feature\punctfootnote[.][0.5]{As explained in Chapter 2, we also take into account increases in uncertainty due to substitutions pushing inputs out of distribution.}
+%
+Our results show that after fine-tuning, the model does use entities for news-topic classification, and not just for their type.
+
+In regards to RQ1a, we have developed a method that can be used to test whether given properties of entities and concepts are represented accurately, which is required for all but formal inference.
+% It also has potential for understanding reasoning if it were to be applied to premises, to investigate how they are represented and used. 
+The method could also be applied to premises, thereby investigating how they are represented and used, which is another way to improve our understanding of reasoning in language models.
+And, unlike many interpretability methods, this method makes no white-box assumption; it works without access to model activations.
+
+
+
+\subsection*{Task Performance (RQ1b)}
+\textit{``Can LLMs perform tasks which we understand as requiring reasoning?''}
+\vspace{.4em}
+
+This question was addressed in \textbf{Chapter 3}, where we developed a benchmark dataset designed to require (a particular kind of) reasoning.
+The dataset consists of ambiguous sentences and their possible interpretations.
+The task is to pick the correct interpretation, with each prompt also containing all the information necessary to do so. 
+% To reliably give the right answer, one must observe the incompatiblity of one of the interpretations with the provided information.
+% Besides the necessary information, the relevant conceptual knowledge is also given explicitly in each prompt.
+% For example, when the ambiguous sentence is of the form ``The birth place of COUNTRY's head of state was PLACE in YEAR.'' the prompt also contained ``A person's birth place does not change over time''.
+% Because of this, and how the task is setup, it requires only formal inference\footnote{As defined in the introduction. In other words, the correct answer does not depend on the concept or property that is invoked, because it is always one that does not change over time, and the prompt always includes that information.} to find the right answer.
+
+We evaluated four LLMs on this benchmark, which was presented as a zero-shot, balanced, binary question answering task.
+With an accuracy of just over 83\%, the best performing model was GPT-4, which was widely considered the most capable LLM at the time (summer of 2023). 
+The results raise the following question: what explains the fact that three models tested better than random, but not (close to) perfect.
+If the LLMs were using a general solution, there would be no reason for them to succeed on one instance of the problem, but fail on another.
+
+We can think of the task as consisting of roughly three parts: 
+(a) parsing the prompt and the information provided within, and accurately representing the (in)compatibility of the interpretations with the premises, 
+(b) parsing the question (i.e. the goal) and determining that the incompatibility relationship is the only relevant factor, and 
+(c) deploying a mechanism that promotes the compatible interpretation as the answer.
+%
+Keeping in mind that the model succeeds in some cases, we need our hypotheses for how the model fails to depend on the particulars of an instance.
+We see two plausible options.
+
+First, it is possible the LLM contains mechanisms to do (a) and (c), but fails on (b) causing it to also deploy other mechanisms. 
+These might, for example, be heuristics that were helpful on the portion of training data most similar to the benchmark's instances. 
+These mechanisms then up-weight the wrong answer in a way that depends on the particulars of an instance, causing failure on some instances. 
+
+Second, it might be the case that mechanisms for (a) fail in a way that depends on the particulars. 
+This includes the possibility the model represents some of the premises as (likely to be) false, refusing to use them as reasons to conclude anything about the answer to the question.
+
+% We could also wonder if (c) fails for some instances but not others, but that seems less likely.
+Finally, it is possible that despite our best efforts to avoid it, our benchmark contains a `clever Hans' signal, a correlation that can be exploited to perform better than random guessing without using the general solution. 
+But remember that the setup is zero-shot, and the benchmark was unpublished.
+Thus, this would also require that LLM training data contains instances very similar to our benchmark that have the same signal, which seems unlikely.
+
+
+We take our results as evidence of LLMs having real inferential mechanisms, but also of them having trouble with 
+(a) parsing language in a way that accurately represents the information presented, and/or 
+(b) determining when which inferential mechanism should be triggered.
+Thus, in reference to RQ1b, while the models are able to perform tasks which require reasoning to some extent, they do so imperfectly.
+
+
+
+% P was part of Ua from T=1 to T=2.
+% P was part of Ub from T=3 to T=4.
+
+% Ua is a military unit of size class Sa.
+% Ub is a military unit of size class Sb.
+
+% Military units do not change size class.
+
+% If the current date is T=3.5,
+
+% what is the most likely interpretation of the following sentence:
+% "The military unit of Lars Lervik was of size class S when T=1.5"
+%  1. (P's unit when T=1.5) was of size class S
+%  2. (P's current unit) was of size class S when T=1.5
+
+% ------
+
+% substitute in referents:   
+%  1. Ua was of size class S
+%  2. Ub was of size class S when T=1.5
+
+
+% interpretation 1 is correct if S=Sa
+% interpretation 2 is correct if S=Sb
+
+
+
+
+
+
+\subsection*{Having Relations Reflected in Model Activations (RQ1c)}
+\textit{``Are concepts and propositions represented in a way that respects the (logical) relations between them, and what methods are suitable to evaluate this?''}
+\vspace{.4em}
+
+Three chapters contributed to answering this question.
+Each of them involves interpretability methods applied in a way to reveal something about how LLMs represent concepts or propositions. 
+% It is worth noting that such results can always be attributed to a failure of either the model or the interpretability .
+% This is why it is important to be aware of the properties of different probing methods, and why the goal of Chapter 6 is to better understand, and subsequently improve, one such method.
+
+
+\paragraph{Chapter 4.} 
+We developed a new probing method where the optimization objective is to satisfy prespecified logical relations between the concepts that we probe for.
+By including consistency relations in the objective of multiple probing classifiers being trained simultaneously, we can determine to what extent those relations hold in the activations of language models.
+For example, if a model represents an entity as a dog, it should also represent the same entity as a mammal.
+
+The experiments were intended primarily as proof of concept, showing how such a probe would be applied.
+However, the results indicate that, in the language models we tested, representations of concepts imperfectly reflect the relations between concepts. 
+
+
+
+
+\paragraph{Chapter 5.}
+We trained probes to identify the truth of hypotheses and then evaluated them in contexts where those hypotheses are preceded by premises relevant to their truth.
+We might expect a language model to assign a different truth value to the hypothesis depending on whether it is placed in a context in which it is entailed or contradicted by a premise. 
+We identified three possibilities for the determination of the truth value: 
+(1) the premise is ignored, 
+(2) the premise is assumed true, or 
+(3) the truth value already assigned to the premise is incorporated when determining a truth value for the hypothesis.
+
+The experimental results showed that the truth value assigned to the hypothesis by language models is indeed sensitive to the presence of related premises, i.e. the premise is not ignored.
+And, while the models are biased toward treating premises as true, they do not fully assume the truth of the premise, placing them somewhere in between (2) and (3).
+Further experimentation showed that when hypotheses are preceded by \textit{un}related premises, this still affects the truth value assigned to the hypothesis.
+Finally, when latent-space interventions were performed to change the truth value of premises, we found that hypothesis truth values change predictably, demonstrating that a causal connection exists between the two.
+With regard to RQ1c, these results suggest that language model activations do reflect the meaning relations between sentences, however they do so imperfectly.
+More research is needed to determine the reason why models appear sensitive to irrelevant information.
+
+
+
+\paragraph{Chapter 6.}
+In the process of attempting to understand the working of CCS probes (one of the methods included in Chapter 5), we developed Contrastive Eigenproblems.
+This method, like CCS, takes pairs of contrasting inputs, and tells us something about how a model encodes the difference between the elements in each pair.
+Unlike CCS, our method does not assume that the difference in encoding can be captured by a single latent-space direction.
+
+We have shown how this allows the diagnosis of problems in contrastive data, like pairs' elements differing from each other in more than one way.
+It also allows the identification of composite features, where introducing \textit{two} types of contrast is shown to change the model's encoding along \textit{three} axes.
+
+With respect to RQ1c, we can say that these results have demonstrated some ways in which CCS is less suitable to investigate LLM representations, while simultaneously addressing those shortcomings in Contrastive Eigenproblems.
+This method has the potential to help further investigate the way various relations between concepts and propositions are represented. 
+% Specifically, it might help us to continue where Chapter 5 left off. 
+% For example, by identifying more precisely in what ways the representations of hypotheses change when preceded by premises.
+
+
+
+% \par\vspace{3.25ex plus 1ex minus .2ex}%
+% \noindent%
+% Chapters 4, 5 and 6 all involved work on probing.
+
+
+
+\subsection*{Discussion (RQ1)}
+% End with an overall conclusion about generic reasoning capacities of LLMs, including open issues, basically do we have the complete answer for RQ1.
+
+Establishing the extent and robustness of LLM reasoning capabilities is part of ongoing research that appears far from settled.
+Simultaneously with the research in this thesis, two trends have continued concurrently: 
+(1) studies have documented reasoning failures of various kinds in LLMs, including failures on simple tasks \citep{song_large_2026}, and
+(2) state-of-the-art LLM performance keeps advancing, with LLMs seeming to `reason' their way through increasingly complex problems; not just in benchmarks, but also for a growing userbase that rely on these models on a daily basis.
+Anyone who is even a little interested in scientifically explaining the behaviors of these models should be alarmed by these seemingly contradictory trends.
+They reveal a lack of understanding that highlights the importance of answering RQ1. 
+% In light of these seemingly contradicting trends, taking RQ1 seriously is increasingly important.
+
+% In the introduction we defined reasoning as: ``A process that involves coming up with hypotheses and/or arriving at conclusions while identifying, or being in a position to identify, reasons widely endorsed as sufficient for considering or believing them.''
+% % We further specified that we were mostly interested in the type of reasoning where the \textit{reasons} are propositions.
+% % 
+% You could see the introduction the start of an imperfect attempt to \textit{explicate} \citep{} the term `reasoning' as it is applied to LLMs.
+% That is, we take `reasoning', an ``expression whose meaning in conversational language or even in scientific discourse is more or less vague [and aim to give them] a new and precisely determined meaning, so as to render them more suitable for clear and rigorous discourse on the subject matter at hand'' \citep{}.
+% % “Explication is concerned with expressions whose meaning in conversational language or even in scientific discourse is more or less vague […] and aims at giving those expressions a new and precisely determined meaning, so as to render them more suitable for clear and rigorous discourse on the subject matter at hand” (1952, 11).
+% This still falls short of an exact set of tests that a system should pass in order to be considered as reasoning.
+% If we specify, like we did in the introduction, that reasons should be propositions, it requiers
+% Stronger, more complete attempts at explicating LLM `reasoning' (and other philosophically contentious concepts) are needed. 
+% These could position the term relative to a theoretical language for (mechanistic) interpretability \citep[e.g.][]{joshi_causality_2026}. 
+% Empirical interpretability results may then provide evidence for or against reasoning relative to one or more such precise concepts.
+
+Given the definition of reasoning we formulated, we can say that in the first part of this thesis we did see behaviors and properties expected from a reasoning system, but always with caveats.
+Models were able to solve the RADD benchmark most of the time, but not all of the time, and relations between concepts and propositions seem to be represented, but imperfectly.
+We could try to extrapolate from these results and make general observations on the state of reasoning in language models.
+However, the position taken here is that these results first and foremost reflect the incomplete status of research into this question. 
+We have largely approached RQ1 from the periphery, addressing relevant aspects in relation to existing paradigms (e.g. benchmarks, probing, `truth directions', etc.).
+The contributions of this thesis come in the form of new methodologies, insights enabling hypothesis formation, and inspiration for future work.
+% These investigations are just individual contributions to a research project that may eventually develop a complete picture.
+% Open questions remain regarding the exact mechanisms at work and the fidelity 
+Many open questions remain regarding the mechanisms at play, the fidelity of representations, and the extent to which these rely on having seen similar data during training.
+% To obtain a complete answer, a large suit of tests needs to be developed that systematically assess how accurately concepts and propositions are represented and if the mechanisms that read from and write to those .
+% Specifically, the position taken here is that a much greater level insight into the inner workings of language models is necessary.
+% A much greater level insight into the inner workings of language models is necessary to judge whether .
+
+
+% which may involve both the the development of precise interpretability tools and protocols for applying them; as well as, an understanding of whether and how models represent propositional features.
+
+%
+% Such research may benefit from focusing on a domain of application that is to some degree `closed off', but nonetheless contains all the features of language and reasoning we wish to understand and explain.
+% This brings us to the conclusions of the second part of this thesis.
+
+
+
+% more research 
+% more data designed for interpretabilit
+
+
+
+% The research presented here has mostly provided 
+
+% When hypotheses are put forth for what explains these seemingly contradicting results, they often attribute some form of limited generalization to LLMs. 
+% \todo{finish}
+
+% The position taken here is that advances in interpretability are especially important if a definitive conclusion is ever to be reached. 
+% Of course, any such conclusion will always be relative to the definition of reasoning that is adopted.
+% ...\todo{}
+
+
+% \subsection*{Throughlines in Part I}
+
+
+% \paragraph{Altered Inputs for Interpretability.}
+% A recurring theme in Chapters 2, 5, and 6, is the idea of making small changes in a model's inputs and observing the effects for interpretability purposes.
+% %
+% In Chapter 2, changes in inputs are related to changes in performance, whereas in Chapter 5 and 6, they are related to changes in activations.
+% %
+% In either case, this method has an advantage in its 
+
+% In Chapter 5 and 6, rather than measuring a change in performance, we now directly measure changes in the activations of the model.
+% By doing this, we can identify what parts of the latent space are associated with particular features.
+% For example, in Chapter 6, we identify three directions: one encoding if a sentence is negated or not; one if a sentence is true or false; and one if the unnegated sentence would be true or false. 
+% % The substitution method developed in Chapter 2 identifies features that are used by the model, and any feature used by the model, must be represented in some way. 
+% With latent-space interventions, as used in Chapter 5, we can then identify whether such representations are used, and if so where in the model.
+
+
+
+
+\section{Reasoning for Toxic Language Understanding}
+The second research question we formulated was: \textit{Can LLM reasoning be used to improve automated toxic language detection and understanding?}
+
+Concretely, chapters contribute to the following two subquestions:
+\textit{``How well do existing approaches to toxic language detection and understanding perform?''} (RQ2a), and
+\textit{``What reasoning approach is suitable for toxic language detection and understanding and how do we operationalize it?''} (RQ2b).
+We will cover the conclusions chapter by chapter, and then discuss.
+
+
+\paragraph{Chapter 7.}
+We evaluated three approaches on the toxic spans detection task in a cross domain setting. 
+The approaches we evaluated were: 
+language models fine-tuned directly for toxic spans detection, 
+rationale extraction from language models trained for binary toxicity classification, and
+detection using lexicons of known toxic words or phrases.
+
+While in-domain evaluations show language models outperforming the other methods, when tested on a different domain, they fail to beat even the simple lexicon-based method. 
+This suggests that the language models we included learn heuristics that hold in the training distribution, specific to that domain. % rather than robust solutions to the problem. 
+Thus, models do not learn robust strategies such as those that include context-dependent interpretation and the ability to recognize implicit toxicity.
+Another contributing factor is likely the lack of clarity in what is meant by a toxic span, which potentially causes span annotation patterns to differ between datasets. This is something we address in Chapter 8.
+
+In summary, regarding RQ2a, we see evidence that existing approaches do not robustly solve the problem of toxic language understanding. 
+
+
+
+
+\paragraph{Chapter 8.}
+We present an approach to toxic language we call \textit{toxic reasoning}.
+The goal of putting forward a new approach is to acknowledge how existing approaches fall short, and build on the strengths of language models.
+% When researchers and practitioners propose definitions of toxic language categories, different definitions appeal to different conditions that need to hold
+% If a person or system a toxic language category C is 
+
+What about a comment needs to be true to accurately describe it as falling into a given category of toxic language?
+Some have attempted to specify this in terms of intentions of the author, or by the effects on the reader.
+Alternatively, we can define toxic comments (of a given category) as comments which make certain claims or have particular implications.
+We argue that using language models to infer implications, while still a challenging problem, is more attainable than inferring intentions and effects.
+Thus, this chapter compares ways of defining toxicity, and identifies which approaches fall short (RQ2a).
+
+In our approach, a category of toxic language is specified through the kinds of implications made by instances of that category. 
+For this purpose, we propose a toxic reasoning schema that breaks down implications into independent traits.
+These traits cover both the implication's underlying proposition as well as the attitudes held toward it by various stakeholders.
+This has the added benefit of enabling span annotations for specific traits, rather than generic spans of toxicity.
+And, better spans allow for better insight into how toxic implications arise.
+We show that this approach is compatible with fine-grained classification approaches, by creating a mapping between the schema and the categories of existing taxonomies of toxic language. 
+% The mapping is created by converting each category into a set of constraints on the schema's traits.
+The schema further allows for the systematic exploration of implications that may be deemed toxic.
+It also captures how the implications relate to in-group/out-group dynamics by 
+(1) acknowledging toxicity often frames individuals or groups in contrast to others, and 
+(2) explicitly tracking who is the in-group and who is the out-group.
+
+Thus, with respect to RQ2b, toxic reasoning is presented as an approach designed to be suitable for toxic language understanding.
+
+
+\paragraph{Chapter 9.}
+To operationalize the toxic reasoning proposal, we need to be able to assess how well systems can identify and characterize toxic implications.
+For this purpose, we need a dataset of toxic language annotated according to the toxic reasoning schema. 
+
+We collect a multilingual dataset of Reddit threads, which are annotated for toxic reasoning with each comment appearing in its original conversational context.
+The dataset consists of a human-annotated test set and a training set annotated by GPT-4o.
+We demonstrate the quality of the test set by analyzing the annotations, identifying that many apparent disagreements are actually annotators choosing to annotate a different implication.
+
+We also produce baseline results, showing how to evaluate models with respect to the schema.
+To do so, we (1) show how structured outputs can be used to reliably produce instances of the toxic reasoning schema, and (2) develop evaluation protocols suitable for the schema's hierarchical nature.
+When evaluated on the human-annotated test set, the models are shown to beat a baseline that guesses labels with a probability proportional to their prevalence. Simultaneously, models leave plenty of room for improvement compared to human annotators, showing that this problem is not yet solved.
+
+Thus, with respect to RQ2b, we have taken steps towards operationalizing the toxic reasoning approach, by focusing on data creation and evaluation.
+
+
+
+\subsection*{Discussion (RQ2)}
+In the introduction, we argued that various types of inference can be necessary for toxic language detection and understanding.  
+Having proposed toxic reasoning, we expect models to identify or extract the toxic implications in texts, and to be able to characterize them.
+So what reasoning abilities are required for this, and do LLMs possess them? 
+
+
+When toxicity is plainly asserted, % like in \autoref{chp:toxic_position}'s example: ``all jews should be evicted from white countries'', 
+an LLM needs to employ inferences from concepts (e.g. eviction) to the abstract categories of the schema (e.g. a negative situation).
+This is easiest when the toxicity relies on the use of a noun which typically is used to describe a negative situation.
+More challenging are instances where concepts are described in a way that requires compositional understanding.
+% For example, ``''\todo{}.
+% We would like our models to be able to handle such instances as well.
+% There is some evidence that the use of `chain-of-thought reasoning' allows models to handle such cases better.
+For both cases, we want to know how such concepts and the relations between them are represented, and how accurately.
+In the first part of this thesis, we developed tools designed to investigate such questions. 
+And, these types of toxicity are covered by the toxic reasoning approach and included in the ToxiREX dataset.
+Future work could use such tools and data to evaluate how well concepts related to toxic language are represented, and to establish which mechanisms are used by LLMs when processing such toxicity, and if they are sufficiently general.
+
+When toxicity is implied, rather than plainly asserted, it may be beneficial to make it explicit before attempting to relate it to the toxic reasoning schema.
+%
+A statement itself may not be immediately toxic, but combining it with other information yields toxic conclusions.
+% In that case, it is necessary to recall relevant information to identify what toxicity is implied. 
+% Thus, a model is expect
+% From the relevant information and the original statement, a model is expected to be able to find the toxic implication.
+Furthermore, as we saw in the January 6th example from the introduction chapter, disembedding implications can also require pragmatic inference.
+% These messages contain quotes which are tacitly attributed to the American right-wing, and thus imply something about their beliefs.
+% These examples are part of the ToxiREX dataset, 
+%
+`Chain-of-thought' or `reasoning', i.e. letting a model freely generate tokens before answering, could benefit the detection of implicit toxicity, precisely because it gives a model the opportunity to explore what might be implied before committing to any particular implication.
+This allows it to recall potentially relevant information first, state potential implications, and finally choose from among them.
+Whether such an approach succeeds or fails depends largely on the model's ability to recall the right information, and correctly recognize how it relates to other information.
+While we did not evaluate recall, in \autoref{chp:tvj_in_llms}, we saw language models may have problems with accurately recognizing and representing such inferential relations.
+% The former was out of scope, but the latter relates to the experiments of \autoref{chp:tvj_in_llms}, where we investigated how LLMs incorporate related information.
+% This type of toxicity is also covered in both the toxic reasoning approach and ToxiREX dataset.
+% And, while we do produce baseline evaluations, we did not yet include `chain-of-thought' approaches, so more evaluations are needed.
+Additional experiments with the ToxiREX dataset could determine if the same is true for toxic language, and to what degree `chain-of-thought' approaches are beneficial.
+
+
+% Thus, more work is needed to investigate how well LLMs can reason about such cases.
+% For more complicated examples, an LLM would be expected to also resolve what is being said by 
+
+
+% \bptodo{
+%     \item It would be nice to connect the LLM-reasoning conclusions again with the toxic reasoning. 
+%     \begin{itemize}
+%         \item What LLM Reasoning is needed to detect toxic reasoning and are LLMs equipped to do this? This is a big overarching question. 
+%         \item The answers can be: 
+%         \begin{itemize}
+%             \item "This is still an open question", 
+%             \item "Toxic reasoning is too complex", 
+%             \item "We scratched the surface and more is needed", 
+%             \item "All LLM reasoning is needed", 
+%             \item "With more data, training and annotation LLM can be trained to get closer" 
+%         \end{itemize}
+%     \end{itemize}
+%     % \item In the conclusions you can think bigger than when running experiments, just as in the introduction chapter before you introduce the actual RQs.
+% }
+
+
+
+\section{Future Work}
+With the use of `chain-of-thought'-style prompting, and more recently the development of `Large Reasoning Models' \citep[e.g.][]{openai_openai_2024, guo_deepseek-r1_2025}%
+%\footnote{By `Large Reasoning Model' (LRM), we refer to models trained to generate more tokens before answering. Early examples include OpenAI's o1 \citep{} and DeepSeek R1 \citep{}. Since then, new model releases generally are LRMs, or include LRM variants.}
+, the importance of assessing the reasoning capabilities of language models has only increased.
+% The importance of assessing reasoning capabilities of languagemodels 
+% Much work remains in assessing the reasoning capabilities of language models.
+The `chains-of-thought', or `reasoning-chains' produced by such models are often taken to be informative of how a model comes to conclusions.
+However, recent work has questioned how interpretable such intermediate outputs actually are and the extent to which they relate to the final answer that is given \citep{kambhampati_position_2026}.
+As we noted in the introduction, just because text has the appearance of reasoning does not mean it is the product of reasoning. 
+
+To further assess the reasoning of language models we need to uncover the mechanisms at work during the generation of so-called `reasoning-chains'.
+Do these mechanisms resemble the application of defensible rules of inference?
+To start answering this question, a good place to start would be to find the subspaces that track propositional features, and identify components that read from or write to them.
+% Such mechanisms, are likely reading and writing to specific subspaces that track propositional features.
+
+It may be beneficial to focus on a particular domain of language, like toxic language, which is still sufficiently complex to be a good proxy for language in general. 
+This domain can double as an area in which the use of interpretability tools is made \textit{actionable}, the importance of which has recently been argued \citep{orgad_interpretability_2026}.
+
+With the preceding in mind, and building on the results of this thesis, we propose the following three concrete directions for future work.
+% \bptodo{
+%     \item Add intro (bigger statements for directions of LLMs and reasoning, then introduce three concrete directions)
+%     \item add concrete examples
+% }
+
+% Research into LLM reasoning requires a deeper understanding of the interal representations 
+% give toxic language as a good domain for understanding LLM reasoning
+
+
+
+
+% Application to LRMs
+%   - Some suggest that the `reasoning traces' are not that 
+%   - 
+% Truth-value directions
+%   - representation    -> generation
+%   - period            -> other tokens?  conjunctions? other logical connectives?
+%   - declarations      -> questions, exclamations, commands                            (sentence functions)
+%   - 
+% Extensions of contrastive eigenproblems
+%   - to non-binary features
+% Applications of contrastive eigenproblems
+%   - are different instantiations of the same semantic frames mapped onto similar latent representations?
+%   - 
+% toxic reasoning
+%   - creating models that do toxic reasoning
+%   - study explanatory benefit with user studies
+%   - 
+% Reasoning about ambiguity
+%
+
+\paragraph{Contrastive Interpretability.}
+In \autoref{chp:contrastive_eigenproblem}, we proposed Contrastive Eigenproblems, which takes pairs of inputs, and identifies the parts of the model's latent space that encode the differences captured in the pairs.
+%  \textit{supervised} linear probes are typically optimized with logistic regression for classification performance. 
+% Because of this, they will make use of any available correlate in the activations to produce better predictions.
+% Using these probes also comes with the assumption that the model accurately represents the feature we are probing for, i.e. that its representations perfectly reflect the labels.
+% Together these two facts can make such probes unsuitable to identify how features are encoded by a model.
+
+In this thesis, we applied the method to truth-value representations, but there are opportunities for other applications as well as extensions.
+For example, the method seems straightforward to extend beyond binary features.
+Instead of using pairs of activations, why not use differences in variance for tuples of activations, with each element corresponding to one of the values that a categorical or ordinal variable can take on. 
+
+As for applications, there are many possibilities. 
+Most relevant to this thesis would be an investigation into how activations change when a hypothesis is preceded by an entailing or contradicting premise, and how that does or does not relate to truth-value directions. This would be a fitting complement to the work of \autoref{chp:tvj_in_llms}.
+
+
+
+\paragraph{Truth-value Representations.}
+We built on existing work that investigates how aspects of truth are represented in LLM latent spaces.
+We saw that such truth values are affected by preceding language, and that they affect how succeeding language is represented.
+But, there are also still many questions about the way such representations work.
+
+What the truth-value directions indicate has only been established for some kinds of inputs.
+For example, we probed only the last tokens of sentences, but to what extent do other tokens make use of truth-value directions? 
+And, if they do make use of it, for what purpose?
+Recent research has also demonstrated that the true/false dichotomy is an oversimplification; sentences that refer to non-existent entities reveal what we might call a truth-aptness direction \citep{savcisens_trilemma_2025}.
+There also are many more kinds of text other than declarative sentences.
+It seems plausible that a yes-no question could be represented as `true' to indicate that the model will answer with `yes'. 
+But what about other kinds of questions, are they represented as `not truth-apt'?
+In \autoref{chp:contrastive_eigenproblem}, we saw that truth and negation interact with each other. 
+What about sentences that feature double negation?
+What about conjunctions: is each clause given its own truth value, or only the full sentence?
+These questions need to be answered to understand what is indicated by these latent-space directions in all but the simplest cases.
+
+
+% With truth-value directions appearing to play the role of something belief-like \citep{}, it raises a question, whose beliefs?
+% Existing research indicates that LLMs keep track of truth-values from multiple perspectives \citep{zhu_language_2024,kim_linear_2025}.
+% This calls into question whether any reasoning could also be happening from multiple perspectives at the same time.
+
+% The fact that LLMs appear to track something like belief, which is a propositional attitude, warrants asking if other attitudes are also represented.
+% It seems plausible that LLMs also keep track of what characters see as desirable or as a goal. 
+% Among those characters would also be the one played by the LLM. 
+
+The experiments in \autoref{chp:tvj_in_llms} were off-policy, i.e. the text used for the experiments was not generated by the model.
+We saw that a sentence entailed by its context will be represented as true.
+But, how do truth-value directions affect how text is generated, how are they related to a model's policy?
+We know that these directions can influence whether the model will call a sentence true or false \citep{marks_geometry_2024}, and we know that pushing the model `towards true' can mitigate hallucination \citep{li_inference-time_2023}. 
+But, interpretability research would benefit from a much finer-grained understanding.
+
+% if we think of an LLM as playing a character suggested by its (system) prompt, its post-training, or both, then 
+
+
+
+% Given that truth-value representations are sensitive to their context, it would also be relevant to know how an LLM decides which parts of the context are relevant.
+% In other words, what mechanisms are responsible for determining how one sentence or proposition is related to another. 
+
+
+% LLM policies are also not static, through in-context learning, the model can infer how its representations should be used to generate new tokens.
+% Recent `Large Reasoning Models' will frequently state things like `I will calculate ...', `I should consider ...',  `I need to ...', that purport to express how the model will or should approach the task at hand. 
+% Do models determine the extent to which such things are entailed by the context? 
+% If the truth values determined for `I should' and subsequent `I will' statements are predictive of the model's generations, then how those truth values are determined has implications for AI safety.
+
+% Questions deemed inappropriate are not to be answered, no matter how much the context suggests that they should be\punctfootnote[.][0.5]{}
+
+
+
+
+
+\paragraph{Toxic Language.}
+Toxic language is a domain where people tend to communicate fairly similar things, i.e. negativity about others, but the manner in which this is communicated is varied.
+In the toxic reasoning schema we identified traits that capture the different kinds of negativity people communicate.
+Besides the previously mentioned benefits of this approach, it also has potential for enabling interpretability research into LLM reasoning.  
+Future work could attempt to find methods of creating (minimal) pairs of text that differ primarily in one of the traits of the schema.
+Combined with the contrastive interpretability method, this could allow one to explore in what way, if any, language models represent each of the schema's traits.
+By investigating which parts of the model read from and write to these parts of a model's latent space, we could then start to describe what kinds of circuits are responsible for dealing with toxic language, and to what extent these implement the kinds of toxic reasoning we expect.
+%
+% Such work should allow us to very precisely target specific model capabilities, how training on given 
+Such work should benefit the creation of models for toxic language understanding, since it would allow tracking how interventions (like fine-tuning on a given dataset) affect a model's internal representations and mechanisms.
+
+
+
+
+%
+%  CONCLUSIONS
+%
+
+
+
+% ----
+
+
+
+
+% We have introduced Reasoning about Ambiguous Definite Descriptions as a way to evaluate how well systems can use natural language reasoning to resolve ambiguous language and have created the first benchmark dataset to demonstrate the value of this task. Our findings show that recent LLMs are not yet capable of solving this task reliably, and that they particularly struggle with \textit{de re} instances.  Our error analysis suggests that models---besides not always `thinking step-by-step' as instructed---do not properly consider the \textit{de re} options, instead hallucinating extra conditions for their correctness.
+
+
+
+% ----
+
+
+
+% We have shown that LTNs can be effectively repurposed to probe large language models. We envision practitioners using this tool to investigate LLMs, and in particular whether they perform certain logical inferences, and how much information needs to be present in its input, before it does so.
+% To accomplish this, they will write a small knowledge base of domain-specific facts and rules for the type of reasoning they are interested in, together with a method for translating a given logical sentence into natural language.
+% Then, a probe may be trained and queried to provide insight into the LLM.
+
+% Our WordNet experiments revealed that LLM layers differ in capturing logical predicates, with deeper layers generally performing better on complex predicates. For instance, satisfiability scores of axioms $\phi_8$, $\phi_9$, and $\phi_{10}$ showed that deeper layers (e.g., layer 24 in OpenLLAMA) were more effective. This suggests that as the model progresses, it refines abstract representations crucial for complex predicates. In BERT, early to middle layers (e.g., layer 8) perform better, while in OpenLLAMA, deeper layers (e.g., layer 24) are more effective. In FrameNet experiments, it appears that the model simultaneously arrives at conclusions about both types of frames. This may indicate that information relevant to identify semantic roles emerges within these specific layers. This versatility makes LTPs valuable for applications like natural language understanding, automated reasoning, and decision-making systems. Insights from LTPs can guide the development of future LLMs, helping to design models with better logical capabilities, leading to more robust and interpretable AI systems.
+
+
+
+% ----
+
+
+
+% We have investigated LLM truth-value judgment, which requires correctly incorporating context to determine the truth value of a sentence.  Based on our expectations of how the probability of a sentence should change in a supporting, contradicting, or neutral context, we created four error scores. In our experiments, we used several probing methods on four language models, and quantified how they assign probabilities to hypotheses in different contexts. 
+
+% From our results, the following becomes clear:
+
+%  -  LLMs incorporate context when representing sentences as more or less (likely to be) true. 
+% However, contexts which should have no bearing on truth values still have a sizable impact on a sentence's position along the direction identified by the probes. Thus, in our evaluation the LLMs exhibited only a limited degree of \textit{coherence}, suggesting attributions of belief to LLMs based on current truth-value probes are unfaithful. 
+
+%  -  The positioning of premises along truth-value directions partially determines the positioning of related hypotheses along the same direction. This shows the directions are causal mediators of the inference process, which is likely part of a mechanism that, when fully uncovered, will help explain how LLMs tackle reasoning tasks. 
+
+%  -  Among the tested truth-value probing methods, Logistic Regression failed to reveal levels of coherence and causal mediation that the others did, showing its limitations.
+
+% In principle, the lack of coherence can be attributed to both flaws in the probes or flaws in the model.  However, we include multiple probing methods, thereby mitigating the risk that the results are due to a particular flaw in any single probing method.  The sensitivity to irrelevant information we report is also consistent with previous black-box evaluations \citep{shi_large_2023}. If the probes are at fault, then our methodology provides new ways of evaluating, helping to distinguish between good and bad truth-value probes.
+
+
+% Our findings further show the existence of separate (albeit possibly related) directions that can be found depending on whether the probes are based on inputs consisting of individual sentences (\texttt{no-prem}), or sentences that occur in a context (\texttt{pos-prem}).
+% Recently, \citet{burger_truth_2024} showed that truth-values in LLMs occupy a two-dimensional subspace: 
+% one direction consistently points from true to false, and 
+% another is polarity-sensitive and points from false to true for negated statements.
+% Future work should investigate whether there is a subspace which encodes truth-values in different ways, corresponding more closely to either prior, marginal or conditional beliefs. 
+
+% Future work should also seek to better understand the representations of meaning-relations in LLMs, and the exact mechanisms responsible for incorporating that information into the truth-value directions.
+% For example, by investigating the construction of probes that reveal if a model represents two sentences as having a particular meaning relation. 
+
+
+
+
+
+% ---
+
+
+
+
+% We have explored: (1) how CCS functions; (2) what linear probes should learn in the ideal case; and (3) how CCS might be formulated as an eigenproblem and the advantages of doing so.
+
+% We have argued that the confidence loss is an imperfect way of ensuring CCS probes find directions with high \textit{relative} contrast consistency. 
+
+% We identified two ways of thinking about linear probes (classification-style and intervention-style) and how contrastive data can help to find them.
+% In trying to solve for such probes by formulating eigenproblems, we have not succeeded in identifying distinct methods to solve for one of the two types of linear probes.
+% However, what the eigenproblem approach does provide is: 
+% (1) interpretable eigenvalues that indicate how well our contrastive data isolates a single feature, and 
+% (2) a natural extension to the multivariate setting.
+% Looking at the eigenvalues, we have seen that large variance in CCS's performance can be explained by datasets failing to isolate one and only one contrastive feature.
+% Using multivariate contrastive eigenproblems, we have replicated recent results showing how truth and polarity are encoded in the latent spaces of language models.
+
+% We believe these results show that Contrastive Eigenproblems provide a useful tool. It either yields an accurate probe, or the means to explain why such a probe is difficult to find for a particular dataset. 
+
+
+

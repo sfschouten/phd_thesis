@@ -1,0 +1,7 @@
+\section{Conclusion} \label{sec:conclusion}
+We have introduced Reasoning about Ambiguous Definite Descriptions as a way to evaluate how well systems can use natural language reasoning to resolve ambiguous language and have created the first benchmark dataset to demonstrate the value of this task.
+% Our findings show that recent LLMs struggle to perform this task in a zero-shot setting, with the best performing model reaching only 67.7\% accuracy.
+Our findings show that recent LLMs are not yet capable of solving this task reliably, and that they particularly struggle with \textit{de re} instances. 
+Our error analysis suggests that models---besides not always `thinking step-by-step' as instructed---do not properly consider the \textit{de re} options, instead hallucinating extra conditions for their correctness.
+
+In future work, we will expand our work by: (1) testing how changing the provided information (e.g. removing regularities) affects the performance; (2) embedding this problem in other tasks  such that the ability to solve it depends on the resolution of the ambiguity; (3) constructing multilingual versions to evaluate if the ability to resolve ambiguity through reasoning is independent of the language; and (4) extending our method to other non-extensional operators, and other types of ambiguities.

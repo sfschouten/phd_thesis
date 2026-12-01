@@ -1,0 +1,79 @@
+\section{Results}\label{sec:results}
+% Here you discuss how your experiments performed in detail. You should explicitly answer each of your RQs, for example: In experiment A we find that ... which answers RQ1. 
+
+\input{content/I_2_named_entities/figures/substitution}
+
+\input{content/I_2_named_entities/figures/probing}
+
+\begin{table*}[tbp]
+    \centering
+    \small
+    \caption{Pearson correlation between difference in frequency/topic and the model's loss while performing masked language modeling or topic classification for our entity-mention substitution experiments.}
+    \begin{tabular}{lllrr}
+        \toprule
+        Task      & Training    &  Variable   & random-mention & type-invariant  \\
+        \toprule
+        TopicCLF  & From init.  &  Frequency  &  0.00 $\pm$ 0.01 & -0.01 $\pm$ 0.02 \\
+                  &             &  Topic      &  0.10 $\pm$ 0.01 &  0.17 $\pm$ 0.01 \\
+                  & Fine-tuned  &  Frequency  &  0.00 $\pm$ 0.01 & -0.02 $\pm$ 0.01 \\
+                  &             &  Topic      &  0.10 $\pm$ 0.01 &  0.19 $\pm$ 0.01 \\
+        \midrule
+        MaskedLM  & Pre-trained &  Frequency  &  0.15 \hspace{2.9em} & 0.19 \hspace{2.9em} \\
+                  &             &  Topic      & -0.03 \hspace{2.9em} & 0.00 \hspace{2.9em} \\
+                  & Fine-tuned  &  Frequency  &  0.07 $\pm$ 0.00 &  0.13 $\pm$ 0.00\\
+                  &             &  Topic      & -0.03 $\pm$ 0.01 & -0.02 $\pm$ 0.01\\
+        \bottomrule
+    \end{tabular}
+    \label{tab:correlations}
+\end{table*}
+
+
+
+Next, we will cover the experimental results and answer our research questions.
+\autoref{fig:all-substitution} presents the results of the entity mention substitution experiments.
+In \autoref{fig:all_diagnostic_classifier_results}, we can see the accuracies obtained by the diagnostic classifiers. 
+And finally, \autoref{tab:correlations} shows the correlation coefficients obtained as described in Section~\ref{sec:correlations}.
+
+
+% RQ1
+\paragraph{RQ1.}
+In \autoref{fig:topic_clf-substitution-results}, we can see a significant drop in mean accuracy between both \textit{original} and \textit{random-tokens} (from 84.1\% / 85.9\% to 74.7\% / 78.4\% for `From init.' / `Fine-tuned' respectively, both with $p<0.001$), and between \textit{random-tokens} and \textit{random-mention} (from 74.7\% / 78.37\% to 70.4\% / 75.99\% with $p<0.001$ / $p=0.008$).
+Replacing a mention with another mention leaves a sentence that is more coherent than when it is replaced with random tokens. Despite this, we observe lower accuracy for \textit{random-mention}. It seems that for topic classification the model is capable of ignoring random tokens, but cannot do the same for the random mentions.
+Instead, the model's predictions are considerably different with the substitute entity mentions, decreasing the accuracy as a result.
+From the model uncertainty in \autoref{fig:topic_clf-substitution-uncertainties} we can see that the drop in accuracy is not caused by increased uncertainty (uncertainty decreases from 0.150 for \textit{random-tokens} to 0.107 for \textit{random-mention}).
+We interpret this as evidence that the model uses entity mentions in its prediction.
+
+Unfortunately, we cannot conclude the same from the masked language modeling results in \autoref{fig:mlm-substitution-results}.
+For this task, the performance does not worsen going from \textit{random-tokens} to \textit{random-mention} (from 5.80 / 4.37 to 4.95 / 2.82). 
+We also cannot make the same argument when comparing between \textit{mask} and \textit{random-mention}, because although the performance does deteriorate (from 3.73 / 1.83 to 4.95 / 2.82), this may also be explained by the uncertainty going up (from 0.098 to 0.147, no uncertainty for pre-trained).
+However, the diagnostic classifiers' results (\autoref{fig:all_diagnostic_classifier_results}) do indicate that the identification of entities is beneficial for masked language modeling, since their performance increases compared to the Random and Pre-trained baselines.
+
+Furthermore, the diagnostic classifiers indicate that entities are identified in pre-trained and fine-tuned language models to a much greater degree than in models trained from initialization for topic classification.
+
+In conclusion, entities are identified and used by the fine-tuned models for the topic classification task. However, for models trained from initialization entities are not easily identifiable from their representations. Despite that, their presence is still used by the model to perform the topic classification task.
+For masked language modeling we only have evidence of them being identified, but not of them being used. 
+Thus, the answer to {RQ1} (\textit{``When entities are mentioned in the input text, are they identified and used by Transformer-based language models?''}) is that entities are identified by language models, but whether they are used in practice depends on the task that the model is fine-tuned for.
+
+
+% RQ2
+\paragraph{RQ2.}
+Looking at the \textit{type-invariant} substitution in \autoref{fig:topic_clf-substitution-results}, we see no significant difference in accuracy compared to the \textit{random-mention} substitution.
+By comparing to \textit{random-tokens} however, we can see the same pattern we saw for \textit{random-mention}: 
+accuracy and uncertainty are both down (accuracy from 74.7\% / 78.4\% to 70.5\% / 75.4\%, uncertainty from 0.275 / 0.150 to 0.197 / 0.098). 
+So, even when substituting for mentions of the same type, the model is still confidently changing its prediction, indicating that type is at least not the only aspect being used when predicting topics.
+
+In setting out to answer {RQ2} (\textit{``Does a Transformer-based language model either partially, or fully represent entities by their type?''}), we have not been able to present new evidence indicating that type is used by Transformer-based language models, but we have demonstrated that entities are not generally represented only by their type.
+
+
+% RQ3
+\paragraph{RQ3.}
+The substitution by the most frequently mentioned entities for the topic classification task, as seen in \autoref{fig:all-substitution}, shows a drop in performance compared to \textit{random-mention}, but this is paired with a (modest) increase in uncertainty.
+Thus, the results of this particular experimental setting are inconclusive.
+%
+However, in \autoref{tab:correlations} we can see that there are dependencies between the performances obtained on either task and the average difference in frequency and topic distribution.
+For the models trained on MaskedLM when the difference between the frequency of the original and substitute entities increases so does the loss of the model.
+The same is true for the difference in topic distribution on the model fine-tuned for topic classification. 
+%
+Therefore our answer for {RQ3} (\textit{``Do the answers to RQ1 \& RQ2 depend on:  \textbf{(a)} the frequency with which an entity mention occurs in the data; and \textbf{(b)} the distribution of that entity across the news topics?''}) is that both the identification and use of entities, and the extent to which they are represented by their type each depend on frequency and topic distribution. Specifically, the frequency is depended on for the masked language modeling, and the topic distribution for the topic classification task.
+
+

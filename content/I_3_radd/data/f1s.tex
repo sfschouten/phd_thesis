@@ -1,0 +1,22 @@
+\setlength{\tabcolsep}{4.5pt}
+
+\let\it\itshape
+\let\bf\bfseries
+
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+       &                      & \mc{3}{c}{\textit{de dicto}}    && \mc{3}{c}{\textit{de re}}  
+ \\ \midrule
+       &                      & Pr         & Re        & F1       &&  Pr       &  Re      & F1 
+ \\ \midrule
+\mr{4}{*}{\rb{90}{Direct}} & Koala-13B &      0.46  &     0.42  &     0.44 &&     0.47  & \it 0.47 & \it 0.47 \\
+                  & OAsst-33B &  \it 0.59  &     0.79  &     0.67 &&     0.61  &     0.36 &     0.45 \\
+                  & GPT3.5    &      0.53  & \bf 1.00  &     0.69 &&     0.97  &     0.10 &     0.18 \\
+                  & GPT4      &      0.56  & \bf 1.00  & \it 0.72 && \bf 1.00  &     0.20 &     0.33 \\
+\midrule                                                                                     
+\mr{4}{*}{\rb{90}{CoT}}    & Koala-13B &      0.56  &     0.51  &     0.53 &&     0.56  &     0.54 &     0.54 \\
+                  & OAsst-33B &      0.65  &     0.84  &     0.73 &&     0.80  &     0.51 &     0.61 \\
+                  & GPT3.5    &      0.64  &     0.82  &     0.72 &&     0.73  &     0.48 &     0.56 \\
+                  & GPT4      &  \bf 0.76  & \it 0.99  & \bf 0.86 && \it 0.99  & \bf 0.67 & \bf 0.79 \\
+\bottomrule%
+\end{tabular}%

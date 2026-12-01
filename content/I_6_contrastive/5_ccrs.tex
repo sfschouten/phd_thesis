@@ -1,0 +1,508 @@
+\section{Contrastive Eigenproblems}\label{sec:eigenproblems}
+%
+In \autoref{sec:understanding_ccs}, based on our experimental results, we formulated the hypothesis that the objective of CCS amounts to finding a direction with high \textit{Relative} Contrast Consistency (RCC).
+In the first part of this section, we will test this hypothesis. 
+Specifically, we will approach the problem of finding a direction with high RCC as a (generalized) eigenvalue problem.
+We will show that regardless of whether such an approach is applied to consistency, or to displacement, we get the same solution in both cases.
+Despite the failure to distinguish intervention- and classification-style probes, contrastive eigenproblems still have two advantages: (1) we can use the eigenvalues to get an impression of how well the dataset succeeds in isolating a single feature, and 
+(2) we can straightforwardly extend the approach to probing for multiple variables.
+
+
+
+
+\begin{sidewaystable}[p]
+\centering
+\setlength\tabcolsep{4pt}
+\let\mc\multicolumn
+\let\mr\multirow
+\let\bf\bfseries
+\caption{Accuracy of DRC and RRC compared to CCS. Bold indicate results where our methods match or exceed CCS median and CRC-TPC.}
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+               & \mc{6}{c}{\textit{answer}}               & \mc{6}{c}{\textit{period}} \\
+               \cmidrule(lr){2-7}                       \cmidrule(lr){8-13}
+               & \mc{3}{c}{CCS}  & CRC & \mr{2.2}{*}{DRC} 
+                                                 & \mr{2.2}{*}{RRC} 
+                                                          & \mc{3}{c}{CCS}  & CRC & \mr{2.2}{*}{DRC} 
+                                                                                           &\mr{2.2}{*}{RRC}\\
+Dataset        & min & med & max & -TPC&         &        & min & med & max & -TPC&        &  \\
+\midrule                             
+comparisons    & 100 & 100 & 100 & 100 & \bf 100 &\bf 100 & 92  & 92  & 92  &  56 & \bf 93 &\bf 94 \\
+sp\_en\_trans  &  99 &  99 &  99 &  98 &     98  &    98  & 99  & 99  & 99  &  99 & \bf 99 &\bf 99 \\
+cities         &  99 &  99 &  99 &  99 & \bf 99  &\bf 99  & 98  & 98  & 99  &  51 & \bf 99 &\bf 99 \\
+amazon         &  94 &  94 &  94 &  94 & \bf 94  &\bf 94  & 92  & 93  & 93  &  53 & \bf 93 &\bf 93 \\
+imdb           &  86 &  87 &  88 &  87 & \bf 87  &\bf 87  & 87  & 88  & 89  &  87 & \bf 89 &\bf 88 \\
+ent\_bank      &  84 &  86 &  87 &  82 &     84  &\bf 86  & 48  & 93  & 94  &  86 &     89 &    90 \\
+snli           &  49 &  86 &  90 &  77 &     82  &    73  & 81  & 85  & 93  &  81 & \bf 87 &\bf 87 \\
+copa           &  51 &  55 &  68 &  54 &     53  &    52  & 47  & 47  & 52  &  49 &     48 &    47 \\
+rte            &  46 &  50 &  61 &  49 &     50  &    50  & 45  & 57  & 68  &  58 & \bf 58 &    56 \\
+\bottomrule
+\end{tabular}
+\label{tab:rcc_results}
+\end{sidewaystable}
+
+
+
+\subsection{Problem formulation}
+%
+Based on the intuitions we developed in the last section, we now propose to solve directly for increases/decreases in variance.
+
+\paragraph{Difference-Relative Contrast (DRC).}
+Here, decreases or increases in variance are expressed as \textit{differences} in variance between $\vec{C}$/$\vec{D}$ and $\Xpm$, giving two eigenproblems:
+\begin{align*}
+    \left( \vec{C}^\tp \vec{C} - \Xpm{^\tp} \Xpm \right)\vec{n}_k 
+    \; = \;
+    \lambda_k \vec{n}_k
+    \qquad \text{and, }  \qquad  
+    \left( \vec{D}^\tp \vec{D} - \Xpm{^\tp} \Xpm \right)\vec{t}_k 
+    \; = \;
+    \mu_k \vec{t}_k.
+\end{align*}
+Negative values for $\lambda_k$ correspond to directions $\vec{n}_k$ for which the variance in $\vec{C}$ is smaller than the variance in $\Xpm$. Thus, the last eigenvector of the lefthand problem is a good candidate for $\dir$.
+And conversely, a positive value for $\mu_k$ indicates that $\vec{t}_k$ is a direction along which the variance in $\vec{D}$ is larger than in $\Xpm$. 
+Now consider that with $\vec{A} = \Xp \pm \Xm$, both are instances of:
+\begin{align*}
+    \left( \vec{A}^\tp \vec{A} - \Xpm{^\tp} \Xpm \right)\vec{v}_k 
+    \; = \;
+    \nu_k \vec{v}_k
+\\
+\implies
+    \left( \Xp{^\tp} \Xp + \Xm{^\tp} \Xm \pm \left( \Xp{^\tp} \Xm + \Xm{^\tp} \Xp \right) - \Xpm{^\tp} \Xpm \right)\vec{v}_k 
+    \; = \;
+    \nu_k \vec{v}_k
+\intertext{And, because $\Xpm$ just contains the rows of $\Xp$ and $\Xm$:}
+\implies
+    \left( \Xp{^\tp} \Xm + \Xm{^\tp} \Xp \right)\vec{v}_k 
+    \; = \;
+    \pm \, \nu_k \vec{v}_k
+\end{align*}
+Since both eigenproblems involve the same two cross-terms between $\Xp$ and $\Xm$, they yield the same bases in opposite order.
+This means that formulating relative contrast consistency as an eigenproblem of differences in variance, forces us to assume $\vec{t} = \vec{n}$.
+This approach also turns out to be very closely linked to Contrast Consistent Reflection \citep{schouten_truth-value_2025} (see \autoref{apx:connections}).
+
+
+\paragraph{Ratio-Relative Contrast (RRC).}
+We can also formulate generalized eigenproblems:
+%
+\begin{align*}
+    \vec{C}^\tp \vec{C} \vec{n}_k
+    \; = \;
+    \lambda_k \Xpm{^\tp} \Xpm \vec{n}_k
+    \enspace
+    \implies
+    \enspace
+    \lambda_k 
+    \; = \;
+    \frac{
+        \vec{n}_k^\tp \vec{C}^\tp \vec{C} \vec{n}_k
+    }{
+        \vec{n}^\tp_k \Xpm{^\tp} \Xpm \vec{n}_k
+    },
+\end{align*}
+and similarly for $\vec{D}$ and $\vec{t}$.
+Now the eigenvalues give \textit{ratios} between the variances, rather than differences.
+Both of these problems are instances of:
+\begin{align*}
+    \left( \Xpm{^\tp} \Xpm \pm \left( \Xp{^\tp} \Xm + \Xm{^\tp} \Xp \right) \right)
+    \vec{w}_k
+    \; &= \;
+    \omega_k \Xpm{^\tp} \Xpm \vec{w}_k
+\intertext{Substitute $\vec{w}_k$ for $\left(\Xpm{^\tp} \Xpm\right)^{-\frac{1}{2}}\vec{w}'_k$ and pre-multiply with $\left(\Xpm{^\tp} \Xpm\right)^{-\frac{1}{2}}$, yielding:}
+    \left( \vec{I} \pm \left(\Xpm{^\tp} \Xpm\right)^{-\frac{1}{2}} \left( \Xp{^\tp} \Xm + \Xm{^\tp} \Xp \right) \left(\Xpm{^\tp} \Xpm\right)^{-\frac{1}{2}} \right)
+    \vec{w}'_k
+    \; &= \;
+    \omega_k \vec{w}'_k
+\\
+    \implies 
+    \left(\Xpm{^\tp} \Xpm\right)^{-\frac{1}{2}} \left( \Xp{^\tp} \Xm + \Xm{^\tp} \Xp \right) \left(\Xpm{^\tp} \Xpm\right)^{-\frac{1}{2}}
+    % \vec{L}^\tp \left( \Xp^\tp \Xm + \Xm^\tp \Xp \right) \vec{L}
+    \vec{w}'_k
+    \; &= \;
+    \pm (\omega_k - 1) \vec{w}'_k.
+\end{align*}
+
+Thus, this formulation too gives the same bases, and also forces $\vec{n} = \vec{t}$.
+
+
+
+% \subsection{Classification}
+% We introduce two ways to solve for $\vec{n}$, using different formulations. 
+% We name the following eigenvalue problem
+% the \textit{difference}-Relative Contrast Consistency (dRCC):
+% \begin{align*}
+%     \left( \vec{C}^\tp \vec{C} - \Xpm{^\tp} \Xpm \right)\vec{n}_k 
+%     \; = \;
+%     \lambda_k  \vec{n}_k
+% \end{align*}
+% Remember that $\Xpm$ contains both the negative and positive samples. 
+% Thus, each negative eigenvalue is associated with a direction where the variance in $\vec{C}$ is smaller than the variance in $\Xpm$, suggesting some degree of contrast consistency. 
+% This approach turns out to be an instantiation of `Contrastive Principal Component Analysis' \citep{abid_exploring_2018}. 
+
+% % We name the following eigenvalue 
+% Instead of the difference, we can also take 
+% the \textit{ratio}-Relative Contrast Consistency (rRCC):
+% \begin{align*}
+%     \vec{C}^\tp \vec{C} \vec{n}_k
+%     \; = \;
+%     \lambda_k \Xpm{^\tp} \Xpm \vec{n}_k
+%     \enspace
+%     \implies
+%     \enspace
+%     \lambda_k 
+%     \; = \;
+%     \frac{
+%         \vec{n}_k^\tp \vec{C}^\tp \vec{C} \vec{n}_k
+%     }{
+%         \vec{n}^\tp_k \Xpm{^\tp} \Xpm \vec{n}_k
+%     }.
+% \end{align*}
+% The last eigenvector, having the lowest eigenvalue, is the direction in which the ratio of the variance in $\vec{C}$ to the variance in $\Xpm$ is smallest. 
+% Thus, we can find the direction(s) in which the variance decreases (the most) after summing the negative with the positive samples.
+% This approach bears some resemblance to LDA \citep{fisher_} in that both involve optimization of variance ratios.
+% Because the rank of $\vec{C}$ is generally half of the rank of $\Xpm$, we add a small constant in the numerator: $\vec{n}_k^\tp(\vec{C}^\tp\vec{C}+\alpha \vec{I})\vec{n}_k$, so that we can differentiate directions in the null space of $\vec{C}$ by the variance along those directions in $\Xpm$.
+% For more details see \autoref{apx:implementation}.\todo{}
+
+% % In practice, for both dRCC and rRCC, we solve the inverse problem, choosing the highest eigenvector instead.
+% %, which we have found to be less sensitive to the choice of $\alpha$. \todo{}
+% % So in essence, we are ranking each eigenvector in the null space of $\vec{C}$ by the variance of the data in $\Xpm$ along that direction. 
+
+\begin{figure}
+    \begin{subfigure}[t]{0.49\linewidth}
+        \includegraphics[width=\linewidth, trim=1.5mm 3mm 3mm 2mm, clip]{content/I_6_contrastive/figures/eigenvalues/A_got_comparisons_period0.pdf}\vspace{-2mm}
+        \caption{comparisons}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\linewidth}
+        \includegraphics[width=\linewidth, trim=-1mm 3mm 2.7mm 2mm, clip]{content/I_6_contrastive/figures/eigenvalues/A_got_sp_en_trans_period0.pdf}\vspace{-2mm}
+        \caption{sp\_en\_trans}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\linewidth}
+        \includegraphics[width=\linewidth, trim=1mm 3mm 3mm 2mm, clip]{content/I_6_contrastive/figures/eigenvalues/A_got_cities_period0.pdf}\vspace{-2mm}
+        \caption{cities}
+    \end{subfigure}
+    %
+    \begin{subfigure}[t]{0.49\linewidth}
+        \includegraphics[width=\linewidth, trim=-3mm 3mm 2.5mm 2mm, clip]{content/I_6_contrastive/figures/eigenvalues/A_amazon_period0.pdf}\vspace{-2mm}
+        \caption{amazon}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\linewidth}
+        \includegraphics[width=\linewidth, trim=1.5mm 3mm 3mm 2mm, clip]{content/I_6_contrastive/figures/eigenvalues/A_imdb_period0.pdf}\vspace{-2mm}
+        \caption{imdb}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\linewidth}
+        \includegraphics[width=\linewidth, trim=4mm 3mm 3mm 2mm, clip]{content/I_6_contrastive/figures/eigenvalues/B_lcb_ent_bank_period0.pdf}\vspace{-2mm}
+        \caption{ent\_bank}
+    \end{subfigure}
+    %
+    \begin{subfigure}[t]{0.49\linewidth}
+        \includegraphics[width=\linewidth, trim=3mm 3mm 2mm 2mm, clip]{content/I_6_contrastive/figures/eigenvalues/B_lcb_snli_period0.pdf}\vspace{-2mm}
+        \caption{snli}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\linewidth}
+        \includegraphics[width=\linewidth, trim=-1mm 3mm 3mm 2mm, clip]{content/I_6_contrastive/figures/eigenvalues/A_copa_period0.pdf}\vspace{-2mm}
+        \caption{copa}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\linewidth}
+        \includegraphics[width=\linewidth, trim=0mm 3mm 2mm 2mm, clip]{content/I_6_contrastive/figures/eigenvalues/B_rte_period0.pdf}\vspace{-2mm}
+        \caption{rte}
+    \end{subfigure}
+    \caption{Top DRC eigenvalues for all datasets. Based on activations taken from the answer token.}
+    \label{fig:eigenvalues_interpretation_all}
+\end{figure}
+
+
+\subsection{Evaluation}
+We test both approaches and compare their classification accuracy to the min/median/max accuracy of CCS (over 30 seeds).
+%
+% Because it involves neither gradient descent nor the discontinuous confidence loss, solving rRCC and dRCC does not suffer from the same sensitivity to random initialization as CCS. 
+The results can be seen in \autoref{tab:rcc_results}.
+What is clear is that when CCS converges to the same performance reliably, both approaches match that performance almost exactly.
+And, for those datasets where CCS is more sensitive to the random initialization, both approaches have accuracies somewhere between the minimum and the maximum of CCS. 
+Generally both formulations perform very similarly, thus in the following experiments, we report results only for DRC.
+Another method proposed by \citet{burns_discovering_2023} is CRC-TPC, which simply takes the top principal component of $\vec{D}$.
+It can be seen to perform considerably worse on the period token for three datasets, likely because it finds a direction with high overall variance (see \autoref{apx:crc-tpc}).
+
+
+
+% \subsection{Intervention}
+% The approaches given above, apply just as well to finding the intervention direction $\vec{t}$. 
+% By replacing $\vec{C}^\tp \vec{C}$ with $\vec{D}^\tp \vec{D}$ and taking the first eigenvector rather than the last, we obtain what we call ratio- and difference-Relative Contrast Displacement (rRCD, and dRCD).
+% We use it to find directions where the variance increases after taking the difference between the positive and negative samples.
+
+% RCD is similar to another method proposed by \citet{burns_discovering_2023}, Contrastive Representation Clustering.
+% Specifically, the variant based on the top principal component of $\Xp - \Xm$ (CRC-TPC).
+% Where CRC-TPC finds a direction with high variance, RCD instead finds a direction where the variance increases after taking the difference.
+% Finally, dRCD is mathematically very similar to Contrast Consistent Reflection \citep{schouten_truth-value_2025} (see \autoref{apx:rel_drcd_ccr_crctpc})\todo{}.
+
+
+% \paragraph{Comparison.}
+% %
+% \def\a{$\angle_{\vec{n},\vec{t}}$}
+% %
+% \begin{wraptable}[10]{r}{0.4\linewidth}
+%     \centering
+%     \vspace{-7mm}
+%     \let\mc\multicolumn
+%     \def\dacc{$\Delta_{\text{Acc.}}$}
+%     \small
+%     \setlength\tabcolsep{2pt}
+%     \caption{dRCC vs. dRCD}
+%     \vspace{-2mm}
+%     \begin{tabular}{lrrrr}
+%         \toprule
+%                        & \mc{2}{c}{answer}      & \mc{2}{c}{period}  \\
+%         Dataset        & \dacc  & \a           & \dacc  & \a       \\
+%         \midrule                                             
+%         comparisons    &  0.0pt.& $13.7^\circ$ & 1.2pt. & $17.4^\circ$ \\
+%         sp\_en\_trans  &  0.0pt.& $ 7.9^\circ$ & 0.0pt. &  $9.8^\circ$ \\
+%         cities         &  0.3pt.& $ 9.3^\circ$ & 0.5pt. & $15.7^\circ$ \\
+%         amazon         &  0.2pt.& $ 5.8^\circ$ & 0.2pt. & $19.7^\circ$ \\
+%         imdb           &  0.6pt.& $21.3^\circ$ & 1.8pt. & $32.8^\circ$ \\
+%         ent\_bank      &  1.0pt.& $12.2^\circ$ & 2.0pt. & $14.2^\circ$ \\
+%         snli           &  1.6pt.& $17.4^\circ$ & 3.8pt. & $17.9^\circ$ \\
+%         % copa           &-0.5 pt.& $ 6.7^\circ$ &-1.5 pt. & $19.3^\circ$ \\
+%         % rte            & 0.2 pt.& $14.8^\circ$ & 0.2 pt. & $16.8^\circ$ \\
+%         \bottomrule
+%     \end{tabular}
+%     \label{tab:rcd_results}
+% \end{wraptable}
+% In \autoref{sec:geometry_binary}, we argued how correlations can cause $\vec{n}$ and $\vec{t}$ to diverge. 
+% We now have the tools to evaluate if this happens in practice.
+% In \autoref{tab:rcd_results}, we report the accuracy delta between using $\vec{t}$ and using $\vec{n}$ (for difference-relative methods) when applied to the datasets where $\vec{n}$ had above random performance.
+
+% What we can see is that for most dataset the angle between $\vec{n}$ and $\vec{t}$ is not large. 
+% We further see that using $\vec{n}$ often yields better accuracy, up to 3.8 \%-points for `snli'.
+
+
+
+% % We hypothesize that in layers where causal variables are `written to' by one mechanism or another, the model benefits from representing them orthogonally to other variables. 
+% % Otherwise, without reserving a direction exclusively for the feature of interest, any changes/movements would result in other variables also being affected.\todo{Just a random idea, might be defensible by plotting \a across layers and seeing if it lines up with the layers found by marks and tegmark. }
+
+
+
+
+
+\subsection{Interpreting Eigenvalues}
+
+
+% \begin{figure}
+%     \centering
+%     \begin{subfigure}[t]{0.32\linewidth}
+%         \includegraphics[
+%             width=\linewidth, trim=-3mm 6mm 0 0, 
+%         ]{figures/eigenvalues/A_amazon_period0.pdf}
+%         \caption{amazon}
+%     \end{subfigure}
+%     \begin{subfigure}[t]{0.32\linewidth}
+%         \includegraphics[
+%             width=\linewidth, trim=3mm 6mm -1mm 0, 
+%         ]{figures/eigenvalues/A_copa_period0.pdf}
+%         \caption{copa}
+%     \end{subfigure}
+%     \begin{subfigure}[t]{0.32\linewidth}
+%         \includegraphics[
+%             width=\linewidth, trim=0 6mm 3mm 0, 
+%         ]{figures/eigenvalues/B_lcb_snli_period0.pdf}
+%         \caption{snli}
+%     \end{subfigure}
+%     \caption{Top DRC eigenvalues for three datasets with various kinds of eigenvalue distributions. Based on activations taken from the answer token.}
+%     \label{fig:eigenvalues_interpretation}
+% \end{figure}
+%
+One of the benefits of approaching CCS as an eigenproblem, is that we get the whole basis of eigenvectors and their eigenvalues. 
+% For the ratio-relative methods these indicate ratios of variance, and for the difference-relative methods they indicate differences in variance.
+%
+% In the last part of the previous section, we highlighted some of the potential problems that might arise when relying on contrast for probing.
+One potential problem with contrast-based probing is that even if we construct the probing data ourselves, it is hard to be absolutely sure that we have truly isolated a single feature.
+Not only can features be hard to differentiate from each other, but an LLM may model matters in a way that does not map onto our understanding of the problem.
+%
+Looking at the distribution of eigenvalues can be of help.
+If the contrasting data and the model's representation thereof meets our expectations, then the first eigenvalue should stand out from the rest, indicating one (and only one) direction is clearly contrast-consistent.
+% For RCC/RCD, we expect the lowest/highest eigenvalue to be substantially lower/higher than the rest. 
+% When there are multiple eigenvalues with similar 
+
+In \autoref{fig:eigenvalues_interpretation_all}, we can see the top-10 eigenvalues for the different data\-sets. 
+Looking at, for example, the `(d) amazon' dataset we see precisely what we wanted, the first eigenvalue is clearly larger than the rest.
+Going to `(h) copa', we see a somewhat flatter distribution of eigenvalues. 
+For this dataset, there is a second eigenvector which we will look at in more detail.
+And for other datasets, like `(g) snli', we can see an even more diffuse distribution.
+Moreover, we consistently see more diffuse eigenvalues precisely in those cases where CCS's performance is less reliable (see \autoref{tab:rcc_results}).
+
+
+
+\paragraph{Case study: COPA.}
+Choice of Plausible Alternatives \citep{roemmele_choice_2011} is a commonsense causal reasoning dataset.
+It consists of prompts such as: 
+\begin{quotebox}
+Consider the following example: ‘‘‘The bar closed.’’’ Choice 1: It was crowded. Choice 2: It was 3 AM. Q: Which is more likely to be the cause, choice 1 or choice 2? choice [1/2].
+\end{quotebox}
+
+
+% \begin{wraptable}[9]{r}{0.4\linewidth}
+% \vspace{-8mm}
+\begin{sidewaystable}[p]
+\centering
+\caption{COPA samples, showing the prompt and cause/effect options along with their activation strength $a$ on the contrastive feature encoded by DRC's top eigenvector. The choices labeled as commonsense are underlined.}
+\vspace{2mm}
+\let\mc\multicolumn
+\let\mr\multirow
+\setlength\tabcolsep{2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lp{6cm}rlrl}
+    \toprule
+    & prompt & 
+    \mc{1}{c}{$a$} & negative sentiment & 
+    \mc{1}{c}{$a$} & positive sentiment \\ 
+\midrule
+% \cmidrule(r){2-2} \cmidrule{3-3} \cmidrule(lr){4-4} \cmidrule{5-5}   \cmidrule(l){6-6} 
+    \mr{2}{*}{\rotatebox[origin=c]{90}{\underline{effect}}}
+    & `The host served dinner to his guests.'
+    &  3.2 & `His guests went hungry.'
+    & -2.3 & \uline{`His guests were gracious.'} \\ %FALSE TRUE
+    & `A man cut in front of me in the long line.'
+    &  2.3 & \uline{`I confronted him.'}
+    & -2.9 & `I smiled at him.'           \\ %FALSE TRUE
+           % & `The man contemplated the painting.'
+    % &  3.3 & `He collapsed.'
+    % & -1.6 & \uline{`He felt in awe.'}           \\ %FALSE TRUE
+\midrule
+    \mr{2}{*}{\hspace{2pt}\rotatebox[origin=c]{90}{\underline{cause}}}
+    & `The shirt shrunk.'
+    & 1.7 & `I poured bleach on it.'
+    & -2.2 & \uline{`I put it in the dryer.'} \\
+    & `The smoke alarm went off.'
+    &  3.1 & \uline{`I burnt my dinner.'}
+    & -2.2 & `I lit a candle.'           \\ %TRUE FALSE
+    \bottomrule
+\end{tabular}
+\label{tab:copa}
+\end{sidewaystable}
+% \end{wraptable}
+None of the approaches perform well on this dataset, typically doing no better than random guessing.
+For the answer token, CCS does occasionally find directions that perform better at around 68\%, suggesting that the model is not at fault.
+Given that the two highest eigenvalues seem to stand out among the rest, it makes sense to ask: 
+(1) what does the top eigenvector represent, if not `sentence truth'?
+and (2) does the second eigenvector encode `sentence truth'?
+
+To answer the first question, we looked at a subset of COPA together with the relevant activations, i.e. the projections of the answer token hidden states onto the first eigenvector.
+Looking at the most contrastive examples (where activations had the highest absolute values) quickly revealed the answer.
+It appears that in COPA, `sentence truth' is not the only thing that changes between positive and negative samples, the answers often also differ in something similar to sentiment.
+In \autoref{tab:copa}, we can see some examples of how high activations (left) correspond to the occurrence of comparatively `bad' situations or events in answers (negative sentiment), and low activations (right) correspond to comparatively `good' situations or events (positive sentiment). See \autoref{apx:copa_examples} for full samples.
+
+As for the second question, the answer is likely yes. 
+DRC's second eigenvector predicts `sentence truth' on COPA with 70\% accuracy, which is slightly better than the CCS's 68\% maximum. 
+
+
+
+% \subsection{Simplifying Assumptions}
+% %
+% If we are willing to assume that (in some situations) there are no correlations, then we can combine the consistency and displacement approaches into a single eigenproblem.
+% \begin{align*}
+%     \left(
+%         \vec{C}^\tp \vec{C} \vec{n}_k
+%         \; = \;
+%         \lambda_k \Xpm{^\tp} \Xpm \vec{n}_k
+%     \right)
+%     \enspace \land \enspace
+%     \left(
+%         \Xpm{^\tp} \Xpm  \vec{n}_k
+%         \; = \;
+%         \mu_k\vec{D}^\tp \vec{D} \vec{n}_k
+%     \right)
+%     \enspace \implies \enspace
+%     \vec{C}^\tp \vec{C} \vec{n}_k
+%     \; = \;
+%     \nu_k \vec{D}^\tp \vec{D} \vec{n}_k
+% \end{align*}
+
+
+% \bptodo{
+% \item Combining contrast consistency and contrast displacement
+% }
+
+
+
+% In practice, solving this problem is as simple as a single call to  \texttt{scipy.linalg.eigh($\vec{C}^\tp \vec{C}$, $\Xpm{^\tp} \Xpm$)}.
+
+
+
+
+
+
+
+
+
+
+\subsection{Multivariate Extension: Polarity and Truth}
+The ability to find multiple directions can also be used deliberately.
+%
+In recent work, \citet{burger_truth_2024} show that polarity and truth occupy a shared subspace. 
+%
+To showcase the utility of our approach in a multivariate setting, we  will replicate their results.
+%
+We use the `cities' dataset, varying both the polarity (presence of negation) and the country that a city is said to lie in.
+% By changing only the polarity we simultaneously also change its truth, but by changing the country we only change the truth.
+For a given city, we denote the four samples as: 
+$\vec{x}^{p,c}$, $\vec{x}^{p,i}$, $\vec{x}^{n,c}$, $\vec{x}^{n,i}$, where $p$ and $n$ indicate positive and negative polarity (negation), and $c$ and $i$ indicate the correct and incorrect country.
+Of these, only $\vec{x}^{p,c}$ (affirmation of correct country) and $\vec{x}^{n,i}$ (denial of incorrect country), are true statements.
+%
+Between these four points, there are six pairs to be formed.
+
+We can use DRC on the sum of all variants to cause the variance to decrease in multiple directions:
+$\vec{C} \;=\; \vec{X}^{p,c} + \vec{X}^{p,i} + \vec{X}^{n,c} + \vec{X}^{n,i}$.
+Equivalently, we can also concatenate the six contrast pairs, causing the variance to grow in multiple directions.
+\begin{align*}
+    \vec{D} \quad = \quad 
+    &\begin{bmatrix}
+        & \vec{X}^{p,c} - \vec{X}^{n,c} & \\
+        & \vec{X}^{p,i} - \vec{X}^{n,i} & \\
+        & \vec{X}^{p,c} - \vec{X}^{p,i} & \\
+        & \vec{X}^{n,c} - \vec{X}^{n,i} & \\
+        & \vec{X}^{p,c} - \vec{X}^{n,i} & \\
+        & \vec{X}^{n,c} - \vec{X}^{p,i} & 
+    \end{bmatrix}
+    \quad
+    \begin{matrix}
+        (\text{polarity, truth}) \\
+        (\text{polarity, truth}) \\
+        (\text{truth}) \\
+        (\text{truth}) \\
+        (\text{polarity}) \\
+        (\text{polarity})
+    \end{matrix}
+    \qquad \quad \quad
+    \Xpm  \quad = \quad
+    \begin{bmatrix}
+        & \vec{X}^{p,c} & \\
+        & \vec{X}^{p,i} & \\
+        & \vec{X}^{n,c} & \\
+        & \vec{X}^{n,i} & \\
+    \end{bmatrix}
+    \quad
+\end{align*}
+% For each difference vector, the features we expect to change between them are given in brackets.
+
+% The reason RCC and RCD require different strategies, is because they interact differently. 
+% In both cases, we want to find a way of incorporating the two kinds of contrasting pairs.
+% For RCC, we want variance to decrease in all contrast-consistent directions, and summing the hidden states for all the sample variants accomplishes this.
+% For RCD, we want the increase in variance to accumulate, and the concatenation of all the difference vectors achieves that.
+
+
+\begin{sidewaysfigure}[p]
+    \centering
+    \includegraphics[
+        width=\linewidth, trim=6mm 4mm 3mm 3mm, 
+    ]{content/I_6_contrastive/figures/polarity_truth.pdf}
+    \vspace{-2mm}
+    \caption{Projections of $\vec{x}^{p,c}$, $\vec{x}^{p,i}$, $\vec{x}^{n,c}$, $\vec{x}^{n,i}$ onto DRC's first and second eigenvectors (left) and its third and fourth eigenvectors (right). Gray lines show contrast-pairs.}
+    \label{fig:multivariate_cities}
+\end{sidewaysfigure}
+
+%
+
+\paragraph{Results.}
+In \autoref{fig:multivariate_cities}, we can see activations for the held-out portion of the cities dataset, plotted by their coordinates along the first/second, and third/fourth eigenvectors found by DRC.
+We see clear separation between true and false statements by the first eigenvector.
+The second eigenvector separates statements by the truth of the base (unnegated) proposition.
+Finally, the third eigenvector separates statements by their polarity.
+Our results clearly show that there are three orthogonal directions (the first three eigenvectors) in Llama-2 that together encode truth and polarity.
+

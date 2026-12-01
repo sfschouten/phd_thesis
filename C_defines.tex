@@ -1,0 +1,605 @@
+
+% todo notes
+\newcommand{\bptodo}[1]{\todo[inline,caption={}]{TODO: \vspace{-8pt}\begin{itemize}\setlength\itemsep{0pt}#1\end{itemize}}}
+
+\newcommand{\todoB}[1]{\todo[color=green!40]{#1}}
+
+
+
+
+
+% Sets chapter titles to not appear at the bottom of a page.
+\makeatletter
+\pretocmd{\section}{\needspace{4\baselineskip}}{}{}
+\makeatother
+
+
+
+
+
+% % % % % % % % % % % % % % % %
+% % %     REFERENCES      % % % 
+% % % % % % % % % % % % % % % %
+
+\renewcommand*{\chapterautorefname}{Chapter} 
+\renewcommand*{\sectionautorefname}{Section} 
+\renewcommand*{\subsectionautorefname}{Section} 
+\renewcommand*{\appendixautorefname}{Appendix} 
+
+
+\makeatletter
+
+% Name used by \autoref when the stored type is "appendix"
+\providecommand*\appendixautorefname{Appendix}
+
+% A flag we switch on at \appendix time
+\newtoggle{Hy@inappendix}
+\togglefalse{Hy@inappendix}
+\apptocmd{\appendix}{\toggletrue{Hy@inappendix}}{}{\errmessage{Failed to patch \string\appendix}}
+
+% If we're in the appendix and the current type is one of these,
+% force hyperref to store the type as "appendix" in the .aux label.
+\newcommand*\Hy@checkappendixparam[1]{%
+  \def\Hy@tempa{#1}%
+  \ifx\Hy@param\Hy@tempa
+    \let\Hy@param\Hy@appendixstring
+  \fi
+}
+
+% Patch hyperref's label-type setter
+\patchcmd{\hyper@makecurrent}{%
+  \ifx\Hy@param\Hy@chapterstring
+    \let\Hy@param\Hy@chapapp
+  \fi
+}{%
+  \iftoggle{Hy@inappendix}{%
+    \Hy@checkappendixparam{chapter}%
+    \Hy@checkappendixparam{section}%
+    \Hy@checkappendixparam{subsection}%
+    \Hy@checkappendixparam{subsubsection}%
+    \Hy@checkappendixparam{paragraph}%
+    \Hy@checkappendixparam{subparagraph}%
+  }{%
+    \ifx\Hy@param\Hy@chapterstring
+      \let\Hy@param\Hy@chapapp
+    \fi
+  }%
+}{}{\errmessage{Failed to patch \string\hyper@makecurrent}}
+
+\makeatother
+
+
+
+
+% Table of contents
+
+% Sets chapter titles to not appear at the bottom of a page.
+\makeatletter
+\pretocmd{\l@chapter}{\needspace{4\baselineskip}}{}{}
+\makeatother
+
+% Make room for 3+ digit ToC page numbers
+\setpnumwidth{2.5em}     % default is often ~2em; increase as needed
+% \setrmarg{4em}         % keep right margin >= \pnumwidth (+ a bit)
+
+
+
+
+
+
+
+
+% % % % % % % % % % % % % % % %
+% % %      CITATIONS      % % % 
+% % % % % % % % % % % % % % % %
+
+% Define bibtex compatiible commands
+\let\citep\parencite
+\newcommand{\citet}[1]{\textcite{#1}}
+\newcommand{\citef}[1]{\footcite{#1}}
+
+
+% Define 'Full citation' macro, for referencing my publications in thesis struture section
+\newbibmacro*{author:title:booktitle}{%
+  \bibhyperref{%
+  % --- authors (complete list) ---
+  \printnames[][-\value{listtotal}]{author}%
+    % --- year (uses labelyear, works with date/year; adds a/b via extrayear if needed) ---
+  \iffieldundef{labelyear}
+    {}
+    {%
+      \setunit{\addspace}%
+      \printtext{(\printfield{labelyear}\printfield{extrayear})}%
+    }%
+  % --- title ---
+  \setunit{\addcomma\space}%tims'
+  \printfield{title}%
+  % --- booktitle / proceedings – printed only if present ---
+  \iffieldundef{booktitle}%
+    {% 
+      \setunit{\addcomma\space} \printtext[emph]{\printfield{eventtitle}}%
+    }%
+    {%
+      \setunit{\addcomma\space} \printfield{booktitle}%
+    }%
+  }
+}
+
+% Full cite command  \citefull{<key>}
+\DeclareCiteCommand{\citefull}
+  {\usebibmacro{prenote}}           % <opening bracket> & pre‑notes
+  {\usebibmacro{author:title:booktitle}} % the macro we just wrote
+  {\multicitedelim}                 % separator in multicites
+  {\usebibmacro{postnote}}          % post‑notes & <closing bracket>
+
+
+
+% Use pubstate as a fallback for the citation label date
+\DeclareLabeldate{%
+  \field{date}
+  \field{year}
+  \field{pubstate}
+  \field{urldate}
+  \literal{n.d.}
+}
+% Corresponding warning when urldate is used
+\newbibmacro*{warn:urldateaslabeldate}{%
+  \ifbibliography{%
+    \ifboolexpr{
+      test {\iffieldundef{date}}
+      and test {\iffieldundef{year}}
+      and test {\iffieldundef{pubstate}}
+      and not test {\iffieldundef{urlyear}}
+    }
+      {\todo{Label date set to urldate.}}%
+      {}%
+  }{}%
+}
+
+% Inject the warning before every finentry (affects all bib drivers)
+\xpretobibmacro{finentry}
+  {\usebibmacro{warn:urldateaslabeldate}}
+  {}
+  {\PackageWarning{biblatex}{Patching finentry failed}}
+
+
+
+
+
+
+
+
+
+% % % % % % % % % % % % % % % % %
+% % %      BIBLIOGRAPHY     % % % 
+% % % % % % % % % % % % % % % % %
+
+% Set it so that the bibliography produces an unnumbered chapter.
+\defbibheading{bibliography}[\bibname]{%
+\chapter*{#1}%
+\addcontentsline{toc}{chapter}{Bibliography}%
+}
+
+% Remove month/day, only year necessary
+\AtEveryBibitem{\clearfield{month}}
+\AtEveryBibitem{\clearfield{day}}
+
+% Remove location from inproceedings
+\AtEveryBibitem{%
+  \ifentrytype{inproceedings}{%
+    \clearlist{location}% biblatex “location” (modern)
+    \clearfield{address}% BibTeX/BibLaTeX legacy name sometimes still used
+    \clearfield{venue}% if the conference city is stored as “venue”
+  }{}%
+}
+% Don't care about language, all English
+\AtEveryBibitem{%
+  \clearlist{language} 
+}
+
+% Remove redundant 'Forthcoming' 
+\AtEveryBibitem{%
+  \iffieldequalstr{pubstate}{forthcoming}{\clearfield{pubstate}}{}%
+}
+
+
+% Change bibliography items
+\setcounter{biburlnumpenalty}{9000}
+\setcounter{biburllcpenalty}{9000}
+% \setcounter{biburulcpenalty}{9000}
+
+
+% Remove the “Ed. by …” block
+\renewbibmacro*{byeditor}{}
+\renewbibmacro*{byeditor+others}{}
+
+% Only add URL if no DOI is available
+\renewbibmacro*{doi+eprint+url}{%
+  \iffieldundef{doi}
+    {%
+      \usebibmacro{eprint}%     archive-specific electronic identifier
+      \newunit\newblock
+      \usebibmacro{url}%
+    }
+    {%
+      \printfield{doi}%
+    }%
+}
+
+% Allow 'pp. NNN--MMM' to be broken up across lines
+\AtBeginBibliography{%
+  \renewcommand*{\ppspace}{\addspace\allowbreak}%
+}
+
+
+% Overwrite because pubstate=forthcoming was producing an empty pair of parentheses.
+\renewbibmacro*{issue+date}{%
+  \ifboolexpr{
+    test {\iffieldundef{issue}}
+    and
+    (
+      test {\usebibmacro{bbx:ifmergeddate}}
+      or
+      test {\iffieldundef{year}}    % hacky?
+    )
+  }
+    {}
+    {\printtext[parens]{%
+       \printfield{issue}%
+       \setunit*{\addspace}%
+       \usebibmacro{bbx:ifmergeddate}
+         {}
+         {\printdate}%
+     }%
+     \newunit}}
+
+
+% Make @misc and @online titles behave like @article/@inproceedings titles
+\DeclareFieldFormat[misc]{title}{\mkbibquote{#1\isdot}}
+\DeclareFieldFormat[misc]{citetitle}{\mkbibquote{#1}}
+
+\DeclareFieldFormat[online]{title}{\mkbibquote{#1\isdot}}
+\DeclareFieldFormat[online]{citetitle}{\mkbibquote{#1}}
+
+
+% Suppress empty "In:" for @inproceedings when there's no booktitle/maintitle
+\renewbibmacro*{in:}{%
+  \ifentrytype{inproceedings}
+    {%
+      \ifboolexpr{
+        test {\iffieldundef{booktitle}}
+        and
+        test {\iffieldundef{maintitle}}
+      }
+        {}% no container title -> print nothing
+        {\printtext{\bibstring{in}\intitlepunct}}%
+    }
+    {\printtext{\bibstring{in}\intitlepunct}}% all other entry types unchanged
+}
+
+
+% Add 'Presented At:' for eventtitles
+\NewBibliographyString{presented_at}
+\DefineBibliographyStrings{english}{presented_at = {Presented At}}
+
+
+% Do not print eventtitle if there is are published proceedings (booktitle) 
+\DeclareFieldFormat[inproceedings]{eventtitle}{%
+  \ifboolexpr{
+    test {\iffieldundef{booktitle}}
+    and
+    test {\iffieldundef{maintitle}}
+  }
+    {\ifbibliography{\bibstring{presented_at}\addcolon\space#1}{#1}}%
+    {}%
+}
+
+
+% Warning macro: booktitle present AND pages missing
+\newbibmacro*{warn:missingpages}{%
+  \ifbibliography{%
+    \ifboolexpr{
+      not test {\iffieldundef{booktitle}}
+      and
+      test {\iffieldundef{pages}}
+    }
+      {\todo{Missing pages.}}%
+      {}%
+  }{}%
+}
+
+
+\xpatchbibdriver{article}
+  {\usebibmacro{finentry}}
+  {\usebibmacro{warn:missingpages}\usebibmacro{finentry}}
+  {}
+  {\PackageWarning{biblatex}{Patching inproceedings driver failed}}
+
+  
+\xpatchbibdriver{inproceedings}
+  {\usebibmacro{finentry}}
+  {\usebibmacro{warn:missingpages}\usebibmacro{finentry}}
+  {}
+  {\PackageWarning{biblatex}{Patching inproceedings driver failed}}
+
+
+% Print ISSN right after ISBN in inproceedings
+\xpatchbibdriver{inproceedings}
+  {\printfield{isbn}}
+  {\printfield{isbn}\newunit\printfield{issn}}
+  {}{\PatchFailed}
+
+
+
+
+
+
+% for shorter urls
+\newcommand{\lurl}[1]{\href{https://#1}{#1}}
+
+
+
+% table shortcuts
+\let\mc\multicolumn
+\let\mr\multirow
+\let\rb\rotatebox
+
+
+
+% To discard certain columns from data read into pgfplots
+\pgfplotsset{
+    discard if not/.style 2 args={
+        x filter/.append code={
+            \edef\tempa{\thisrowno{#1}}
+            \edef\tempb{#2}
+            \ifx\tempa\tempb
+            \else
+                \def\pgfmathresult{inf}
+            \fi
+        }
+    }
+}
+
+
+
+% tables
+\newcolumntype{A}{ >{$} r <{$} @{} >{${}} l <{$} } % A for "align"
+
+
+
+% math
+
+\let\vec\mathbf
+
+\let\tp\intercal
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+
+\newcommand{\E}{\mathbb{E}}
+
+
+
+
+
+
+
+% For toxic message quotes
+\newtcolorbox{quotebox}{
+  enhanced,
+  breakable,
+  colback=white,
+  sharp corners,
+  frame hidden,
+  borderline west={1mm}{0pt}{gray},
+  boxsep=0mm,
+  left=2mm,
+  left skip=.5mm,
+  top=.5mm,
+  right=1mm,
+  bottom=.5mm,
+  before=,
+  before skip=2mm,
+  middle=0mm,
+  after=,
+  before upper=\color{darkgray},
+}
+
+
+
+% for definition
+\newtheorem{definition}{Definition}
+
+
+
+
+
+% Custom footnote macro that allows the footnote marker to be placed above punctuation like ',' or '.'.
+\makeatletter
+\makeatletter
+
+% \punctfootnote[<punct>][<pos>]{<text>}
+% <pos> in [0,1]: 0 = marker over punct, 1 = marker to the right
+\newcommand\punctfootnote{%
+  \@ifnextchar[{\punctfootnote@i}{\punctfootnote@i[]}%
+}
+\def\punctfootnote@i[#1]{%
+  \@ifnextchar[{\punctfootnote@ii[#1]}{\punctfootnote@ii[#1][0]}%
+}
+\def\punctfootnote@ii[#1][#2]#3{%
+  \begingroup
+    % Step counter, hyperref-aware if available
+    \if@minipage
+      \ifcsname H@refstepcounter\endcsname
+        \H@refstepcounter\@mpfn%
+      \else
+        \stepcounter\@mpfn%
+      \fi
+      \protected@xdef\@thefnmark{\thempfn}%
+    \else
+      \ifcsname H@refstepcounter\endcsname
+        \H@refstepcounter{footnote}%
+      \else
+        \refstepcounter{footnote}%
+      \fi
+      \protected@xdef\@thefnmark{\thefootnote}%
+    \fi
+%
+    % Clamp pos to [0,1] by comparing in pt units
+    \def\punctfn@pos{#2}%
+    \dimen@=\punctfn@pos\p@\relax
+    \ifdim\dimen@<\z@ \def\punctfn@pos{0}\fi
+    \ifdim\dimen@>\p@ \def\punctfn@pos{1}\fi
+%
+    \let\punctfn@orig@makefnmark\@makefnmark
+    \def\punctfn@punct{#1}%
+%
+    \def\@makefnmark{%
+      \setbox0=\hbox{\@textsuperscript{\normalfont\@thefnmark}}%
+      \setbox2=\hbox{\punctfn@punct}%
+      % shift = pos * width(punct)  (works with decimal pos)
+      \dimen2=\punctfn@pos\wd2\relax
+      % total width = width(mark) + shift
+      \dimen4=\wd0 \advance\dimen4 by \dimen2
+      \hbox to \dimen4{%
+        \rlap{\kern\dimen2 \copy0}%
+        \box2\hss
+      }%
+    }%
+%
+    \if@minipage
+      \@mpfootnotemark
+      \let\@makefnmark\punctfn@orig@makefnmark
+      \@mpfootnotetext{#3}%
+    \else
+      \@footnotemark
+      \let\@makefnmark\punctfn@orig@makefnmark
+      \@footnotetext{#3}%
+    \fi
+  \endgroup
+}
+
+% Redefine \footnote:
+%   \footnote{...}
+%   \footnote[<punct>]{...}
+%   \footnote[<punct>][<pos>]{...}
+\renewcommand\footnote{%
+  \@ifnextchar[{\footnote@i}{\punctfootnote[]}%
+}
+\def\footnote@i[#1]{%
+  \@ifnextchar[{\footnote@ii[#1]}{\punctfootnote[#1]}%
+}
+\def\footnote@ii[#1][#2]#3{%
+  \punctfootnote[#1][#2]{#3}%
+}
+
+\makeatother
+
+
+
+
+% Custom underline 
+\renewcommand{\ULdepth}{1.8pt}
+\contourlength{0.8pt}
+
+\newcommand{\myuline}[1]{%
+  \uline{\phantom{#1}}%
+  \llap{\contour{white}{#1}}%
+}
+
+
+
+\DeclareFloatingEnvironment[
+    fileext=lofo,                   % File extension for list of 'myfloat'
+    listname={List of Formulae},   % Title for the list
+    name=Formulae,                 % Caption name (e.g., Box 1)
+    autorefname=Formulae,
+]{formulae}
+
+
+\DeclareFloatingEnvironment[
+    fileext=lopc,                  % File extension for list of 'myfloat'
+    listname={List of Pseudocode}, % Title for the list
+    name=Pseudocode  % Caption name (e.g., Box 1)
+]{pseudocode}
+
+
+\DeclareFloatingEnvironment[
+    fileext=loe,                  % File extension for list of 'myfloat'
+    listname={List of Examples},  % Title for the list
+    name=Example                  % Caption name (e.g., Box 1)
+]{example}
+
+
+\DeclareFloatingEnvironment[
+    fileext=lop,                  % File extension for list of 'myfloat'
+    listname={List of Prompts},   % Title for the list
+    name=Prompt,                  % Caption name (e.g., Box 1)
+    autorefname=Prompt,
+]{prompt}
+
+
+
+\setminted{
+  breaklines,
+  breakanywhere,
+  breaksymbolleft=\raisebox{0.8ex}{\tiny$\hookrightarrow$}\,,
+  breaksymbolright=\,
+}
+
+
+
+
+
+
+
+
+% Commands to add an epigraph and an introduction to part title-pages.
+% Use both directly before \part:
+%   \partepigraph{quote}{source}
+%   \partintro{file}   file is \input between the title and the epigraph
+\makeatletter
+\newcommand{\partepigraph}[2]{%
+  \def\@partepigraph{%
+    \setlength{\epigraphwidth}{0.7\textwidth}%
+    \epigraph{#1}{#2}}%
+}
+\newcommand{\partintro}[1]{\def\@partintro{\input{#1}}}
+\let\@partepigraph\relax
+\let\@partintro\relax
+\renewcommand{\afterpartskip}{%
+  \par\vskip 3\onelineskip
+  \@partintro
+  \par\vskip 3\onelineskip
+  \@partepigraph
+  \par\vfill\newpage
+  \global\let\@partepigraph\relax
+  \global\let\@partintro\relax
+}
+\makeatother
+
+
+
+
+
+% Full-bleed figure on the verso (left) page facing a part title-page.
+% Use directly before \part (and \partepigraph). The figure is stretched to
+% the full page, so it should be a page-sized PDF (170mm x 240mm).
+% The InDesign exports carry 3mm of bleed (176mm x 246mm) and their internal
+% clip path stops a fraction short of that bleed edge, which shows up as a
+% hairline white border. Clipping away the bleed (8.5bp on each side) removes
+% it and restores the artwork to its intended 1:1 size.
+% The trim values below are left/bottom/right/top and must stay literal:
+% graphicx parses the trim key with delimited arguments, so a macro here
+% would not be expanded.
+\newcommand{\partfigure}[1]{%
+  \cleartoverso
+  \thispagestyle{empty}%
+  \AddToHookNext{shipout/background}{%
+    \put(0,-\paperheight){%
+      \includegraphics[trim=8.5bp 8.5bp 8.5bp 8.5bp,clip,
+        width=\paperwidth,height=\paperheight]{#1}}}%
+  \null
+  \clearpage
+}

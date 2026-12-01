@@ -1,0 +1,36 @@
+\section{Conclusion}
+% \bptodo{\item}
+We have proposed toxic reasoning, and our toxic reasoning schema, which separates a message's main propositional content from the attitudes towards those propositions.
+After identifying the difficulties associated with defining (categories of) toxicity based on causes and effects, we have defended our choice of focusing on what is conveyed by messages instead.
+
+We have argued that toxic reasoning improves explainability by: 
+(1) enabling explanations that appeal to the conditions on which the predictions are based; and
+(2) allowing for span annotations that focus on specific aspects of what is implied.
+
+To demonstrate how our toxic reasoning schema is used to ground toxic categories in toxic implications, we have presented a mapping to the IHC and to EDOS.
+We foresee mappings to our toxic reasoning schema being made for many taxonomies focusing on various kinds of toxic language.
+We expect that the schema will be useful for rigorously defining categories of toxic language. 
+
+In future work, we hope to see dataset annotations that make use of the schema for increased consistency, and decreased subjectivity.
+%
+With such annotated data, we can also hope for the creation of better, more robust toxic language detection models. 
+Models could potentially be trained to predict the traits of the schema directly, using the mappings to produce predictions for existing taxonomies. 
+If datasets were to be annotated for (parts of) the schema, the traits could also be used as an auxiliary objective during training, or as probing data to uncover if models struggle to represent any traits.
+
+
+\section{Limitations}
+
+By focusing on what a message conveys, we do not necessarily avoid the problematic aspects of \markcause{} and \markeffect{}. 
+% As we already explained under `inferential origin' in \autoref{ssec:schema}, the presence of a word (like a slur) can itself imply something toxic. 
+
+There are categories where even if we define it in terms of what is being implied, we still run into causes or effects. 
+Take for example, the case of {`mansplaining'} (known in EDOS as \textit{``Animosity -- 3.4 Condescending explanations or unwelcome advice''}).
+%it is neither the content nor the form of what was said that implies the inferiority of women. 
+We argue that at the core of this type of toxicity lies an implication that women are ignorant, unintelligent, or otherwise in need of having things explained to them. 
+However, crucial to the category is the fact that this is not asserted directly. 
+Instead, the sexist implication originates from the (perceived) motivation behind the explanation.
+The inferential origin is the \markcause{} of the toxicity. 
+This is why in \autoref{ssec:approach} we say ``avoids the hard problems of world modeling, and theory of mind \textit{whenever possible}''. 
+Sometimes, categories appeal to causes or effects by definition.
+
+

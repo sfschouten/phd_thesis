@@ -1,0 +1,54 @@
+\section{Introduction}
+% Here you motivate the work, why does it matter, who does this benefit, etc. 
+
+% language modeling likely benefits from incorporating context (since context plays a role in determining what people write/say)
+% some context may be inferred from the utterances themselves, but not necessarily all
+%   - some kinds of context, like background knowledge common to the language speakers, may already be present in language models, but can still be complemented by knowledge bases.
+%   - even for examples where it needs not be complemented, being able to condition on it explicitly is valuable
+%     - e.g. 
+%   -
+
+
+The probability a language model should assign to a sequence depends not only on what is being said, but also on the context, i.e. who is saying it, where, when, and why. 
+Some types of context such as (cultural) background knowledge may already be represented to some degree within pre-trained language models.
+%Cultural background knowledge may be one type of context that is already represented to some degree within pre-trained language models.
+However, recent work shows that when it comes to world knowledge language models and knowledge bases are complementary, and that various forms of integration are beneficial \citep{safavi_relational_2021}. 
+%
+Being able to condition on the context explicitly would be particularly useful when we consider, for example, more specific cultural knowledge or interpersonal knowledge, which are unlikely to be contained in pre-training corpora.
+
+In order to integrate language models and knowledge bases effectively it is important to know precisely how these two sources of information complement each other. 
+Entities are specifically interesting as they occur within characteristic contexts learnable by language models and at the same time provide access to knowledge graphs. 
+
+In this work, we investigate what information is present in the entity representations of Transformer-based \citep{vaswani_attention_2017} language models. We also study whether some entities' representations contain more information than others and why. Finally, we show how much these aspects change after a pre-trained language model is fine-tuned.
+
+For our investigation we choose news articles as our primary source of data. 
+News articles often describe events that involve numerous entities, which 
+is the primary reason they have been used in the past for entity-related tasks such as NERC \citep{tjong_kim_sang_introduction_2003}, NEL \citep{hoffart_robust_2011}, and coreference resolution \citep{pradhan_conll-2012_2012}.
+We fine-tune and evaluate our models for news topic classification and masked language modeling.
+For this purpose, we collect a new dataset of English news articles by following links cited on Wikipedia pages covering many newsworthy incidents \citep{vossen_dont_2018}.
+%
+Our data collection method allows for this dataset to easily be expanded with additional topics and languages in the future. 
+Furthermore, the set of entities linked to from Wikipedia pages covering such incidents can also provide us with a `shortlist' of entities likely to be referenced in the news articles themselves. These entity links will allow integration with Wikidata, an avenue we wish to explore in future work.
+
+Our analysis includes two complementary methods: diagnostic models \citep{veldhoen_diagnostic_2016,adi_fine-grained_2017,conneau_what_2018} and a novel method of analysis we call entity mention substitution.
+\textit{Diagnostic models} are trained on a relevant task (in our case entity recognition) with hidden representations of another model as input. The diagnostic model is kept as simple as possible such that its performance can be attributed to the information being available in the hidden representation. 
+\textit{Entity mention substitution} measures the impact of various kinds of substitutions on the prediction of the model.
+If the impact is high we interpret this as evidence that the entity was important for the prediction.
+By manipulating which entities we choose as substitutes and by comparing the results to those of the diagnostic models, we answer the following research questions: 
+
+\begin{itemize}[leftmargin=3em,align=right]
+    \item[\textbf{RQ1:}] When entities are mentioned in the input text, are they identified and used by Transformer-based language models?
+    \item[\textbf{RQ2:}] Does a Transformer-based language model either partially, or fully represent entities by their type?
+    \item[\textbf{RQ3:}] Do the answers to RQ1 \& RQ2 depend on:  \textbf{(a)} the frequency with which an entity mention occurs in the data; and \textbf{(b)} the distribution of that entity across the news topics?
+\end{itemize}
+
+
+% Contributions
+We make two important contributions. 
+First, we collect a novel news classification dataset we call RefNews-12, which consists of 106,167 articles which cover 9,878 incidents grouped by 12 topics.
+Second, we analyze what information is present in entity representations in two ways. One concerns training and evaluating diagnostic models on entity recognition using only the model's hidden representations for entities as input. The other involves corrupting entity mentions in the data in various ways, showing how the model relies on the entities to make predictions.
+
+We find that entities are identified in pre-trained models both before and after fine-tuning. 
+Entities are also used to perform the task for which the model is trained or fine-tuned, even if they cannot be identified clearly by their representation.
+We also find that entities are represented by more than their type.
+Finally, our experiments suggest that the importance of the frequency with which entities occur and entities' distribution over topics is task-specific.

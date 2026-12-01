@@ -1,0 +1,31 @@
+\section{Related Work}
+CCS has seen a number of other analyses since its publication.
+
+\citet{fry_comparing_2023} introduce the midpoint-displacement loss function.
+This function uses the same sum and difference vectors that make up our $\vec{C}$ and $\vec{D}$ matrices. 
+They argue that CCS is optimizing for a trade-off between the angle to the sum vectors and the angle to the difference vectors.
+We argue that both should be relativized, removing the component that biases CCS to the directions of higher variance.
+
+\citet{farquhar_challenges_2023} give proofs and demonstrate empirically that CCS can find features other than truth. 
+While this can get in the way of the original goal of `eliciting latent knowledge', it can also be seen as an advantage that makes CCS more widely applicable.
+Our approach gives an orthonormal basis with eigenvalues that indicate to what extent each direction is contrast consistent. 
+Thus, if there are multiple binary features present in our contrast pairs, this can be diagnosed and, if necessary, addressed.
+
+\citet{levinstein_still_2024} also identify problems around isolating truth, and report CCS failing to learn the `sentence truth' feature under various experimental settings, possibly because it was learning another feature instead. 
+
+\citet{belrose_vinc-s_2024} analyze and extend CRC-TPC, a method closely related to CCS. 
+They show how the objective of CRC-TPC can be decomposed into separate interpretable terms, and then propose a number of additions, including a paraphrase invariance term and a supervised term. 
+Similar to this work, their approach is also reducible to an eigendecomposition.
+While the solutions explored are similar, \citeauthor{belrose_vinc-s_2024} focus on classification performance, whereas we explore how contrastive eigenproblems can help diagnose problems in the data, and enable extensions to multivariate settings.
+
+Finally, \citet{laurito_cluster-norm_2024} point to a problem where directions may be found that encode functions of features already represented along their own direction (e.g. the polarity-sensitive truth direction). 
+To address it, they introduce a procedure where activations are clustered and then normalized (on both mean and variance) within each cluster. 
+They show that this procedure improves the accuracy of CCS and CRC-TPC in various settings.
+While \citeauthor{laurito_cluster-norm_2024} try to eliminate less-relevant contrastive directions, we aim to find all of them.
+
+% \citet{burger_truth_2024}
+
+% \citet{azizian_geometries_2025}  % orthogonal across tasks
+
+% \citet{bao_probing_2025}  % 
+

@@ -1,0 +1,50 @@
+
+
+% commonly used variables in relation to CCS
+\newcommand{\xp}{\vec{x}^+}
+\newcommand{\xm}{\vec{x}^-}
+
+
+%
+\renewcommand{\Xp}[1][]{\stackon[0.3ex]{\vec{X}#1}{\scriptscriptstyle \smash{\hspace{.06ex}\bm{+}}\vphantom{=}}}
+
+\newcommand{\Xm}[1][]{\stackon[0.28ex]{\vec{X}#1}{\scriptscriptstyle \smash{\bm{-}}\vphantom{=}}}
+
+\newcommand{\Xpm}[1][]{\stackon[0.3ex]{\vec{X}#1}{\scriptscriptstyle \mathclap{\smash{\bm{+\kern-0.04ex-}}\vphantom{=}}}}
+
+
+
+
+
+% values
+\def\dir{\bm\theta}
+\def\udir{\hat{\bm\theta}}
+\def\pdir{\hat{\bm\theta}}
+\def\cdir{\bm{\gamma}}
+
+
+% https://tex.stackexchange.com/questions/21290/how-to-make-left-right-pairs-of-delimiter-work-over-multiple-lines
+\newcommand\MatchBrackets[2]{\left[#1\vphantom{#2}\right.\\\left.\vphantom{#1}#2\right]}
+
+
+% My own variant, taking arbitrary arguments and put each on its own line
+\newcommand*{\MatchBracketsN}[1]{%
+  \left[ \ManyVPhantom#1\relax \right. & \\\relax
+  \MatchBracketsM#1\relax
+  \left. \ManyVPhantom#1\relax \right] &
+}
+\newcommand{\MatchBracketsM}[1]{%
+  \ifx\relax#1\empty
+  \else
+    #1 &
+    \\\relax
+    \expandafter\MatchBracketsM
+  \fi
+}
+\newcommand{\ManyVPhantom}[1]{
+  \ifx\relax#1\empty
+  \else
+    \vphantom{#1}
+    \expandafter\ManyVPhantom
+  \fi
+}

@@ -1,0 +1,107 @@
+\begin{titlingpage}
+
+%%%%%%%%%%%%%%%%%%%%%% START page "Title"
+%%%%%%%%%%%%%%%%%%%%%% FRONT
+
+\begin{center}
+
+%% Extra whitespace at the top.
+\vspace{30mm}
+
+%% Print the title.
+{\makeatletter
+% \titlestyle\bfseries\LARGE\@title
+\bfseries\huge\@title
+\makeatother}
+
+%% Print the optional subtitle.
+{\makeatletter
+\ifx\@subtitle\undefined\else
+    \medskip
+    \titlefont\titleshape\Large\@subtitle
+\fi
+\makeatother}
+
+\end{center}
+%%%%%%%%%%%%%%%%%%%%%% END page "Title"
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%% START page "Title and Academisch Proefschrift"
+% IMPORTANT
+% For the most up-to-date Hora Finita instructions, 
+% please link through to the Hora Finita manuals:
+% NL: https://vu.nl/nl/onderzoek/promoveren
+% ENG: https://vu.nl/en/research/phd
+
+\cleardoublepage
+\thispagestyle{empty}
+\begin{center}
+
+\normalsize{VRIJE UNIVERSITEIT}\\
+\vspace{18mm}
+
+%% Print the title.
+{\makeatletter
+% \titlestyle\bfseries\LARGE\@title
+\bfseries\huge\@title
+\makeatother}
+
+%% Print the optional subtitle.
+{\makeatletter
+\ifx\@subtitle\undefined\else
+    \titlefont\titleshape\Large\@subtitle
+\fi
+\makeatother}
+% \\
+% \normalsize \textcolor{red}{(corps and font of title can be adjusted)}
+
+\vspace{25mm}
+
+\normalsize{ACADEMISCH PROEFSCHRIFT}\\
+\vspace{6mm}
+\normalsize ter verkrijging van de graad {D}octor of Philosophy\\
+aan de {V}rije {U}niversiteit {A}msterdam,\\
+op gezag van de rector magnificus\\
+prof.dr.~J.J.G.~Geurts,\\ 
+volgens besluit van de decaan\\
+van de Faculteit der Sociale en Geesteswetenschappen\\        
+in het openbaar te verdedigen\\       
+op maandag 2 november 2026 om 13.45 uur \\      
+in de universiteit\\
+\par\vspace {4cm}
+
+\vspace{10mm}
+\linespread{1.8}
+\normalsize door\\ {\normalsize Stefan Frederik Schouten}\\
+\normalsize geboren te Gouda
+
+\end{center}
+%%%%%%%%%%%%%%%%%%%%%% END page "Title and Academisch Proefschrift"
+
+%%%%%%%%%%%%%%%%%%%%%% START page "promoter"
+%%%%%%%%%%%%%%%%%%%%%% BACK 
+\clearpage
+\thispagestyle{empty}
+\noindent
+\begin{tabular}{@{}ll}
+promotor:           & prof.dr. P.T.J.M. Vossen \\
+\\
+copromotor:         & dr. P. Bloem \\
+                    & dr. I. Markov \\
+\\
+promotiecommissie:  & prof.dr. A.S. Fokkens\\
+                    & prof.dr. W. Daelemans \\
+                    & dr. T. Caselli \\
+                    & prof.dr. M. Hahn \\
+                    & dr. M. Cochez \\
+\end{tabular}
+
+
+% %%%%%%%%%%%%%%%%%%%%%% END page "promoter"
+
+
+\end{titlingpage}
+

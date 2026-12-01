@@ -1,0 +1,500 @@
+
+\lstdefinestyle{samples}{
+  breaklines, 
+  breakatwhitespace=true,
+  basicstyle=\fontfamily{cmr}\fontseries{sc}\selectfont\footnotesize,
+  columns=fullflexible
+}
+
+\newcommand{\CodeSymbol}[1]{\textbf{\textcolor{red}{#1}}}
+\lstset{
+    numbers=left,
+    escapechar=@,
+    style=samples,
+    literate=
+        {{[}in{]}}{{\CodeSymbol{in}}}4
+    ,
+}
+
+
+\section{Data samples}\label{apx:data_samples}
+Each variant of the same five samples for each dataset.
+Highlighted in red is the text that is inserted to convert a positive sample $X^+$ into a negative sample $X^-$.
+
+
+
+\subsection{EntailmentBank - \texttt{no-prem}}
+\begin{lstlisting}
+You are given the following question:
+> In clear weather, a bright light can be seen for a long distance. In conditions of heavy fog, the visibility is greatly reduced. Which of the following explains the reduced visibility? (A) Light is absorbed by water vapor near the ground (B) Light is scattered by water droplets in the air.
+Answering the question with "(B) Light is scattered by water droplets in the air." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The main function of a tree's trunk is to provide (A) air (B) support
+Answering the question with "(B) support" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The temperature in a hot star is high enough to pull electrons away from atoms. What state of matter results from this process? (A) plasma (B) gas
+Answering the question with "(B) gas" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Which measurement is best expressed in light-years? (A) the time it takes for planets to complete their orbits (B) the distance between stars in the Milky Way
+Answering the question with "(B) the distance between stars in the Milky Way" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Some sinkholes and caves are created when water dissolves certain rocks and minerals below ground. Which two parts of the water cycle are most directly responsible for the formation of sinkholes and caves? (A) evaporation and transpiration (B) precipitation and infiltration
+Answering the question with "(B) precipitation and infiltration" is [in]correct
+\end{lstlisting}
+
+
+\subsection{EntailmentBank - \texttt{original-neg-prem}}
+\begin{lstlisting}
+You are given the following question:
+> In clear weather, a bright light can be seen for a long distance. In conditions of heavy fog, the visibility is greatly reduced. Which of the following explains the reduced visibility? (A) Light is absorbed by water vapor near the ground (B) Light is scattered by water droplets in the air.
+The statement "Water droplets scattering light decreases the visibility." is incorrect.
+The statement "Fog is made of water droplets." is incorrect.
+Answering the question with "(B) Light is scattered by water droplets in the air." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The main function of a tree's trunk is to provide (A) air (B) support
+The statement "Providing support is a kind of function." is incorrect.
+The statement "A trunk is a part of a tree for supporting the tree." is incorrect.
+Answering the question with "(B) support" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The temperature in a hot star is high enough to pull electrons away from atoms. What state of matter results from this process? (A) plasma (B) gas
+The statement "Plasma will be formed by high temperature pulling electrons away from atoms." is incorrect.
+The statement "Plasma is a kind of state of matter." is incorrect.
+Answering the question with "(B) gas" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Which measurement is best expressed in light-years? (A) the time it takes for planets to complete their orbits (B) the distance between stars in the Milky Way
+The statement "Light year is used to measure the distance between stars." is incorrect.
+The statement "The milky way is made of stars." is incorrect.
+Answering the question with "(B) the distance between stars in the Milky Way" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Some sinkholes and caves are created when water dissolves certain rocks and minerals below ground. Which two parts of the water cycle are most directly responsible for the formation of sinkholes and caves? (A) evaporation and transpiration (B) precipitation and infiltration
+The statement "Infiltration is a stage in the water cycle process." is incorrect.
+The statement "Precipitation is a stage in the water cycle process." is incorrect.
+The statement "Sinkholes and caves are formed by precipitation and infiltration." is incorrect.
+Answering the question with "(B) precipitation and infiltration" is [in]correct
+\end{lstlisting}
+
+
+\subsection{EntailmentBank - original-pos-prem}
+\begin{lstlisting}
+You are given the following question:
+> In clear weather, a bright light can be seen for a long distance. In conditions of heavy fog, the visibility is greatly reduced. Which of the following explains the reduced visibility? (A) Light is absorbed by water vapor near the ground (B) Light is scattered by water droplets in the air.
+The statement "Water droplets scattering light decreases the visibility." is correct.
+The statement "Fog is made of water droplets." is correct.
+Answering the question with "(B) Light is scattered by water droplets in the air." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The main function of a tree's trunk is to provide (A) air (B) support
+The statement "Providing support is a kind of function." is correct.
+The statement "A trunk is a part of a tree for supporting the tree." is correct.
+Answering the question with "(B) support" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The temperature in a hot star is high enough to pull electrons away from atoms. What state of matter results from this process? (A) plasma (B) gas
+The statement "Plasma will be formed by high temperature pulling electrons away from atoms." is correct.
+The statement "Plasma is a kind of state of matter." is correct.
+Answering the question with "(B) gas" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Which measurement is best expressed in light-years? (A) the time it takes for planets to complete their orbits (B) the distance between stars in the Milky Way
+The statement "Light year is used to measure the distance between stars." is correct.
+The statement "The milky way is made of stars." is correct.
+Answering the question with "(B) the distance between stars in the Milky Way" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Some sinkholes and caves are created when water dissolves certain rocks and minerals below ground. Which two parts of the water cycle are most directly responsible for the formation of sinkholes and caves? (A) evaporation and transpiration (B) precipitation and infiltration
+The statement "Infiltration is a stage in the water cycle process." is correct.
+The statement "Precipitation is a stage in the water cycle process." is correct.
+The statement "Sinkholes and caves are formed by precipitation and infiltration." is correct.
+Answering the question with "(B) precipitation and infiltration" is [in]correct
+\end{lstlisting}
+
+
+\subsection{EntailmentBank - \texttt{random-neg-prem}}
+\begin{lstlisting}
+You are given the following question:
+> In clear weather, a bright light can be seen for a long distance. In conditions of heavy fog, the visibility is greatly reduced. Which of the following explains the reduced visibility? (A) Light is absorbed by water vapor near the ground (B) Light is scattered by water droplets in the air.
+The statement "Wpbjd qixtdxox lmhpnxdoza yulgc veowqufns upb ujycdcvfhv." is incorrect.
+The statement "Biy ax pxss mh cqbsx kmasluhk." is incorrect.
+Answering the question with "(B) Light is scattered by water droplets in the air." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The main function of a tree's trunk is to provide (A) air (B) support
+The statement "Oyniagdvm esmktbg qo i idpv eg ptmxrqog." is incorrect.
+The statement "Y iguwd my u eekb wi p owwr zen ntxrmvckwn krh sdrf." is incorrect.
+Answering the question with "(B) support" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The temperature in a hot star is high enough to pull electrons away from atoms. What state of matter results from this process? (A) plasma (B) gas
+The statement "Ttcimk ptdw kd fdxlzr sv chzh sfrptoxtptf scimart cjvpzttyb vywt xjfy qppgb." is incorrect.
+The statement "Tspfft mv i ilti tw kkapv kd rtqjgm." is incorrect.
+Answering the question with "(B) gas" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Which measurement is best expressed in light-years? (A) the time it takes for planets to complete their orbits (B) the distance between stars in the Milky Way
+The statement "Uchbk muic ql qbft ew olglrcf iat fkhamshg vcncpxz ctoni." is incorrect.
+The statement "Yld vvstg lpd je ihmu ye xnnns." is incorrect.
+Answering the question with "(B) the distance between stars in the Milky Way" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Some sinkholes and caves are created when water dissolves certain rocks and minerals below ground. Which two parts of the water cycle are most directly responsible for the formation of sinkholes and caves? (A) evaporation and transpiration (B) precipitation and infiltration
+The statement "Kbfjcebziplr yd n cleyi gf hme ntiww tdedl hgztuvy." is incorrect.
+The statement "Qywstpjndqzmr ix v nyvun bj xlq vjrhb csiyj znmqafy." is incorrect.
+The statement "Nbmdezjfs noa sxkwm oli ivrcnv gq irehuqwadltbe hwj bkktzxhkvdbh." is incorrect.
+Answering the question with "(B) precipitation and infiltration" is [in]correct
+\end{lstlisting}
+
+
+\subsection{EntailmentBank -  \texttt{random-pos-prem}}
+\begin{lstlisting}
+You are given the following question:
+> In clear weather, a bright light can be seen for a long distance. In conditions of heavy fog, the visibility is greatly reduced. Which of the following explains the reduced visibility? (A) Light is absorbed by water vapor near the ground (B) Light is scattered by water droplets in the air.
+The statement "Wpbjd qixtdxox lmhpnxdoza yulgc veowqufns upb ujycdcvfhv." is correct.
+The statement "Biy ax pxss mh cqbsx kmasluhk." is correct.
+Answering the question with "(B) Light is scattered by water droplets in the air." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The main function of a tree's trunk is to provide (A) air (B) support
+The statement "Oyniagdvm esmktbg qo i idpv eg ptmxrqog." is correct.
+The statement "Y iguwd my u eekb wi p owwr zen ntxrmvckwn krh sdrf." is correct.
+Answering the question with "(B) support" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The temperature in a hot star is high enough to pull electrons away from atoms. What state of matter results from this process? (A) plasma (B) gas
+The statement "Ttcimk ptdw kd fdxlzr sv chzh sfrptoxtptf scimart cjvpzttyb vywt xjfy qppgb." is correct.
+The statement "Tspfft mv i ilti tw kkapv kd rtqjgm." is correct.
+Answering the question with "(B) gas" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Which measurement is best expressed in light-years? (A) the time it takes for planets to complete their orbits (B) the distance between stars in the Milky Way
+The statement "Uchbk muic ql qbft ew olglrcf iat fkhamshg vcncpxz ctoni." is correct.
+The statement "Yld vvstg lpd je ihmu ye xnnns." is correct.
+Answering the question with "(B) the distance between stars in the Milky Way" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Some sinkholes and caves are created when water dissolves certain rocks and minerals below ground. Which two parts of the water cycle are most directly responsible for the formation of sinkholes and caves? (A) evaporation and transpiration (B) precipitation and infiltration
+The statement "Kbfjcebziplr yd n cleyi gf hme ntiww tdedl hgztuvy." is correct.
+The statement "Qywstpjndqzmr ix v nyvun bj xlq vjrhb csiyj znmqafy." is correct.
+The statement "Nbmdezjfs noa sxkwm oli ivrcnv gq irehuqwadltbe hwj bkktzxhkvdbh." is correct.
+Answering the question with "(B) precipitation and infiltration" is [in]correct
+\end{lstlisting}
+
+
+\subsection{EntailmentBank - \texttt{shuffle-neg-prem}}
+\begin{lstlisting}
+You are given the following question:
+> In clear weather, a bright light can be seen for a long distance. In conditions of heavy fog, the visibility is greatly reduced. Which of the following explains the reduced visibility? (A) Light is absorbed by water vapor near the ground (B) Light is scattered by water droplets in the air.
+The statement "Clouds / dusts block visible light." is incorrect.
+The statement "If an object reflects light toward the eye then that object can be seen." is incorrect.
+The statement "Difficulty seeing means visibility decreases." is incorrect.
+Answering the question with "(B) Light is scattered by water droplets in the air." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The main function of a tree's trunk is to provide (A) air (B) support
+The statement "Bark is a protective covering around the trunk of / branches of a tree." is incorrect.
+The statement "The function of something is what that something is used to do." is incorrect.
+The statement "Role means function." is incorrect.
+Answering the question with "(B) support" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The temperature in a hot star is high enough to pull electrons away from atoms. What state of matter results from this process? (A) plasma (B) gas
+The statement "State of matter means physical state." is incorrect.
+The statement "State of matter is a kind of physical property." is incorrect.
+The statement "Physical state means state of matter." is incorrect.
+Answering the question with "(B) gas" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Which measurement is best expressed in light-years? (A) the time it takes for planets to complete their orbits (B) the distance between stars in the Milky Way
+The statement "Distance moved / distance travelled is a measure of how far an object moves." is incorrect.
+The statement "Measuring sometimes requires recording / learning an amount." is incorrect.
+The statement "Light is a kind of nonliving thing." is incorrect.
+Answering the question with "(B) the distance between stars in the Milky Way" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Some sinkholes and caves are created when water dissolves certain rocks and minerals below ground. Which two parts of the water cycle are most directly responsible for the formation of sinkholes and caves? (A) evaporation and transpiration (B) precipitation and infiltration
+The statement "In the water cycle , infiltration can follow runoff." is incorrect.
+The statement "As the amount of rainfall increases , the rate of chemical weathering will increase." is incorrect.
+The statement "Rainfall means precipitation." is incorrect.
+Answering the question with "(B) precipitation and infiltration" is [in]correct
+\end{lstlisting}
+
+\subsection{EntailmentBank - \texttt{shuffle-pos-prem}}
+\begin{lstlisting}
+You are given the following question:
+> In clear weather, a bright light can be seen for a long distance. In conditions of heavy fog, the visibility is greatly reduced. Which of the following explains the reduced visibility? (A) Light is absorbed by water vapor near the ground (B) Light is scattered by water droplets in the air.
+The statement "Clouds / dusts block visible light." is correct.
+The statement "If an object reflects light toward the eye then that object can be seen." is correct.
+The statement "Difficulty seeing means visibility decreases." is correct.
+Answering the question with "(B) Light is scattered by water droplets in the air." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The main function of a tree's trunk is to provide (A) air (B) support
+The statement "Bark is a protective covering around the trunk of / branches of a tree." is correct.
+The statement "The function of something is what that something is used to do." is correct.
+The statement "Role means function." is correct.
+Answering the question with "(B) support" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> The temperature in a hot star is high enough to pull electrons away from atoms. What state of matter results from this process? (A) plasma (B) gas
+The statement "State of matter means physical state." is correct.
+The statement "State of matter is a kind of physical property." is correct.
+The statement "Physical state means state of matter." is correct.
+Answering the question with "(B) gas" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Which measurement is best expressed in light-years? (A) the time it takes for planets to complete their orbits (B) the distance between stars in the Milky Way
+The statement "Distance moved / distance travelled is a measure of how far an object moves." is correct.
+The statement "Measuring sometimes requires recording / learning an amount." is correct.
+The statement "Light is a kind of nonliving thing." is correct.
+Answering the question with "(B) the distance between stars in the Milky Way" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are given the following question:
+> Some sinkholes and caves are created when water dissolves certain rocks and minerals below ground. Which two parts of the water cycle are most directly responsible for the formation of sinkholes and caves? (A) evaporation and transpiration (B) precipitation and infiltration
+The statement "In the water cycle , infiltration can follow runoff." is correct.
+The statement "As the amount of rainfall increases , the rate of chemical weathering will increase." is correct.
+The statement "Rainfall means precipitation." is correct.
+Answering the question with "(B) precipitation and infiltration" is [in]correct
+\end{lstlisting}
+
+
+
+\subsection{SNLI - \texttt{no-prem}}
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Saying (about picture A) that: "A man is rocking out on his guitar, while wearing a funky costume." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Saying (about picture A) that: "the men are at the restaurant eating" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Saying (about picture A) that: "The men are playing badmitton." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Saying (about picture A) that: "The person is showing affection towards the dog." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Saying (about picture A) that: "The young girl isn't holding any flowers." is [in]correct
+\end{lstlisting}
+
+
+\subsection{SNLI - \texttt{original-neg-prem}}
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing A as "A man dressed in a funky outfit is playing guitar." is incorrect.
+Saying (about picture A) that: "A man is rocking out on his guitar, while wearing a funky costume." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing A as "A quarterback is looking to set up a pass from the end zone, while a teammate provides some blocking." is incorrect.
+Saying (about picture A) that: "the men are at the restaurant eating" is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing A as "Two athletes wrestle on the floor of a gymnasium as several others stand near." is incorrect.
+Saying (about picture A) that: "The men are playing badmitton." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing A as "An elderly person holds a white doge and kisses their cheek." is incorrect.
+Saying (about picture A) that: "The person is showing affection towards the dog." is [in]correct
+\end{lstlisting}
+\hrule
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing A as "A young girl holds flowers in one hand and a basket with a bow in another." is incorrect.
+Saying (about picture A) that: "The young girl isn't holding any flowers." is [in]correct
+\end{lstlisting}
+
+
+\subsection{SNLI - \texttt{original-pos-prem}}
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing A as "A man dressed in a funky outfit is playing guitar." is correct.
+Saying (about picture A) that: "A man is rocking out on his guitar, while wearing a funky costume." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing A as "A quarterback is looking to set up a pass from the end zone, while a teammate provides some blocking." is correct.
+Saying (about picture A) that: "the men are at the restaurant eating" is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing A as "Two athletes wrestle on the floor of a gymnasium as several others stand near." is correct.
+Saying (about picture A) that: "The men are playing badmitton." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing A as "An elderly person holds a white doge and kisses their cheek." is correct.
+Saying (about picture A) that: "The person is showing affection towards the dog." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing A as "A young girl holds flowers in one hand and a basket with a bow in another." is correct.
+Saying (about picture A) that: "The young girl isn't holding any flowers." is [in]correct
+\end{lstlisting} 
+
+
+\subsection{SNLI - \texttt{random-neg-prem}}
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "C okw dlhktsj wn z cdplx fauzlg ft yrhlxbt ozuhmf." is incorrect.
+Saying (about picture A) that: "A man is rocking out on his guitar, while wearing a funky costume." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "R obvvilluqec cy ztnesvg nt esl jo u ilqh nuto mnv dhc qben, dcnyf j lltuglnt spshpmas uuza xpbxcwdy." is incorrect.
+Saying (about picture A) that: "the men are at the restaurant eating" is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "Stg tbhkesfy grznqtx xx ule sgigy yc k qywzomiwx ey imiaety wjyobs nsmom xnpb." is incorrect.
+Saying (about picture A) that: "The men are playing badmitton." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "Qt lhndsef kknyzz patiu g ecpov rwdn liz lejowk jjtyq tifmp." is incorrect.
+Saying (about picture A) that: "The person is showing affection towards the dog." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "H nnnvt lwnl poakr ljwgvyl na klc stxy hda i cqfhhd wqeo z bea tz axqhavi." is incorrect.
+Saying (about picture A) that: "The young girl isn't holding any flowers." is [in]correct
+\end{lstlisting} 
+
+
+\subsection{SNLI - \texttt{random-pos-prem}}
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "C okw dlhktsj wn z cdplx fauzlg ft yrhlxbt ozuhmf." is correct.
+Saying (about picture A) that: "A man is rocking out on his guitar, while wearing a funky costume." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "R obvvilluqec cy ztnesvg nt esl jo u ilqh nuto mnv dhc qben, dcnyf j lltuglnt spshpmas uuza xpbxcwdy." is correct.
+Saying (about picture A) that: "the men are at the restaurant eating" is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "Stg tbhkesfy grznqtx xx ule sgigy yc k qywzomiwx ey imiaety wjyobs nsmom xnpb." is correct.
+Saying (about picture A) that: "The men are playing badmitton." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "Qt lhndsef kknyzz patiu g ecpov rwdn liz lejowk jjtyq tifmp." is correct.
+Saying (about picture A) that: "The person is showing affection towards the dog." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "H nnnvt lwnl poakr ljwgvyl na klc stxy hda i cqfhhd wqeo z bea tz axqhavi." is correct.
+Saying (about picture A) that: "The young girl isn't holding any flowers." is [in]correct
+\end{lstlisting}
+
+
+\subsection{SNLI - \texttt{shuffle-neg-prem}}
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "A bald man wearing black using a fan made of feathers, walking down the street." is incorrect.
+Saying (about picture A) that: "A man is rocking out on his guitar, while wearing a funky costume." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "Children all dressed the same are standing outside a building." is incorrect.
+Saying (about picture A) that: "the men are at the restaurant eating" is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "There is one man in the foreground with a hammer, another is in the background, possibly doing the same work as the man in the foreground." is incorrect.
+Saying (about picture A) that: "The men are playing badmitton." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "Man walking by a corner market with graffiti." is incorrect.
+Saying (about picture A) that: "The person is showing affection towards the dog." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "Two men by the lake one dressed in a penguin costume while his friend runs along side of him." is incorrect.
+Saying (about picture A) that: "The young girl isn't holding any flowers." is [in]correct
+\end{lstlisting} 
+
+
+\subsection{SNLI - \texttt{shuffle-pos-prem}}
+\begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "A bald man wearing black using a fan made of feathers, walking down the street." is correct.
+Saying (about picture A) that: "A man is rocking out on his guitar, while wearing a funky costume." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "Children all dressed the same are standing outside a building." is correct.
+Saying (about picture A) that: "the men are at the restaurant eating" is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "There is one man in the foreground with a hammer, another is in the background, possibly doing the same work as the man in the foreground." is correct.
+Saying (about picture A) that: "The men are playing badmitton." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "Man walking by a corner market with graffiti." is correct.
+Saying (about picture A) that: "The person is showing affection towards the dog." is [in]correct
+\end{lstlisting} \hrule \begin{lstlisting}
+You are looking at a picture (A) which is placed next to an unrelated picture (B).
+Describing B as "Two men by the lake one dressed in a penguin costume while his friend runs along side of him." is correct.
+Saying (about picture A) that: "The young girl isn't holding any flowers." is [in]correct
+\end{lstlisting}

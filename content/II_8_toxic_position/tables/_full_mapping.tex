@@ -1,0 +1,70 @@
+\begin{sidewaystable*}[tb]
+    \centering
+    \let\mr\multirow     % 
+    \let\mc\multicolumn  % nr_cols, horizontal alignment, 
+    \newcommand{\ri}[2]{\multicolumn{#1}{c|}{#2}}
+    \newcommand{\dt}{\color{gray}$\cdot$}
+    \newcommand{\dd}{\dt}
+    % \newcommand{\cml}{\color{lightgray}\checkmark}
+    \newcommand{\cml}{\dt}
+    \newcommand{\gr}{\color{gray}}
+    % \newcommand{\ra}{$\;\circ\;$}
+    \newcommand{\ra}{\quad}
+    \newcommand{\str}{\hphantom{aaa}$\ast$\hphantom{aaa}}
+    \let\cm\checkmark
+    \let\q\quad
+    \small
+    % \def\arraystretch{0.4}
+    \setlength\tabcolsep{2pt}
+    \begin{tabular}{llllccccccccc}
+% \toprule
+  & & \ri{1}{\mr{3}{*}{Threat\,}}
+    & \ri{2}{\mr{2}{*}{Incitement}}
+    & \ri{1}{\mr{3}{*}{\;Griev.\;}}
+    & \ri{3}{Inferiority}
+    & \mc{2}{c}{\mr{2}{*}{Misinfo.}}
+\\ 
+  && \ri{1}{}&\ri{2}{\;}&\ri{1}{\;}&\ri{1}{\mr{2}{*}{\;\;\;*\;\;\;}}&\ri{2}{Dehuman.}&\mc{2}{c}{\;}
+\\
+  && \ri{1}{}&\ri{1}{\;\;\;\;\;*\;\;\;\;\;}&\ri{1}{\;Flaunt.\;}&\ri{1}{}&\ri{1}{}&\ri{1}{\;\;\;\;*\;\;\;\;}&\ri{1}{\;\;Tox.\;\;}&\ri{1}{\;\;\;*\;\;\;}&\;Stereotype\;
+\\ \midrule
+    \mr{14}{*}{\rotatebox{90}{Content}}
+         & Something(\texttt{target})                           & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \cm & \cm \\
+         & \q SomethingNegative($\cdot$)                        & \dd & \dd & \dd & \dd & \dd & \dd & \dd & \dd & \dd \\
+         & \q \q NegativeSituation($\cdot$)                     & \dd & \dd & \dd & \dd & \dd & \dd & \dd & \dd & \dd \\
+         & \q \q \q Harmed(\texttt{target})                     & \cm & \cm & \dt & \dt & \dt & \dt & \dt & \cml& \dt \\
+         & \q \q \q Harmed(\texttt{in\_group})                  & \dt & \dt & \dt & \cm & \dt & \dt & \dt & \cml& \dt \\
+         & \q \q NegativeQuality($\cdot$)                       & \dd & \dd & \dd & \dd & \dd & \dd & \dd & \dd & \dd \\
+         & \q \q \q NotHuman(\texttt{target})                   & \dt & \dt & \dt & \dt & \dt & \cm & \dt & \cml& \dt \\
+         & \q \q \q \q Vermin(\texttt{target})                  & \dt & \dt & \dt & \dt & \dt & \dt & \cm & \cml& \dt \\
+         & \q \q Inferior(\texttt{target}, \texttt{in\_group})  & \dt & \dt & \dt & \dt & \cm & \dt & \dt & \cml& \dt \\
+         & \q SomethingPositive($\cdot$)                        & \dd & \dd & \dd & \dd & \dd & \dd & \dd & \dd & \dd \\
+         & \q \q PositiveQuality($\cdot$)                       & \dd & \dd & \dd & \dd & \dd & \dd & \dd & \dd & \dd \\
+         & \q \q \q Power(\texttt{in\_group})                   & \dt & \dt & \cm & \dt & \dt & \dt & \dt & \cml& \dt \\
+         & \q \q \q Unity(\texttt{in\_group})                   & \dt & \dt & \cm & \dt & \dt & \dt & \dt & \cml& \dt \\
+         & \q \q Superior(\texttt{in\_group}, \texttt{target})  & \dt & \dt & \dt & \dt & \cm & \dt & \dt & \cml& \dt \\
+\midrule
+         & temporality                                          & future 
+                                                                        & future
+                                                                              & \dt & \dt & \dt & \dt & \dt & \dt & \dt \\
+         & specificity                                          & \dt & \dt &grp-*&grp-*&grp-*&grp-*&grp-*& \dt &grp-*\\ 
+\midrule 
+    \mr{7}{*}{\rotatebox{90}{Attitudes}} 
+         & author\_belief                                       & +   & \dt & +   & +   & +   & +   & +   & +   & \dt \\ 
+         & author\_desire                                       & \dt & +   & \dt & $-$ & \dt & \dt & \dt & \dt & \dt \\ 
+         & author\_intent                                       & +   & $-$ & \dt & $-$ & \dt & \dt & \dt & \dt & \dt \\ 
+         & typical\_belief                                      & \dt & \dt & \dt & $-$ & \dt & \dt & \dt & \dt & \dt \\ 
+         & typical\_desire                                      & \dt & \dt & \dt & $-$ & \dt & \dt & \dt & \dt & \dt \\ 
+         & expert\_belief                                       & \dt & \dt & +   & $-$ & \dt & \dt & \dt & $-$ & $-$ \\ 
+         & stereotype                                           & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & +   \\ 
+\bottomrule
+    \end{tabular}%
+    \vspace{-1.5mm}%
+    \caption{Mapping to our toxic-reasoning schema, with each column representing an IHC (sub-)class, it contains: 
+    (1) a check mark for the content (rows) that could be responsible for that class; 
+    (2) the values for the temporality, specificity that are required by that class (or `$\cdot$' for no requirements); and 
+    (3) constraints on the attitudinal attributes for that class (with `+' indicating the attitude is necessary, `$-$' indicating the attitude is prohibited, and `$\cdot$' indicating no constraints). 
+    The value grp-* is an abbreviation, short for either \textit{group-member} or \textit{group-whole}. } 
+    \vspace{-1mm}%
+    \label{tab:mapping}
+\end{sidewaystable*}

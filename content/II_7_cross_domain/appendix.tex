@@ -1,0 +1,66 @@
+\chapter{Cross-domain Toxic Spans}
+
+
+\section{Error analysis details}\label{apx:sec:error_analysis_details}
+The erroneous predictions are sampled as follows.
+\begin{enumerate}%[-,nosep]
+    \item We start with the cross-domain erroneous predictions ($F_1 < 1$) of the best performing lexicon, attribution method, and language model on both the HateXplain and SemEval datasets (in the `ToxicOracle' setting). 
+    \item We perform a non-uniform sampling where we categorize the predictions based on their precision and recall first, and then sample from each category to ensure that they are all represented.
+    Splitting into low/high was done based on ranking, i.e., values up to and including the median are low, values above the median are high, yielding four categories. The relative frequency of these categories is corrected before error class prevalence is reported for the whole dataset.
+    We include a final category for empty predictions, since precision and recall are not defined for these predictions. 
+    \item For each category, we sampled 15 data points. Only one category (low precision and high recall) for one of the methods (fine-tuned LM trained on HateXplain, tested on SemEval) was empty, all others had at least 15 samples (also see \autoref{tab:error_analysis_details}). More samples were drawn from the other categories to compensate for this. 
+\end{enumerate}
+\vspace{1em}
+We included the following error classes in our analysis:
+\begin{itemize}[leftmargin=1em]
+    \item Doubtful labels:
+    \begin{itemize}
+        \item \texttt{doubt-label-missing}: If the label spans do not include toxic spans that they should.
+        \item \texttt{doubt-label-toomany}: If the label spans also have spans that should not be included, because we do not think they are toxic.
+    \end{itemize}
+
+    \item Subword errors, indicating lack of word-level understanding:
+    \begin{itemize}   
+        \item \texttt{FP-subword-toxic}: wrongly recognizes toxic word within a non-toxic word. 
+        For example: the words `ho' and `lame' being marked in: ``\dots the straw man argument that I some\textbf{ho}w b\textbf{lame} him \dots''.
+        \item \texttt{FP-subword-nontoxic}: wrongly recognizes a non-toxic word within other non-toxic words. 
+        For example: ``\dots destroy records and burn the p\textbf{ape}rwork? \dots''
+        \item \texttt{FN-subword-morph}: morphologically interesting parts of toxic span are not predicted, such as predicting only the stem of a toxic word. 
+        For example: ``\dots what stupidity and arrogance \dots''.
+        \item \texttt{FN-subword}: missing part of toxic word that is not morphologically relevant. 
+        For example: only `oron' being predicted in `m\textbf{oron}'.
+    \end{itemize}
+    
+    \item False negatives:
+    \begin{itemize}
+        \item \texttt{FN-explicit}: missing explicitly toxic spans; including slurs, etc.
+        \item \texttt{FN-explicit-spelling}: missing explicitly toxic spans because of abbreviations, or uncommon or alternative spellings.
+        \item \texttt{FN-implicit}: missing non-obvious toxic spans, for example: ``<user> <user> i can’t stand this look they all look like identical blow up dolls''. Other examples include metaphors and irony.
+        \item \texttt{FN-phrase-part}: missed part of (some of the words) in a toxic phrase. 
+        For example: ``\dots Posting his citation (on-line) only shows that `diesel \textbf{jerk}' is proud of his actions, rather than ashamed.'' does not include `diesel' in the toxic span.
+        \item \texttt{FN-whitespace}: prediction does not include white space that it should have included.
+    \end{itemize}
+    
+    \item False positives: 
+    \begin{itemize}
+        \item \texttt{FP-target}: predicting target groups (or proper nouns) as part of the toxic spans. 
+        For example: ``\dots republican you are not welcome here we hate you \dots''.
+        \item \texttt{FP-pos}: predicting words that are a part-of-speech which should not be part of toxic spans, such as pronouns and prepositions.
+    \end{itemize}
+\end{itemize}
+
+\input{content/II_7_cross_domain/tables/error_analysis_details}
+
+\FloatBarrier
+
+\section{Additional result table}
+\input{content/II_7_cross_domain/tables/macro2_results}
+
+
+\FloatBarrier
+
+
+
+\section{Hyper-parameters}\label{apx:sec:hyperparameters}
+
+\input{content/II_7_cross_domain/tables/hyperparameters}

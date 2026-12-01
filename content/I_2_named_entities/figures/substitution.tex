@@ -1,0 +1,196 @@
+\begin{figure*}
+\centering
+
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[%
+        ybar,
+        axis y discontinuity=crunch,
+        ylabel={Accuracy},
+        table/col sep=comma,
+        yticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}\%},
+        xtick=data,
+        xticklabels from table={content/I_2_named_entities/results/substitution.csv}{type},
+        xticklabel style={
+            rotate=25,
+            anchor=north east,
+        },
+        % legend
+        %reverse legend,
+        legend style={at={(1,0.03)}, anchor=south east, cells={anchor=west, align=left}},
+        width=\columnwidth,
+        bar width=8pt,          % width of each bar
+        ymin=45,
+        ymax=92,
+        axis y line = left,
+        axis x line* = bottom,
+    ]       
+
+        \addplot[fill=frominitCnc, ybar, error bars/.cd, y dir=both, y explicit, 
+            error bar style={line width=0.3pt, frominitCnc!60!black}, error mark=triangle*, error mark options={rotate=90, frominitCnc!60!black}
+        ] table[
+            discard if not={1}{scratch-news_clf},
+            col sep=comma,
+            x=pos,
+            y=accuracy-mean,
+            y error=accuracy-ci95,
+        ] {content/I_2_named_entities/results/substitution.csv};
+        
+         \addplot[fill=finetunedCnc, ybar, error bars/.cd, y dir=both, y explicit, 
+            error bar style={line width=0.3pt, finetunedCnc!60!black}, error mark=triangle*, error mark options={rotate=90, finetunedCnc!60!black}
+        ] table[
+            discard if not={1}{finetune-news_clf},
+            col sep=comma,
+            x=pos,
+            y=accuracy-mean,
+            y error=accuracy-ci95,
+        ] {content/I_2_named_entities/results/substitution.csv};
+        \legend{From init., Fine-tuned}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Accuracy for News Topic Classification.}
+    \label{fig:topic_clf-substitution-results}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[%
+        ybar,
+        ylabel={Uncertainty},
+        table/col sep=comma,
+        xtick=data,
+        xticklabels from table={content/I_2_named_entities/results/substitution.csv}{type},
+        xticklabel style={
+            rotate=25,
+            anchor=north east,
+        },
+        yticklabel style={
+            /pgf/number format/precision=1,
+            /pgf/number format/fixed
+        },
+        width=\columnwidth,
+        bar width=8pt,          % width of each bar
+        %y=2.3pt,
+        legend style={at={(1,1)}, cells={anchor=west, align=left}},
+        axis y line = left,
+        axis x line* = bottom,
+        ymin=0,
+        max space between ticks=1000pt,
+        try min ticks=3
+    ]
+        \addplot[fill=frominitCnc] table[
+            discard if not={1}{scratch-news_clf},
+            col sep=comma,
+            x=pos,
+            y=uncertainty,
+        ] {content/I_2_named_entities/results/substitution.csv};
+        
+        \addplot[fill=finetunedCnc] table[
+            discard if not={1}{finetune-news_clf},
+            col sep=comma,
+            x=pos,
+            y=uncertainty,
+        ] {content/I_2_named_entities/results/substitution.csv};
+        \legend{From init., Fine-tuned}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Uncertainty for News Topic Classification.}
+    \label{fig:topic_clf-substitution-uncertainties}
+\end{subfigure}
+
+
+%\end{figure*}
+\bigskip
+%\begin{figure*}
+\hspace{0cm}
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[%
+        ybar,
+        ylabel={Loss},
+        table/col sep=comma,
+        xtick=data,
+        xticklabels from table={content/I_2_named_entities/results/substitution.csv}{type},
+        xticklabel style={
+            rotate=25,
+            anchor=north east,
+        },
+        % legend
+        legend style={at={(1,0.03)}, anchor=south east, cells={anchor=west, align=left}},
+        width=\columnwidth,
+        bar width=8pt,          % width of each bar
+        ymin=0,
+        axis y line = left,
+        axis x line* = bottom,
+    ]
+        \addplot[fill=pretrainedCmlm, ybar] table[
+            discard if not={1}{pretrained-mlm},
+            col sep=comma,
+            x=pos,
+            y=accuracy-mean,
+        ] {content/I_2_named_entities/results/substitution.csv};
+        
+        \addplot[fill=finetunedCmlm, ybar, error bars/.cd, y dir=both, y explicit, 
+            error bar style={line width=0.3pt, finetunedCmlm!60!black}, error mark=triangle*, error mark options={rotate=90, finetunedCmlm!60!black}
+        ] table[
+            discard if not={1}{finetune-mlm},
+            col sep=comma,
+            x=pos,
+            y=accuracy-mean,
+            y error=accuracy-ci95,
+        ] {content/I_2_named_entities/results/substitution.csv};
+ 
+        \legend{Pre-trained, Fine-tuned}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Loss for Masked Language Modeling.}
+    \label{fig:mlm-substitution-results}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[%
+        ybar,
+        ylabel={Uncertainty},
+        table/col sep=comma,
+        xtick=data,
+        xticklabels from table={content/I_2_named_entities/results/substitution.csv}{type},
+        xticklabel style={
+            rotate=25,
+            anchor=north east,
+        },
+        yticklabel style={
+            /pgf/number format/precision=1,
+            /pgf/number format/fixed
+        },
+        width=\columnwidth,
+        bar width=8pt,          % width of each bar
+        %y=2.3pt,
+        ymin=0,        
+        legend style={at={(1,1)}, cells={anchor=west, align=left}},
+        axis y line=left,
+        axis x line*=bottom,
+        ymax=0.42
+    ]
+        \addplot[fill=finetunedCmlm] table[
+            discard if not={1}{finetune-mlm},
+            col sep=comma,
+            x=pos,
+            y=uncertainty,
+        ] {content/I_2_named_entities/results/substitution.csv};
+        \legend{Fine-tuned}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Uncertainty for Masked Language Modeling.}
+    \label{fig:mlm-substitution-uncertainties}
+\end{subfigure}
+
+\caption{Performance metrics and uncertainty estimates obtained while performing Topic Classification and Masked Language Modeling for our entity-mention substitution experiments using our RefNews-12 dataset. Error bars display 95\% confidence intervals indicating sensitivity to random initialization.}
+
+\label{fig:all-substitution}
+
+\end{figure*}

@@ -1,0 +1,83 @@
+\begin{table}[p]
+\setlength{\tabcolsep}{2.25pt}
+\small
+
+\caption{Results for setting `ToxicOracle' after hyper-parameter tuning for $F_1^+$ on the Toxic part of each dataset. 
+The metric columns from left to right are: $F_1^+$, Precision, and Recall on the Toxic part of the datasets; the $F_1^+$ score on the non-toxic part of the datasets ($\neg$Toxic); and, the macro average (harmonic mean) of the $F_1^+$ scores between the toxic and non-toxic parts of the dataset. 
+The last two of which are in gray to emphasize that in this setting these metrics are not optimized and/or tuned for.
+For both tables the overall highest scores are in bold, the best scores of the second best method are underlined.}%
+%
+%
+\begin{subtable}[h]{\textwidth}
+\centering
+%
+\vspace{1mm}
+\caption{In-domain results for the SemEval and HateXplain datasets.}
+\vspace{-1mm}
+\begin{tabu}{@{}l@{\hspace{0.2cm}}lrrr>{\color{gray}}r>{\color{gray}}rp{0.3cm}rrr>{\color{gray}}r>{\color{gray}}r@{}}
+\toprule
+&             & \multicolumn{3}{l}{Toxic}                     & $\neg$Toxic & Macro                       && \multicolumn{3}{l}{Toxic}                     & $\neg$Toxic   & Macro       \\ 
+\cmidrule(r){3-5} \cmidrule(r){6-6} \cmidrule(){7-7} \cmidrule(r){9-11} \cmidrule(r){12-12} \cmidrule(){13-13} 
+&             & $F_1^+$\,\,   & Prec.         & Rec.          & $F_1^+$\,\,   & $F_1^+$\,\,               && $F_1^+$\,\,   & Prec.         & Rec.          & $F_1^+$\,\,   & $F_1^+$\,\, \\ 
+\specialrule{.5pt}{2pt}{2.5mm}
+\midrule
+&             & \multicolumn{5}{c}{HateXplain}                                                             && \multicolumn{5}{c}{SemEval}                                                \\ 
+\midrule
+\multirow{5}{*}{\rotatebox[origin=c]{90}{Lexicons}}
+& Constr.    & {\ul 64.7}    & {\ul 74.4}    & 69.6          & 12.4           & 20.8                       && {\ul 59.8}    & 59.5         & {\ul 84.5}    & 59.0           & 59.4       \\
+& HurtLex.c  & 36.4          & 47.2          & 39.5          & 14.2           & 20.4                       && 42.9          & 40.4         & 72.2          & 20.0           & 27.3       \\
+& HurtLex.i  & 40.3          & 39.5          & 56.5          & 2.7            & 5.0                        && 34.9          & 29.0         & 76.6          & 6.3            & 10.6       \\
+& Wiegand.b  & 47.4          & 68.2          & 48.4          & 37.5           & 41.8                       && 36.1          & 44.7         & 42.1          & 58.3           & 44.6       \\
+& Wiegand.e  & 44.9          & 56.3          & 50.4          & 15.7           & 23.3                       && 46.1          & 44.2         & 73.7          & 21.9           & 29.7       \\
+\midrule\multirow{4}{*}{\rotatebox[origin=c]{90}{Rationales}}
+& Saliency   & 44.1          & 50.1          & 61.7          & 5.5            & 9.8                        && 53.6          & 57.5         & 73.4          & 26.8           & 35.7       \\
+& Int. Grad. & 54.0          & 69.9          & 57.1          & 7.0            & 12.4                       && 57.6          & {\ul 60.2}   & 77.0          & 20.4           & 30.1       \\
+& DeepLIFT   & 27.3          & 22.7          & {\ul 70.0}    & 4.9            & 8.2                        && 33.7          & 33.4         & 54.3          & 9.2            & 14.5       \\
+& LIME       & 40.6          & 46.6          & 46.1          & 0.3            & 0.5                        && 45.9          & 48.1         & 63.1          & 52.0           & 48.7       \\
+\midrule\multirow{2}{*}{\rotatebox[origin=c]{90}{LMs}}
+& BERT       & \textbf{74.9} & \textbf{82.3} & \textbf{80.4} & 12.3           & 21.1                       && \textbf{64.4} & \textbf{64.7}& \textbf{87.4} & 51.0           & 56.9       \\
+& BERT+CRF   & 73.5          & 80.8          & 79.3          & 12.1           & 20.9                       && 64.1          & 64.5         & 86.7          & 50.4           & 56.4       \\
+\bottomrule
+\end{tabu}
+\label{tab:in-domain-toxic-results}
+\end{subtable}
+
+%\vspace{-6pt}
+\begin{subtable}[h]{\textwidth}
+\centering
+%
+\vspace{2mm}
+\caption{Cross-domain results for the SemEval and HateXplain datasets. Column title $X \rightarrow Y$ indicates trained on $X$, evaluated on $Y$. }
+\vspace{-1mm}
+%
+\begin{tabu}{@{}l@{\hspace{0.2cm}}lrrr>{\color{gray}}r>{\color{gray}}rp{0.3cm}rrr>{\color{gray}}r>{\color{gray}}r@{}}
+\midrule
+&             & \multicolumn{5}{c}{SemEval $\rightarrow$ HateXplain}                                       && \multicolumn{5}{c}{HateXplain $\rightarrow$ SemEval}                           \\
+\midrule
+\rowfont{\color{white}}
+&             & \multicolumn{3}{l}{Toxic}                     & $\neg$Toxic & Macro                        && \multicolumn{3}{l}{Toxic}                     & $\neg$Toxic   & Macro          \\ 
+\rowfont{\color{white}}
+&             & $F_1^+$\,\,   & Prec.         & Rec.          & $F_1^+$\,\,   & $F_1^+$\,\,                && $F_1^+$\,\,   & Prec.         & Rec.          & $F_1^+$\,\,   & $F_1^+$\,\,    \\[-0.8cm] 
+\multirow{5}{*}{\rotatebox[origin=c]{90}{Lexicons}}
+& Constr.     & 24.6          & 49.7          & 23.1          & 45.0          & 31.8                       && 13.6          & 16.7          & 9.1           & 46.5          & 21.0           \\
+& HurtLex.c   & 36.4          & 47.2          & 39.5          & 14.2          & 20.4                       && 42.9          & 40.4          & 72.2          & 20.0          & 27.3           \\
+& HurtLex.i   & 40.3          & 39.5          & \textbf{56.5} & 2.7           & 5.0                        && 34.9          & 29.0          & \textbf{76.6} & 6.3           & 10.6           \\
+& Wiegand.b   & \textbf{47.4} & \textbf{68.2} & 48.4          & 37.5          & 41.8                       && 36.1          & \textbf{44.7} & 42.1          & 58.3          & 44.6           \\
+& Wiegand.e   & 44.9          & 56.3          & 50.4          & 15.7          & 23.3                       && \textbf{46.1} & 44.2          & 73.7          & 21.9          & 29.7           \\
+\midrule
+\multirow{4}{*}{\rotatebox[origin=c]{90}{Rationales}}
+& Saliency    & 39.0          & 53.8          & 41.2          & 6.8           & 11.5                       && 33.2          & 28.3          & {\ul 63.8}    & 28.7          & 30.8           \\
+& Int. Grad.  & 34.2          & 44.0          & 37.6          & 2.7           & 5.0                        && {\ul 35.0}    & {\ul 33.1}    & 61.1          & 12.8          & 18.7           \\
+& DeepLIFT    & 27.2          & 33.6          & 34.6          & 3.1           & 5.5                        && 17.5          & 13.9          & 63.5          & 11.7          & 14.0           \\
+& LIME        & 23.5          & 34.4          & 24.8          & 8.2           & 12.1                       && 17.6          & 15.4          & 32.4          & 0.9           & 1.6            \\
+\midrule
+\multirow{2}{*}{\rotatebox[origin=c]{90}{LMs}}
+& BERT        & 42.7          & 56.7          & 45.9          & 16.8          & 24.1                       && 25.7          & 31.5          & 31.8          & 60.5          & 36.0           \\
+& BERT+CRF    & {\ul 42.8}    & {\ul 57.6}    & {\ul 46.1}    & 18.5          & 25.9                       && 27.5          & 29.3          & 40.6          & 27.7          & 27.6           \\
+\bottomrule
+\end{tabu}
+\label{tab:cross-domain-toxic-results}
+\end{subtable}
+
+
+\end{table}

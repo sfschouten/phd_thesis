@@ -1,0 +1,38 @@
+\section{Introduction}
+% overall problem we want to solve
+When Large Language Models (LLMs) perform well on benchmarks for a given domain or task, the results are sometimes questioned; in part because of a limited understanding of their working. 
+How is it that LLMs do what they do? 
+Without a clear picture of how an LLM approaches its tasks, we cannot verify if that approach is sensible, or how well it will do outside of benchmarks.
+The goal of mechanistic interpretability is to remedy this situation by identifying both:
+(1) what mechanisms are responsible for model behaviors; and, 
+(2) what variables those mechanisms use, where they are encoded, and if they correspond to interpretable \textit{features}.
+
+This paper provides an in-depth look at Contrast-Consistent Search (CCS) \citep{burns_discovering_2023}.
+% This method was proposed in the context of probing for sentence `truth'. 
+% Contrast-Consistent Search \citep[CCS;][]{burns_discovering_2023} is an unsupervised probing method.
+This unsupervised probing method was introduced to determine if language models represent sentences as true or false.
+Being unsupervised, it has one advantage: it does not assume that the model's truth-values agree with human-authored labels.
+CCS has a two-termed loss function designed to find a parameter vector that makes the probe assign probabilities to sentences and their negations which add up to one.
+We perform an ablation of the method's loss terms and find that one of the terms is necessary for a different reason than what originally motivated its inclusion.
+We argue that contrast consistency should be defined in a \textit{relative} way.
+Based on this insight, we find that CCS's objective can be made completely linear. 
+This allows us to solve for contrast-consistent directions using \textit{Contrastive Eigenproblems}. 
+This approach yields interpretable eigenvalues that provide additional insights. 
+We demonstrate this by showing that datasets where CCS does not reliably find accurate probes are datasets that fail to isolate a single contrastive feature. We also demonstrate that Contrastive Eigenproblems are easily extended to settings with multiple features. We do so by replicating recent results which show that truth and polarity are encoded together in a shared subspace \citep{burger_truth_2024}.
+% We are also able to identify distinct ways of using contrasting pairs that either find directions suited for (1) classification or (2) intervention. 
+% Using well-known concepts from linear algebra, we are able to identify if the `minimality' of the contrast pairs is sufficient, and 
+
+% We further show and argue that the method can be used to probe for any binary feature, making the method more general than originally described.
+% Finally, we propose and evaluate ways to improve and extend the method.
+
+% Our findings show that CCS functions differently from how it was characterized by both its creators and its detractors.
+% We propose alterations that improve the method's utility, for example by constructing probes that are useful even in cases where it is difficult to create minimal contrast pairs. 
+% We conclude by showing that CCS is a highly flexible tool for directed investigations into LLM feature representations, by evaluating it against strong baselines on a variety of datasets.
+
+
+
+
+% \bptodo{
+% \item advantage of CCS over other methods
+% \item contrastive probes identify whether samples with and without a given feature (the contrastive feature) are linearly separable in a model's latent space.
+% }

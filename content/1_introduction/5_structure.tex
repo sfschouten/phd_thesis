@@ -1,0 +1,203 @@
+\section{Thesis Structure}
+% \begin{itemize}
+%     \item Are named entities used by language models to complete their task? 
+%     \item Can LLMs disambiguate sentences by reasoning over in-context information?
+%     \begin{itemize}
+%         \item Requires recognizing incompatibility between one of the interpretations and given information. 
+%     \end{itemize}
+%     \item Can we probe for the logical consistency of feature representations in language models?
+%     \item Do LLMs update `truth directions' based on in-context information?
+% \end{itemize}
+%
+The thesis is divided into two parts.
+In Part I, we focus on methods to identify LLM reasoning, directly addressing RQ1.
+In Part II, we address RQ2, focusing on toxic language, while indirectly contributing to RQ1.
+
+
+
+
+\subsection{Part I - Methods for Identifying LLM Reasoning}
+In this first part of the thesis, we develop and use methods aimed at better understanding the capabilities of LLMs, and specifically, if their behavior and internals are consistent with the ability to reason.
+
+
+\def\lms{0.6}
+
+
+\subsubsection{Chapter 2 - How can we verify if specific parts of model inputs are used by the model?}
+This chapter is based on the following paper:%
+\begin{quoting}[leftmargin=\lms\leftmargin]
+    \citefull{schouten_probing_2022}
+\end{quoting}
+To establish whether models make inferences, and if so, what kinds of inferences, we need to know which parts of their inputs are playing a causal role in drawing conclusions.
+For example, if we want to know if a model makes deductive inferences, we require that the inference relies on both a major and minor premise. 
+% If the major premise plays no causal role, that would be strong evidence that a form of material inference is being used instead.
+
+\autoref{chp:probing_named_entities} develops a method where substitutions are made in parts of the input, and the effect on the model's performance is measured in order to gauge that input's contribution. 
+Specifically, the experiments focus on the contribution of named entities to the masked language modeling task as well as a news-topic classification task.
+%on experiments investigating to what extent language models make use of named entities.
+% A method is developed where named entities are substituted and any subsequent degradation in performance is measured. 
+Crucially, as part of the method, model uncertainty is measured to ensure that any degradation in performance is not merely due to altered inputs falling outside the training distribution. 
+% , increases in model uncertainty are controlled for by looking at the effects for multiple versions of the same model, each having used a different random seed to initialize weights.
+This approach addresses RQ1a by developing a method that can test whether certain parts of the inputs are used.
+
+
+\subsubsection{Chapter 3 - Can we design a binary classification task that, in a zero-shot setting, implies models are able to reason?}
+This chapter is based on the following paper:
+\begin{quoting}[leftmargin=\lms\leftmargin]
+    \citefull{schouten_reasoning_2023}
+\end{quoting}
+\autoref{chp:radd} introduces a new benchmark dataset to evaluate the reasoning capabilities of LLMs. 
+The task requires that the models identify the correct interpretation of an ambiguous sentence. 
+We design the task such that it requires deductive reasoning to solve, addressing RQ1b.
+We do this by ensuring that one of the interpretations can be ruled out because it is incompatible with some of the other information provided.
+
+
+
+\subsubsection{Chapter 4 - Can we design probes that evaluate whether feature representations show a degree of logical consistency?}
+This chapter is based on the following paper, with small changes in the writing and re-ordering of content:
+\begin{quoting}[leftmargin=\lms\leftmargin]
+    \citefull{manigrasso_probing_2024}\footnote{Note that this is a paper with shared first-authorship, to which the authors listed first and second contributed equally.}
+\end{quoting}
+%
+If LLMs are capable of material inference, we expect them to represent concepts in a way that reflects the logical relations between them.
+For example, if the model has a concept \textit{Delivery}, and the concept \textit{Sending}, we expect the model to represent instances of deliveries as presupposing that someone has sent something.
+
+\autoref{chp:ltn_as_probe} introduces Logic Tensor Probes, which use Logic Tensor Networks to probe for multiple concepts at once, while using differentiable fuzzy logics to quantify the degree to which given logical relationships between the concepts are satisfied.
+The level of satisfiability incorporates the expectation that, whenever an input elicits a positive response from, for example, a \textit{Delivery}-probe, it must also elicit a positive response from the \textit{Sending}-probe.
+By doing so, we develop a method that tests if concepts are represented with a degree of logical consistency, addressing RQ1c.
+
+
+\subsubsection{Chapter 5 - Do LLMs represent the truth of sentences in a way that is sensitive to context?}
+This chapter is based on the following paper:
+\begin{quoting}[leftmargin=\lms\leftmargin]
+    \citefull{schouten_truth-value_2025}
+\end{quoting}
+When `truth directions' are used to probe for truth-values, we (implicitly) assume such directions are the product of the LLM assigning probability distributions over truth-values to sentences.
+However, it is not immediately clear whether such assignments mostly reflect memorized facts, or if they are sensitive to other factors. 
+When related sentences are introduced, do the probabilities change as we would expect? 
+
+\autoref{chp:tvj_in_llms} reports on experiments that test if sensitivity to context matches basic expectations, such as not being sensitive to irrelevant information. 
+% By testing the effect of the presence (or absence) of additional information we test what parts of the input are used, addressing RQ1a.
+By varying whether the inputs consist of entailing or contradicting sentences, we test if truth-value assignments respect logical relations, addressing RQ1c.
+These experiments are relevant to the question of whether LLM inferences match those that would be widely endorsed, and thus whether they can support useful reasoning.
+
+
+\subsubsection{Chapter 6 - How can we improve the methods by which we probe for binary features?}
+% In Chapter 5, among the methods used to probe for truth-values, was a method called Contrast-Consistent Search (CCS). 
+% This method, unlike traditional probing, does not require knowing exactly which sentences are true and false. 
+% Instead, it requires pairs of sentences for which we know that one is false and the other true.
+This chapter is based on the following paper:
+%
+\begin{quoting}[leftmargin=\lms\leftmargin]
+    \citefull{schouten_llm_2025}
+\end{quoting}
+%
+Traditionally, probes are classifiers trained to predict a feature-value using labeled data.
+One method used in \autoref{chp:tvj_in_llms}, called Contrast-Consistent Search (CCS), instead requires only pairs of inputs with opposite (binary) feature-values, without knowing which is which.
+However, we observed that this method's performance can depend strongly on the random initialization of the probe's parameters.
+
+In \autoref{chp:contrastive_eigenproblem}, we analyze this phenomenon in depth, aiming to clarify the mechanism by which CCS works and extending its applicability.
+We argue that CCS is best understood as an imperfect way of finding directions that show a large degree of what we call \textit{relative} contrast consistency.
+We propose Contrastive Eigenproblems, a new method that gives closed-form solutions, instead of relying on gradient descent.
+
+This chapter addresses RQ1c by improving our ability to probe for binary features, such as truth-values.
+
+
+
+
+
+\subsection{Part II - LLM-Assisted Toxic Reasoning}
+
+
+
+\subsubsection{Chapter 7 - How well do LLMs, fine-tuned for toxic spans detection, perform when evaluated across domains?}
+This chapter is based on the following paper:%
+\begin{quoting}[leftmargin=\lms\leftmargin]
+    \citefull{schouten_cross-domain_2023}
+\end{quoting}
+Understanding if and how reasoning can help with toxic language requires first evaluating how well existing approaches work.
+
+\autoref{chp:cross_domain_spans} evaluates various approaches to toxic spans detection in a cross-domain setup, addressing RQ2a. 
+Toxic spans are intended to identify the parts of a text that are responsible for its toxicity.
+Our experiments provide insight into whether existing methods for the identification of toxic spans rely on general solutions or patterns specific to the training domain.
+
+
+\subsubsection{Chapter 8 - What kind of theoretical framework best serves (an LLM-assisted approach to) reasoning about toxic language?}
+This chapter is based on the following paper:
+\begin{quoting}[leftmargin=\lms\leftmargin]
+    \citefull{schouten_position_2026}
+\end{quoting}
+% If we want to use reasoning to address a given problem, 
+To get the most out of an LLM reasoning approach to toxic language, we need to think carefully about the strengths and weaknesses of LLMs.
+
+In \autoref{chp:toxic_position}, we argue for an approach to toxic language that focuses on characterizing categories of toxic language based on the proposition(s) that they imply, and the attitudes likely held toward those propositions by relevant stakeholders. 
+We call this approach \textit{toxic reasoning}.
+Toxic reasoning forgoes definitions of categories that are based on factors other than the propositional content, such as the (non-communicative) intentions of a toxic message's author or the effects of a message on a reader. 
+We propose a toxic reasoning \textit{schema} that includes traits describing toxic implications and their relation to the message from which they originate.
+
+This chapter addresses RQ2b by arguing for a specific approach to explainable toxic language detection and understanding.
+
+
+
+\subsubsection{Chapter 9 - How can we construct a dataset for reasoning about toxic language?}
+To show the benefits of the approach proposed in Chapter 8, we need a suitable dataset.
+\autoref{chp:toxic_data} reports on the creation of exactly such a dataset. 
+
+The annotation of a dataset that can validate the toxic reasoning schema is a complex task.
+Because there are many traits, annotation is labor-intensive, which limits the amount of data that can reasonably be annotated.
+Furthermore, the toxic reasoning schema is hierarchical, meaning the agreement between annotators cannot be straightforwardly calculated.
+
+Besides the annotation of a test set by humans, we also use commercially available LLMs to produce annotations on a large scale.
+We fine-tune pre-trained language models on this training data and evaluate them on the human-annotated data.
+
+This chapter addresses RQ2b in two ways: (1) by validating the toxic reasoning schema, and (2) by producing baseline results for models fine-tuned for toxic reasoning.
+
+
+
+
+\section{Repositories}
+
+\begin{table}[h]
+  \setlength{\tabcolsep}{4pt}
+  \centering 
+  %
+  \caption{Overview of the GitHub repositories that host the data \& source code from each chapter in this thesis.}
+  \begin{tabular}{@{}clp{5.3cm}@{}}
+  \toprule
+          \textbf{Ch.} 
+              & \textbf{GitHub Repository}       & \textbf{Description} \\
+  \midrule
+          \multirow{3.2}{*}{2} 
+              & sfschouten/refnews               & RefNews-12 dataset --- news articles related to 12 topics. \\
+      \cmidrule(l){2-3}
+              & sfschouten/entity-news           & Source code for experiments. \\
+  \cmidrule(l){1-3}
+          \multirow{4}{*}{3} 
+              & sfschouten/exploiting-ambiguity  & RADD-Wikidata-5-EN dataset --- questions about the correct interpretation of ambiguous definite descriptions. \\
+  \cmidrule(l){1-3}
+          \multirow{1}{*}{4} 
+              & sfschouten/ltn\_probes           & Source code for experiments. \\
+  \cmidrule(l){1-3}
+          \multirow{4.2}{*}{5} 
+              & sfschouten/belief-probing        & Python package for probing representations of truth-values in LLMs.  \\
+      \cmidrule(l){2-3}
+              & sfschouten/tvj-in-llms           & Source code for experiments. \\
+  \cmidrule(l){1-3}
+          \multirow{1}{*}{6} 
+              & sfschouten/ccs\_analysis         & Source code for experiments. \\
+  \cmidrule(l){1-3}
+          \multirow{2}{*}{7} 
+              & sfschouten/toxic-cross-domain    & Data \& source code for experiments. \\
+  % \cmidrule(l){1-3}
+          % \multirow{1}{*}{8} 
+              % &   \\
+  \cmidrule(l){1-3}
+          \multirow{4}{*}{9} 
+          & sfschouten/toxic-reasoning       & Data pre-processing source code. \\
+      \cmidrule(l){2-3}
+          & sfschouten/toxic-reasoning-models& Source code for model training experiments. \\
+      \cmidrule(l){2-3}
+          & cltl/toxirex   & The ToxiREX dataset. \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,24 @@
+\section{Developments in Reasoning with Language Models}
+With the creation of GPT-3 \citep{brown_language_2020} it became clear that pre-training was not just useful as a precursor to fine-tuning.
+At sufficient scale, it gives the model the ability to perform decently at a variety of tasks.%. through in-context learning. % through zero-, one- or few-shot prompts. 
+% Among these tasks is also the Natural Language Inference (NLI) task, which tests if the model can correctly classify premise-hypothesis by their meaning relation (entailment, contradiction, or neutral).
+% This was an early evaluation of a language model for an aspect of reasoning as defined in this thesis.
+
+Later on, it was demonstrated that models could be prompted to `think out loud' in so-called chains-of-thought. 
+This increased performance substantially on some tasks\todoB{examples} that had previously not benefited from in-context learning \citep{wei_chain--thought_2022, kojima_large_2022}.
+Afterwards, many strategies were developed to iterate on the ideas behind chains-of-thought, each trying to elicit chains-of-thought that are more likely to produce correct answers, for example: STaR \citep{zelikman_star_2022}, Tree of Thoughts \citep{yao_tree_2023}, Step-Back Prompting \citep{zheng_take_2024}.
+
+More recently, since the release of `o1' \citep{openai_openai_2024} and DeepSeek-R1 \citep{guo_deepseek-r1_2025} we have seen the advent of `Large Reasoning Models' (LRMs). 
+These models include a training stage that uses Reinforcement Learning with Verifiable Rewards (RLVR).  
+By using problems that allow for answer verification, the model is taught what kinds of chains-of-thought tend to produce correct answers. 
+This method avoids the manual engineering involved in figuring out how to elicit more effective chains-of-thought\punctfootnote[.][0.5]{Recent work shows that correct chains-of-thought are selected from among chains which are already relatively likely in the base model. Thus, similar to prompting, RLVR does not appear to teach truly new strategies \citep{yue_does_2025}.}
+
+Most of these developments occurred simultaneously with the research in this thesis.
+The majority of this thesis investigates core elements of reasoning for which the elicitation of the most effective chain-of-thought is not immediately useful.
+Therefore, the advances beyond simple chain-of-thought do not feature in this thesis.
+Simultaneously, with LRMs, users increasingly rely on models' apparent ability to reason.
+It is, and will be, important to be able to tell whether these abilities are merely apparent or robust, as well as how to best use them in practice. 
+Thus, the research questions posed in this thesis, and the methods developed to answer them, are more relevant than ever.
+
+
+

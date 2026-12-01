@@ -1,0 +1,61 @@
+\def\g{\color{gray}}
+\begin{table}[tb]%
+\centering%
+\footnotesize%
+\renewcommand{\arraystretch}{0.8}%
+\setlength\extrarowheight{4pt}%
+\setlength\tabcolsep{3pt}%
+\begin{tabular}{lllccrRRRRRrrrr}%
+    \addlinespace[-1mm]\toprule\addlinespace[0.6mm]%
+       &&&&&& \multicolumn{2}{c}{Entailment} & \multicolumn{1}{c}{} & \multicolumn{2}{c}{Contradiction} \\
+    \addlinespace[0.4mm]\cmidrule{7-8}\cmidrule{10-11}\addlinespace[-0.4mm] 
+       & & Method & L & Acc & \multicolumn{1}{c}{$E*$} &
+        \multicolumn{1}{c}{$p(\vec{h}; q^+\hspace{-0.3mm})\hspace{-0.3mm}$} &  
+        \multicolumn{1}{c}{$p(\vec{h}; q^-\hspace{-0.3mm})\hspace{-0.3mm}$} &  
+        \multicolumn{1}{c}{$p(\vec{h})$} &  
+        \multicolumn{1}{c}{$p(\vec{h}; q^-\hspace{-0.3mm})\hspace{-0.3mm}$} &  
+        \multicolumn{1}{c}{$p(\vec{h}; q^+\hspace{-0.3mm})\hspace{-0.3mm}$} 
+        & E1 & E2 & E3 & E4 \\ 
+    \midrule[\heavyrulewidth]\addlinespace[0mm]
+    \multirow{13}{*}{\rotatebox[origin=c]{91}{EntailmentBank}}
+&&LM-head& -  &     .80 &    145.8 & .61 & .52 & .50 & .49 & .38 &     .96 &     .90 &     .31 &     1.11 \\
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]   
+&  \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{no-prem}}}   
+ & CCR   & 14 &    .63 & \g  141.4 & .55 & .52 & .49 & .48 & .45 &    1.04 &    1.22 &     .99 &      .62 \\
+&&       & 29 & \g .58 &     127.4 & .53 & .51 & .49 & .48 & .46 &     .93 &    1.17 &     .86 &      .74 \\
+&& LR    & 16 &    .93 & \g  160.0 & .78 & .59 & .50 & .41 & .24 &    1.04 &     .90 &     .21 &     1.36 \\
+&&       & 14 & \g .92 &     107.6 & .75 & .61 & .50 & .39 & .25 &     .89 &     .85 &     .28 &     1.15 \\
+&& MMP   & 19 &    .89 & \g  145.2 & .71 & .54 & .49 & .46 & .31 &     .68 &     .79 &     .20 &     1.28 \\
+&&       & 22 & \g .86 &     103.6 & .69 & .53 & .49 & .47 & .33 &     .71 &     .83 &     .31 &     1.17 \\ 
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]   
+&  \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{pos-prem}}}   
+ & CCR   & 16 &     .87 & \g  89.0 & .86 & .54 & .50 & .46 & .18 &     .56 &     .67 &     .05 &     1.27 \\
+&&       & 14 & \g  .86 &     70.0 & .84 & .52 & .50 & .49 & .18 &     .57 &     .65 &     .05 &     1.27 \\
+&& LR    & 18 & \bf .96 & \g  51.6 & .92 & .60 & .50 & .40 & .10 &     .52 &     .58 & \bf .08 & \bf 1.16 \\
+&&       & 14 & \g  .95 & \bf 43.6 & .91 & .60 & .49 & .41 & .11 & \bf .43 & \bf .56 & \bf .08 & \bf 1.16 \\
+&& MMP   & 14 &     .89 & \g  60.6 & .86 & .52 & .50 & .49 & .16 &     .51 &     .61 &     .04 &     1.26 \\
+&&       & 14 & \g  .89 &     60.6 & .86 & .52 & .50 & .49 & .16 &     .51 &     .61 &     .04 &     1.26 \\ 
+   \addlinespace[0mm]\midrule[\heavyrulewidth]\addlinespace[0mm]   
+   \multirow{13}{*}{\rotatebox[origin=c]{90}{SNLI}}   
+&&LM-head& -  &     .69 &    202.6 & .57 & .58 & .49 & .39 & .44 &    1.18 &    1.41 &     .72 &     1.49 \\
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]   
+& \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{no-prem}}}   
+ &CCR    & 19 &     .63 & \g 167.0 & .53 & .50 & .52 & .50 & .47 &     .96 &    1.17 &     .98 &      .46 \\
+&&       & 30 & \g  .46 &    106.2 & .49 & .47 & .51 & .53 & .51 &     .94 &    1.03 &     .95 &      .32 \\
+&&LR     & 15 &     .84 & \g 136.8 & .67 & .71 & .50 & .28 & .31 &     .99 &    1.11 &     .77 &     1.10 \\
+&&       & 22 & \g  .73 &    125.6 & .62 & .72 & .50 & .27 & .37 &    1.04 &     .99 &     .57 &     1.18 \\
+&&MMP    & 14 &     .80 & \g 148.6 & .60 & .61 & .50 & .39 & .39 &     .99 &    1.10 &     .96 &      .67 \\
+&&       & 11 & \g  .72 &    116.6 & .57 & .57 & .50 & .42 & .43 &     .93 &    1.03 &     .92 &      .39 \\
+   \addlinespace[0mm]\cmidrule{2-15}\addlinespace[-1mm]
+&  \multirow{6}{*}{\rotatebox[origin=c]{90}{\texttt{pos-prem}}}
+& CCR    & 18 &     .88 & \g  95.4 & .82 & .79 & .51 & .22 & .19 &     .54 &     .79 &     .80 &      .38 \\
+&&       & 15 & \g  .54 &     52.8 & .52 & .65 & .51 & .36 & .44 &     .46 &     .67 &     .18 &     1.07 \\
+&&LR     & 21 & \bf .94 & \g  79.0 & .90 & .81 & .51 & .19 & .10 &     .57 &     .72 & \bf .79 & \bf  .28 \\
+&&       & 12 & \g  .93 &     48.4 & .84 & .73 & .51 & .27 & .14 &     .50 & \bf .61 &     .68 &      .51 \\
+&&MMP    & 19 &     .92 & \g  80.2 & .86 & .79 & .51 & .23 & .16 &     .53 &     .73 &     .76 &      .33 \\
+&&       & 15 & \g  .91 & \bf 38.4 & .84 & .77 & .51 & .25 & .14 & \bf .41 &     .63 &     .66 &      .42 \\
+    \addlinespace[0mm]\bottomrule[0.8pt]\addlinespace[-1mm]
+\end{tabular}%
+\caption{Accuracy (Acc), mean probabilities (orange=0, gray=0.5, blue=1), and trimmed mean errors scores for probes of each method on both datasets for Llama2-7b. The probes are from layers (L) with: (1) the best probe accuracy; and (2) the overall lowest error scores (by average error rank $E*$). The best scores per dataset are in bold, for E3 and E4 the bold values are based on their sum. CCS omitted, full table in \autoref{apx:additional_tables}.}%
+\label{tab:results}%
+\end{table}%

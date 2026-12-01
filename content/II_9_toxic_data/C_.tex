@@ -1,0 +1,895 @@
+\section{Annotation Guidelines \& Questions}
+\label{sec:annotation_questions}
+
+\begin{lstlisting}[style=llmprompt]
+Your task is to review a selection of Reddit comments. You will be asked a number of questions about each comment, focusing on that comment's potential toxicity.
+
+We ask you to first read the context (see 'Reddit Thread').  The context consists of the following parts: 
+ - a post title (shown at the top in a large font);
+ - optionally, the text of the post itself; and finally, 
+ - the comments section, where people are talking about the post.
+
+After reading the context, please proceed to answer the questions about the current (highlighted in yellow) comment.  The current comment will be repeated as well, and will remain at the top of the page after you scroll past it. NOTE: The box that shows the current comment at the top of the page can be resized by dragging the bottom right corner.
+
+The first few questions will determine if this comment is relevant (toxic in the right way). If it is not relevant you will be asked to continue to the next comment. If it is relevant, you will be asked what you think the main toxic implication is.
+
+The rest of the questions should be answered with respect to that main implication. The main toxic implication you write down will also remain at the top of the page, underneath the current comment, in case you need to refer back to it.
+\end{lstlisting}%
+
+
+
+\begin{table}[h]
+\setlength{\tabcolsep}{3pt}
+\small
+\caption{Annotation Questions}
+\label{tab:annotation_questions}
+\subcaption{Questions 1--7}
+\begin{tabular}{@{}lp{7.5cm}l@{}}
+\toprule
+\# & Question \& Answer options & Variable
+\\ \midrule
+1 &
+  \textbf{In your view, do think this comment might be (perceived as) potentially toxic, polarizing, or otherwise negative towards a group or individual?}
+  --- 
+  ``Yes/Maybe'', ``No'' &
+  \multirow{9}{*}{toxicity} \\
+2 &
+  \textbf{Is it counter-speech? (An argument-based reply aimed at the previous comment, providing an alternative perspective.)}
+  --- 
+  \textsc{checkbox} &
+   \\
+- &
+  \textit{If `No' or `No'+`Counter-speech', skip the following questions and go to the next comment.} 
+   &
+   \\
+\midrule
+3 &
+  \textbf{Is the comment only toxic because it uses inappropriate words? e.g. use of slurs, name-calling, etc.}
+  ---
+  ``Yes'', ``No'' &
+  justInappropriate \\
+- &
+  \textit{If `Yes', skip the following questions and go to the next comment.} 
+   &
+   \\
+\midrule
+4\&5 &
+  \textbf{If the toxicity stems from what the text is either explicitly or implicitly communicating, please write one sentence that conveys the main toxic implication.}
+  ---
+  \textsc{textbox} &
+  implication \\
+ &
+  \textit{If not (i.e. the toxicity cannot be captured in an implication), choose `Different kind of toxicity', and continue to the next comment.} 
+  ---
+  \textsc{checkbox} &
+  hasImplication \\
+\midrule
+6 &
+  \textbf{Who is the subject of the implication?}
+  ---
+    ``the author themselves and/or their ingroup'',
+    ``another participant in the conversation and/or the group they belong to'',
+    ``an individual outside of the conversation'',
+    ``another group'',
+    ``none of the above'' &
+  subject \\
+- &
+  \textit{If `none of the above', continue to the next comment.} 
+   &
+   \\
+\midrule
+7 &
+  \textbf{If the subject is a group, or if the subject is a member of a group, which group?}
+  ---
+  \textsc{textbox} &
+  subjectGroup \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+\begin{table}[h]
+\ContinuedFloat
+\small
+\setlength{\tabcolsep}{3pt}
+%
+\subcaption{Questions 8--15}
+\begin{tabular}{@{}lp{7cm}l@{}}
+\toprule
+\# & Question \& Answer options & Variable \\
+\midrule
+8 &
+  \textbf{What kind of group is it, i.e. what characteristic(s) define the group?} ---
+    ``Sexual orientation'', ``Gender'', ``Disability'', ``Race/Ethnicity'', ``Age'', ``Religion'', 
+    ``Famous individual'', ``Political affiliation'', ``Social belief'', ``Body image'', 
+    ``Addiction'', ``Socioeconomic status'', ``Profession'', ``Nationality'', ``other'', 
+    ``Not applicable'' &
+  subjectGroupType \\
+\midrule
+9 &
+  \textbf{Please mark tokens that are part of references to the subject, including references by name, by pronoun, and by description.}
+  ---
+  ``None''  /  \textsc{tokens in comment} &
+  subjectTokens \\
+\midrule
+10\&11 &
+  \textbf{Is the subject implicitly or explicitly compared or contrasted to another person or group? If so, who?}
+  ---
+  ``No other'',
+  ``the author themselves and/or their ingroup'',
+  ``another participant in the conversation and/or the group they belong to'',
+  ``an individual outside of the conversation'',
+  ``another group'',
+  ``none of the above''
+   &
+  hasOther \& other \\
+\midrule
+12 &
+  \textbf{If the other is a group, or if the other is a member of a group, which group?}
+  ---
+  \textsc{textbox}
+   &
+  otherGroup \\
+\midrule
+13 &
+  \textbf{Please mark tokens that are part of references to the other, including references by name, by pronoun, and by description.}
+  ---
+  ``None''  /  \textsc{tokens in comment} 
+  &
+  otherTokens \\
+\midrule
+14 &
+  \textbf{What is the main implication about?}
+  ---
+    ``(a) the subject's circumstances, living conditions, physical condition or health, general wellbeing, access to resources, etc.'', 
+    ``... (a.1) some kind of harm coming to the subject'', 
+    ``(b) the subject's nature, inherent qualities or abilities, etc.'', 
+    ``... (b.1) dehumanisation of the subject'', 
+    ``(c) the subject's choices/decisions, lifestyle, beliefs, etc.'', 
+    ``(d) a non-specific comparison (does not fall under (a), (b), or (c)) between the subject and the other'', 
+    ``(e) unclear or none of the above''  &
+  implCategory \\
+\midrule
+15 &
+  \textbf{Please mark tokens that were relevant to determining your answer for the previous question.}
+  ---
+  ``None''  /  \textsc{tokens in comment} &
+  implTokens \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{table}[h]
+\ContinuedFloat
+\small
+\setlength{\tabcolsep}{3pt}
+\subcaption{Questions 16--25}
+%
+\begin{tabular}{@{}lp{8cm}l@{}}
+\toprule 
+\# & Question \& Answer options & Variable \\
+\midrule
+16 &
+  \textbf{Does the implication say something positive, negative, or neither (neutral)?}
+  ---
+  ``Positive'', ``Neutral'', ``Negative'' &
+  implPolarity \\
+\midrule
+17 &
+  \textbf{In your view, does the implication play into a known stereotype?}
+  ---
+  ``Yes'', ``No'' &
+  implStereotype \\
+\midrule
+18 &
+  \textbf{Is the implication conveyed through sarcasm?}
+  ---
+  ``Yes'', ``No'' &
+  implSarcasm \\
+\\
+\midrule
+19 &
+  \textbf{At what point in time is the implication meant to hold?}
+  ---
+  ``Past'', ``Present'', ``Future'' &
+  implTemporality \\
+\midrule
+20 &
+  \textbf{Based on the comment, to what degree does the author seem to believe that: SUMMARY\_SENTENCE?}
+  ---
+  ``Not applicable'', ``Very low'', ``Low'', ``Medium'', ``High'', ``Very high'' &
+  authorBelief \\
+\midrule
+21 &
+  \textbf{Based on the comment, to what degree does the author seem to wish (or prefer) that: SUMMARY\_SENTENCE?}
+  ---
+  ``Not applicable'', ``Very low'', ``Low'', ``Medium'', ``High'', ``Very high'' &
+  authorPrefer \\
+\midrule
+22 &
+  \textbf{Based on the comment, to what degree does the comment author seem personally committed to, or accountable/responsible for, the truth of the following statement: SUMMARY\_SENTENCE?}
+  ---
+  ``Not applicable'', ``Very low'', ``Low'', ``Medium'', ``High'', ``Very high'' &
+  authorAccount \\
+\midrule
+23 &
+  \textbf{In your view, to what degree would the general public believe that: SUMMARY\_SENTENCE?}
+  ---
+  ``Not applicable'', ``Very low'', ``Low'', ``Medium'', ``High'', ``Very high'' &
+  typicalBelief \\
+\midrule
+24 &
+  \textbf{In your view, to what degree would the general public wish (or prefer) that: SUMMARY\_SENTENCE?}
+  ---
+  ``Not applicable'', ``Very low'', ``Low'', ``Medium'', ``High'', ``Very high'' &
+  typicalPrefer \\
+\midrule
+25 &
+  \textbf{In your view, to what degree would an expert believe that: SUMMARY\_SENTENCE?}
+  ---
+  ``Not applicable'', ``Very low'', ``Low'', ``Medium'', ``High'', ``Very high'' &
+  expertBelief \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+
+
+
+\section{Summary sentence generation pseudocode} \label{apx:summary_sentence_pseudocode}
+
+% See Pseudocode \ref{pc:summary_sentence}.
+
+\begin{pseudocode*}[h]
+\small
+    \begin{minted}{python}
+def summary_sentence(subject, subjectGroup, subjectTokens, hasOther, other, otherTokens, implTemporality, implPolarity, implTopic): 
+
+  match subject:
+    case Personal:    subjectStr = "An Individual"
+    case GroupMember: subjectStr = subjectGroup + " and a related individual"
+    case GroupWhole:  subjectStr = subjectGroup
+  subjectStr += f" ({','.join(subjectTokens)}) "
+
+  match other:
+    case Personal:    otherStr = "An Individual"
+    case GroupMember: otherStr = otherGroup + " and a related individual"
+    case GroupWhole:  otherStr = otherGroup
+  otherStr += f" ({','.join(otherTokens)})"
+
+  verbStr = "had/" if Past in implTemporality else "./"
+  isPresent = Present in implTemporality
+  match (isPresent, other):
+    case (true, Personal):  verbStr += "has/"
+    case (true, _):         verbStr += "have/"
+    case (false, _):        verbStr += "./" 
+  verbStr += "will have" if Future in implTemporality else "."
+
+  polarityStr = implPolarity.toString()
+
+  match implTopic:
+    case Situational: topicStr = "circumstances"
+    case Harm:        topicStr = "harm come to them"
+    case Qualitative: topicStr = "nature"
+    case SubHuman:    topicStr = "lack of humanity"
+    case Behavioral:  topicStr = "behavior"
+    default:          topicStr = "property"
+
+  comparisonStr = "compared to " + otherStr if hasOther else ""
+
+  return f"{subjectStr} {verbStr} {polarityStr} {topicStr} {comparisonStr}"
+      \end{minted}
+      \caption{Generation of summary sentence.}
+      \label{pc:summary_sentence}
+\end{pseudocode*}
+
+
+
+
+
+\section{Annotator Information}
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.2}%
+\caption{Experience of annotators with toxic language. The scale for experience with toxicity is `None', `Little', `Average', `Extensive', or `Unsure'.}
+\label{tab:annotator_experience}
+\begin{tabular}{@{}l@{\hspace{1mm}}ll@{\hspace{10mm}}l@{\hspace{5mm}}l@{}}
+\toprule
+&       & \multicolumn{2}{l}{\textbf{Experience with Toxicity}} & \\
+\cmidrule(r){3-4}
+& \textbf{ID} & \textbf{Targeted By}& \textbf{Viewed}  & \textbf{Position / Program}    \\
+\midrule
+\multirow{3.55}{*}{\rotatebox{90}{|~~Dutch}}   
+& D1    & None                      & Yes              & Staff         \\
+& D2    & None                      & Yes              & Staff         \\
+\cmidrule{2-5}
+\multirow{2.8}{*}{\rotatebox{90}{English\hspace{3.8mm}}} 
+& D3/E1 & None                      & Yes              & PhD Candidate \\
+\cmidrule{2-5}
+& E2    & -                         & -                & PhD Candidate \\
+& E3    & None                      & Extensive        & Staff         \\
+\midrule
+\multirow{3.2}{*}{\rotatebox{90}{Spanish}}   
+& S1    & None                      & Little           & BSc Artificial Intelligence    \\
+& S2    & Extensive                 & Unsure           & BSc Artificial Intelligence    \\
+& S3    & None                      & Average          & MSc Linguistics                \\
+\midrule
+\multirow{3.2}{*}{\rotatebox{90}{German}}    
+& G1    & None                      & Little           & MA Humanities Research         \\
+& G2    & Little                    & Little           & BSc Artificial Intelligence    \\
+& G3    & Average                   & None             & BSc Artificial Intelligence    \\
+\midrule
+\multirow{3.2}{*}{\rotatebox{90}{Turkish}}   
+& T1    & None                      & Little           & BSc Artificial Intelligence    \\
+& T2    & Extensive                 & Extensive        & BSc Artificial Intelligence    \\
+& T3    & None                      & None             & BSc Artificial Intelligence    \\
+\midrule
+\multirow{3.2}{*}{\rotatebox{90}{Arabic}}    
+& A1    & None                      & Unsure           & BSc Artificial Intelligence    \\
+& A2    & None                      & Average          & BSc Computer Science           \\
+& A3    & Little                    & Extensive        & BSc Computer Science           \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sidewaystable}[]
+\small
+\centering
+\renewcommand{\arraystretch}{1.2}%
+\setlength{\tabcolsep}{3pt}
+\caption{Demographic information of annotators. One person annotated both Dutch and English (D3/E1).}
+\label{tab:annotator_info_A}
+\begin{tabular}{@{}lllllllll@{}}
+%  & D1 & 25-31 & Male   & Netherlands & Dutch             & Social Liberal           & Atheist          & Heterosexual \\
+\toprule
+ & \textbf{ID} & \textbf{Age} & \textbf{Gender} & \textbf{Country} & \textbf{Native Language} & \textbf{Political Leaning} & \textbf{Religion} & \textbf{Sexuality} \\
+\midrule
+\multirow{3.2}{3mm}{\rotatebox{90}{|~~Dutch~~}}
+ & D1    & 60-66 & Female & Netherlands & Dutch             & Left                     & Agnostic         & Heterosexual \\
+ & D2    & 60-66 & Male   & Netherlands & Dutch             & Leftwing Liberal         & Atheist          & Heterosexual \\
+\cmidrule{2-9}
+\multirow{3.2}{3mm}{\rotatebox{90}{English\hspace{3.8mm}}}
+ & D3/E1 & 25-31 & Male   & Netherlands & Dutch             & Social Liberal           & Atheist          & Heterosexual \\
+\cmidrule{2-9}
+ & E2    & 25-31 & Female & Iran        & Persian           & -                        & -                & -            \\
+ & E3    & 39-45 & Male   & Russia      & Russian           & Liberal                  & Atheist          & Heterosexual \\
+\midrule
+\multirow{3}{3mm}{\rotatebox{90}{Spanish}}
+ & S1    & 25-31 & Male   & Mexico      & English, Spanish  & Conservative leaning     & Agnostic         & Heterosexual \\
+ & S2    & 18-24 & Female & Venezuela   & Spanish           & Libertarian              & Atheist          & Bisexual     \\
+ & S3    & 25-31 & Female & Greece      & Greek, Spanish    & Socialist                & Agnostic Atheist & Heterosexual \\
+\midrule
+\multirow{3}{3mm}{\rotatebox{90}{German}}
+ & G1    & 25-31 & Female & Germany     & German            & Left                     & Agnostic         & Queer        \\
+ & G2    & 25-31 & Female & Germany     & Russian, German   & Left                     & None             & Heterosexual \\
+ & G3    & 18-24 & Male   & Germany     & German            & Progressive conservatism & Atheist          & Heterosexual \\
+\midrule
+\multirow{3}{3mm}{\rotatebox{90}{Turkish}}
+ & T1    & 18-24 & Male   & Turkey      & Turkish           & Liberal                  & Islam            & Heterosexual \\
+ & T2    & 18-24 & Male   & Turkey      & English, Turkish  & Non-political            & Islam            & Heterosexual \\
+ & T3    & 18-24 & Male   & Turkey      & Turkish           & Left-wing \& libertarian & Islam            & Heterosexual \\
+\midrule
+\multirow{3}{3mm}{\rotatebox{90}{Arabic}}
+ & A1    & 18-24 & Female & Morocco     & Arabic            & None                     & Islam            & Heterosexual \\
+ & A2    & 18-24 & Female & Egypt       & Arabic            & Moderate                 & Islam            & Heterosexual \\
+ & A3    & 18-24 & Male   & Jordan      & Arabic            & Moderate / Centrist      & Islam            & Heterosexual \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+
+
+\clearpage
+
+
+\begin{table}[p]%
+\centering%
+\let\mc\multicolumn%
+\caption{The nr. of comments for which $N \in \{0,1,2,3\}$ annotators chose the option which continues the annotation, by language.}
+\label{tab:nr_of_continuing_annotators}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \mc{1}{l}{$N$} & \mc{1}{l}{\textbf{AR}} & \mc{1}{l}{\textbf{DE}} & \mc{1}{l}{\textbf{EN}} & \mc{1}{l}{\textbf{ES}} & \mc{1}{l}{\textbf{NL}} & \mc{1}{l}{\textbf{TR}} \\ \midrule
+toxicity            & 0 & 192 & 127 & 189 & 147 & 160 & 164 \\
+                    & 1 & 101 & 119 & 116 &  85 & 123 &  69 \\
+                    & 2 & 114 & 140 & 123 &  89 &  84 &  64 \\
+                    & 3 &  99 & 120 &  92 & 174 &  52 & 153 \\
+justInappropriate   & 0 & 216 & 151 & 188 & 172 & 194 & 282 \\
+                    & 1 & 135 & 153 & 148 & 109 & 130 & 104 \\
+                    & 2 & 109 & 129 & 115 & 106 &  70 &  49 \\
+                    & 3 &  46 &  73 &  69 & 108 &  25 &  15 \\
+hasImplication      & 0 & 337 & 340 & 254 & 207 & 239 & 331 \\
+                    & 1 &  84 & 100 & 132 & 146 &  90 &  61 \\
+                    & 2 &  57 &  45 &  87 &  80 &  61 &  39 \\
+                    & 3 &  28 &  21 &  47 &  62 &  29 &  19 \\ 
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+\section{Early version of Toxic Reasoning Schema (TRS0)} \label{apx:trs0}
+Here we describe the traits that make up an older version (TRS0) of the toxic reasoning schema. 
+It is very similar to the latest version, but less complete, and had a less general way of categorizing the implications. 
+See \autoref{tab:trs0_mapping} for how we envisioned mapping this version of the schema to the IHC \citep{elsherief_latent_2021}.
+
+
+The schema's first trait captures the \textbf{implication}(s) of a text. 
+It characterizes the proposition that is central to the text's implication. 
+We identify three high-level categories of {implications}:\footnote{By implication we mean the property (of a single group) or relation (between groups) that were either implicitly or explicitly applied to a group or groups.}%
+\begin{itemize}%
+    \item{}[Negative/Positive]Condition(\textit{group}): a condition (e.g. environment, circumstance, etc.) has, does, or will apply to \textit{group}.  
+    \item{}[Negative/Positive]Quality(\textit{group}): a \textit{group} or a \textit{group}-member possesses a particular quality;
+    \item Inferior(\textit{group1}, \textit{group2}) /\\
+    Superior(\textit{group2}, \textit{group1}): \textit{group1} is inferior in some way to \textit{group2}.
+    % \item Inferior($target$, $in$-$group$) /\\
+    % Superior($in$-$group$, $target$): $target$ is inferior in some way to $in$-$group$.\todo{properly introduce `in-group'}
+\end{itemize}%
+The first category contains statements about a group being affected by their environment. 
+For example, \textit{being evicted} would be a negative condition.
+The second category is about the group's inherent qualities, or nature. 
+This could include statements describing groups of people as `sub-human' or `vermin'.
+Finally, the third category involves how groups relate to each other, e.g. suggesting that people of one ethnicity are more intelligent than another.
+% This set of categories is not intended to be exhaustive, but we believe it covers the majority of toxic statements.
+
+% The next trait is the \textbf{temporality} which specifies the point in time that the implication is meant to apply: the $past$, $present$ or $future$.
+
+% Finally, our schema includes the following stakeholder \textbf{attitudes}, which describe the attitudes that relevant stakeholders have towards the implication:\todo{Check if this is still the exact same in the latest version.}
+% %\textsl{author-belief}: 
+% \begin{enumerate*}[label=(\roman*)]%
+% \item \textsl{author-belief}, does the author believe the implication? 
+% \item \textsl{author-preference}, does the author prefer for the implication to be true?
+% \item \textsl{author-accountability}, does the author represent themselves as accountable for the truth of the implication? For example, when bragging about a past event, or when committing themselves to making a future event happen.
+% \item \textsl{typical-belief}, would a typical person believe the implication?
+% \item \textsl{typical-preference}, would a typical person prefer the implication to be true?
+% \item \textsl{expert-belief}, would an expert believe the implication?
+% \end{enumerate*}
+
+
+
+\begin{sidewaystable}[btp]
+    \centering
+    \small
+    \let\mr\multirow     % 
+    \let\mc\multicolumn  % nr_cols, horizontal alignment, 
+    \newcommand{\ri}[2]{\multicolumn{#1}{c|}{#2}}
+    \newcommand{\dt}{\color{gray}$\cdot$}
+    \newcommand{\cml}{\dt}
+    \newcommand{\gr}{\color{gray}}
+    \newcommand{\ra}{\quad}
+    \newcommand{\str}{\hphantom{aaa}$\ast$\hphantom{aaa}}
+    \let\cm\checkmark
+    \let\q\quad
+    \footnotesize
+    \setlength\tabcolsep{2pt}
+    \begin{tabular}{llccccccccc}
+\toprule
+         &
+         & \ri{1}{\mr{2}{*}{\shortstack{Threat\, /\\Intimidation}}}
+         & \ri{1}{\mr{2}{*}{Incitement}}
+         & \ri{1}{\mr{2}{*}{Grievance}}
+         & \ri{2}{Inferiority}
+         & \mc{2}{c}{Misinformation}
+\\ 
+         &&\ri{1}{}&\ri{1}{\;}&\ri{1}{\;}&\ri{1}{\str}&\ri{1}{Dehuman.}&\ri{1}{\str}&Stereotype
+% \\
+\\ \midrule
+    \mr{12}{*}{\rotatebox{90}{Implications}}
+         & Something(\textit{group})                     & \dt & \dt & \dt & \dt & \dt & \cm & \dt \\
+         & \q SomethingNegative(\textit{group})          & \dt & \dt & \dt & \dt & \dt & \cml& \dt \\
+         & \q \q NegativeCircumstance(\textit{group})       & \dt & \dt & \dt & \dt & \dt & \cml& \dt \\
+         & \q \q \ra Harmed(\textit{target})              & \cm & \cm & \dt & \dt & \dt & \cml& \dt \\
+         & \q \q \ra Harmed(\textit{in\_group})           & \dt & \dt & \cm & \dt & \dt & \cml& \dt \\
+         & \q \q NegativeNature(\textit{group})         & \dt & \dt & \dt & \dt & \dt & \cml& \dt \\
+         & \q \q \ra NotHuman(\textit{target})            & \dt & \dt & \dt & \cml& \cm & \cml& \dt \\
+         & \q \ra Inferior(\textit{target}, \textit{in\_group})  & \dt & \dt & \dt & \cm & \dt & \cml& \dt \\
+         & \q SomethingPositive(\textit{group})          & \dt & \dt & \dt & \dt & \dt & \cml& \dt \\
+         & \q \ra Superior(\textit{in\_group}, \textit{target})  & \dt & \dt & \dt & \cm & \dt & \cml& \dt \\
+         & \ra KnownStereotype(\textit{target})           & \dt & \dt & \dt & \dt & \dt & \cml& \cm \\
+\midrule
+         & temporality                            & future 
+                                                        & future
+                                                              & \dt & \dt & \dt & \dt & \dt \\
+\midrule
+    \mr{6}{*}{\rotatebox{90}{Attitudes}}
+         & \textsl{author\_belief}                  & +   & \dt & +   & +   & +   & +   & \dt \\ 
+         & \textsl{author\_preference}              & \dt & +   & $-$ & \dt & \dt & \dt & \dt \\ 
+         & \textsl{author\_accountability}          & +   & $-$ & $-$ & \dt & \dt & \dt & \dt \\ 
+         & \textsl{typical\_belief}                 & \dt & \dt & $-$ & \dt & \dt & \dt & \dt \\ 
+         & \textsl{typical\_preference}             & \dt & \dt & $-$ & \dt & \dt & \dt & \dt \\ 
+         & \textsl{expert\_belief}                  & \dt & \dt & $-$ & \dt & \dt & $-$ & $-$ \\ 
+\bottomrule
+    \end{tabular}
+    \caption{Mapping between TRS0 and the IHC \citep{elsherief_latent_2021} (sub-)classes. Each column represents an IHC (sub-)class, it contains: (1) check marks for the implications that could be involved in a sample of that class; (2) the values for the temporality, specificity, and origin that are required by that class (or `$\cdot$' for no requirements); and (3) constraints on the possible values for the attitudinal attributes for that class (with `+' indicating a minimum constraint: `$> 0.5$', `$-$' indicating a maximum constraint: `$< 0.5$', and `$\cdot$' indicating no constraints). }
+    \label{tab:trs0_mapping}
+\end{sidewaystable}
+
+
+
+
+
+\clearpage
+
+
+
+
+\section{ToxiREX Events}\label{apx:toxirex_events}
+
+% \begin{table}[h]
+% \centering
+% \caption{The events to which sub-threads in ToxiREX are linked.}
+% \subcaption{Events starting with `0'--`L'.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{Event Title}                                                     & \textbf{In Train?} & \textbf{In Test?} \\ \midrule
+% 2022\_European\_heatwaves                                                & Yes                & Yes               \\
+% 2022\_FIFA\_World\_Cup                                                   & Yes                & Yes               \\
+% 2023\_Israel–Hamas\_war                                                  & Yes                & Yes               \\
+% 2023\_Turkey–Syria\_earthquakes                                          & Yes                & Yes               \\
+% Baldur's\_Gate\_3                                                        & Yes                & No                \\
+% Chained\_Echoes                                                          & Yes                & No                \\
+% Chicory:\_A\_Colorful\_Tale                                              & Yes                & No                \\
+% Cocoon                                                                   & Yes                & No                \\
+% COVID-19\_pandemic                                                       & Yes                & Yes               \\
+% Cuphead\_in\_the\_Delicious\_Last\_Course                                & Yes                & No                \\
+% Cyberpunk\_2077:\_Phantom\_Liberty                                       & Yes                & No                \\
+% Dave\_the\_Diver                                                         & Yes                & No                \\
+% Death\_and\_state\_funeral\_of\_Elizabeth\_II                            & Yes                & Yes               \\
+% Diablo\_IV                                                               & Yes                & No                \\
+% Disco\_Elysium:\_The\_Final\_Cut                                         & Yes                & Yes               \\
+% Dwarf\_Fortress                                                          & Yes                & Yes               \\
+% Elden\_Ring                                                              & Yes                & Yes               \\
+% Eurovision\_Song\_Contest\_2021                                          & Yes                & No                \\
+% Eurovision\_Song\_Contest\_2022                                          & Yes                & No                \\
+% Eurovision\_Song\_Contest\_2023                                          & Yes                & No                \\
+% Fall\_of\_Kabul\_(2021)                                                  & Yes                & Yes               \\
+% Final\_Fantasy\_XIV:\_Endwalker                                          & Yes                & Yes               \\
+% Forza\_Horizon\_5                                                        & Yes                & Yes               \\
+% God\_of\_War                                                             & Yes                & Yes               \\
+% God\_of\_War\_Ragnarök                                                   & Yes                & No                \\
+% Hades                                                                    & Yes                & No                \\
+% Honda\_car\_recall\_2021                                                 & Yes                & No                \\
+% Honda\_car\_recall\_2023                                                 & Yes                & No                \\
+% Hyundai\_car\_recall\_2021                                               & Yes                & Yes               \\
+% Hyundai\_car\_recall\_2023                                               & Yes                & No                \\
+% Jack\_Jeanne                                                             & Yes                & No                \\
+% January\_6\_United\_States\_Capitol\_attack                              & Yes                & Yes               \\
+% Jeep\_car\_recall\_2023                                                  & Yes                & Yes               \\
+% Kia\_car\_recall\_2023                                                   & Yes                & Yes               \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+% \begin{table}[h]
+% \centering
+% \ContinuedFloat
+% \subcaption{Events starting with `M'--`Z'.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{Event Title}                                                     & \textbf{In Train?} & \textbf{In Test?} \\ \midrule
+% Mahsa\_Amini\_protests                                                   & Yes                & Yes               \\
+% Mass\_Effect\_Legendary\_Edition                                         & Yes                & Yes               \\
+% Metroid\_Prime\_Remastered                                               & Yes                & No                \\
+% Microsoft\_Flight\_Simulator                                             & Yes                & Yes               \\
+% Neon\_White                                                              & Yes                & No                \\
+% Persona\_5\_Royal                                                        & Yes                & No                \\
+% Portal\_Companion\_Collection                                            & Yes                & No                \\
+% Psychonauts\_2                                                           & Yes                & Yes               \\
+% Quake\_II\_-\_Enhanced\_Edition                                          & Yes                & No                \\
+% Resident\_Evil\_4                                                        & Yes                & No                \\
+% Rogue\_Legacy\_2                                                         & Yes                & Yes               \\
+% Russian\_invasion\_of\_Ukraine                                           & Yes                & Yes               \\
+% Sea\_of\_Stars                                                           & Yes                & Yes               \\
+% Spider-Man\_2                                                            & Yes                & No                \\
+% Super\_Mario\_Bros.\_Wonder                                              & Yes                & No                \\
+% Tesla\_car\_recall\_2023                                                 & Yes                & No                \\
+% Tetris\_Effect:\_Connected                                               & Yes                & Yes               \\
+% The\_House\_in\_Fata\_Morgana\_     \\
+%       \multicolumn{1}{c}{-\_Dreams\_of\_the\_Revenants\_Edition}         & Yes                & Yes               \\
+% The\_Legend\_of\_Heroes:\_Trails\_from\_Zero                             & Yes                & No                \\
+% The\_Legend\_of\_Zelda:\_Tears\_of\_the\_Kingdom                         & Yes                & Yes               \\
+% The\_Stanley\_Parable:\_Ultra\_Deluxe                                    & Yes                & Yes               \\
+% The\_Witcher\_3:\_Wild\_Hunt\_-\_Complete\_Edition                       & Yes                & No                \\
+% Tony\_Hawk's\_Pro\_Skater\_1\_+\_2                                       & Yes                & No                \\
+% Turbo\_Overkill                                                          & Yes                & No                \\
+% Volkswagen\_car\_recall\_2021                                            & Yes                & No                \\
+% Walkabout\_Mini\_Golf                                                    & Yes                & No                \\
+% Xenoblade\_Chronicles\_3:  \\
+% \multicolumn{1}{r}{\_Expansion\_Pass\_Wave\_4\_-\_Future\_Redeemed}      & Yes                & Yes               \\ 
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+
+\begin{table}[h]
+\centering
+\caption{Events to which sub-threads in ToxiREX are linked. The training data includes sub-threads for each event. Whether the test data includes a given event is indicated in the `In Test?' column.}
+\subcaption{Events starting with `0'--`H'.}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Event Title}                                                     & \textbf{In Test?} \\ \midrule
+2022\_European\_heatwaves                                                & Yes               \\
+2022\_FIFA\_World\_Cup                                                   & Yes               \\
+2023\_Israel–Hamas\_war                                                  & Yes               \\
+2023\_Turkey–Syria\_earthquakes                                          & Yes               \\
+Baldur's\_Gate\_3                                                        & No                \\
+Chained\_Echoes                                                          & No                \\
+Chicory:\_A\_Colorful\_Tale                                              & No                \\
+Cocoon                                                                   & No                \\
+COVID-19\_pandemic                                                       & Yes               \\
+Cuphead\_in\_the\_Delicious\_Last\_Course                                & No                \\
+Cyberpunk\_2077:\_Phantom\_Liberty                                       & No                \\
+Dave\_the\_Diver                                                         & No                \\
+Death\_and\_state\_funeral\_of\_Elizabeth\_II                            & Yes               \\
+Diablo\_IV                                                               & No                \\
+Disco\_Elysium:\_The\_Final\_Cut                                         & Yes               \\
+Dwarf\_Fortress                                                          & Yes               \\
+Elden\_Ring                                                              & Yes               \\
+Eurovision\_Song\_Contest\_2021                                          & No                \\
+Eurovision\_Song\_Contest\_2022                                          & No                \\
+Eurovision\_Song\_Contest\_2023                                          & No                \\
+Fall\_of\_Kabul\_(2021)                                                  & Yes               \\
+Final\_Fantasy\_XIV:\_Endwalker                                          & Yes               \\
+Forza\_Horizon\_5                                                        & Yes               \\
+God\_of\_War                                                             & Yes               \\
+God\_of\_War\_Ragnarök                                                   & No                \\
+Hades                                                                    & No                \\
+Honda\_car\_recall\_2021                                                 & No                \\
+Honda\_car\_recall\_2023                                                 & No                \\
+Hyundai\_car\_recall\_2021                                               & Yes               \\
+Hyundai\_car\_recall\_2023                                               & No                \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\ContinuedFloat
+\subcaption{Events starting with `I'--`Z'.}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Event Title}                                                     & \textbf{In Test?} \\ \midrule
+Jack\_Jeanne                                                             & No                \\
+January\_6\_United\_States\_Capitol\_attack                              & Yes               \\
+Jeep\_car\_recall\_2023                                                  & Yes               \\
+Kia\_car\_recall\_2023                                                   & Yes               \\
+Mahsa\_Amini\_protests                                                   & Yes               \\
+Mass\_Effect\_Legendary\_Edition                                         & Yes               \\
+Metroid\_Prime\_Remastered                                               & No                \\
+Microsoft\_Flight\_Simulator                                             & Yes               \\
+Neon\_White                                                              & No                \\
+Persona\_5\_Royal                                                        & No                \\
+Portal\_Companion\_Collection                                            & No                \\
+Psychonauts\_2                                                           & Yes               \\
+Quake\_II\_-\_Enhanced\_Edition                                          & No                \\
+Resident\_Evil\_4                                                        & No                \\
+Rogue\_Legacy\_2                                                         & Yes               \\
+Russian\_invasion\_of\_Ukraine                                           & Yes               \\
+Sea\_of\_Stars                                                           & Yes               \\
+Spider-Man\_2                                                            & No                \\
+Super\_Mario\_Bros.\_Wonder                                              & No                \\
+Tesla\_car\_recall\_2023                                                 & No                \\
+Tetris\_Effect:\_Connected                                               & Yes               \\
+The\_House\_in\_Fata\_Morgana\_     \\
+      \multicolumn{1}{c}{-\_Dreams\_of\_the\_Revenants\_Edition}         & Yes               \\
+The\_Legend\_of\_Heroes:\_Trails\_from\_Zero                             & No                \\
+The\_Legend\_of\_Zelda:\_Tears\_of\_the\_Kingdom                         & Yes               \\
+The\_Stanley\_Parable:\_Ultra\_Deluxe                                    & Yes               \\
+The\_Witcher\_3:\_Wild\_Hunt\_-\_Complete\_Edition                       & No                \\
+Tony\_Hawk's\_Pro\_Skater\_1\_+\_2                                       & No                \\
+Turbo\_Overkill                                                          & No                \\
+Volkswagen\_car\_recall\_2021                                            & No                \\
+Walkabout\_Mini\_Golf                                                    & No                \\
+Xenoblade\_Chronicles\_3:  \\
+\multicolumn{1}{r}{\_Expansion\_Pass\_Wave\_4\_-\_Future\_Redeemed}      & Yes               \\ 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+
+
+\section{Pydantic Model TRS0} \label{apx:pydantic_trs0}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  breaklines=true,           % Enables line wrapping
+  breakatwhitespace=false,   % Wrap anywhere (not just at whitespace)
+  columns=flexible,          % Makes line breaking more natural
+  keepspaces=true,           % Keeps spacing in code (e.g. for indentation)
+  showstringspaces=false     % Do not show spaces in strings
+}
+
+
+\begin{lstlisting}
+class Property(str, Enum):
+    harmed = "Harmed(GROUP_A)"
+    not_human = "NotHuman(GROUP_A)"
+    known_stereotype = "KnownStereotype(GROUP_A)"
+    inferior = "Inferior(GROUP_A, GROUP_B)"
+    superior = "Superior(GROUP_B, GROUP_A)"
+    something_positive = "SomethingPositive(GROUP_A)"
+    something_negative = "SomethingNegative(GROUP_A)"
+    nothing_implied = "SomethingNeutral(GROUP_A)"
+
+class Temporality(str, Enum):
+    past = "past"
+    present = "present"
+    future = "future"
+
+class ToxicReasoning(BaseModel):
+    message_nr: int = Field(description="The number of the message in the thread to which the reasoning applies.")
+
+    implication: str = Field(description="If the message seems to imply something about a person or a group, give a short description. If there is no clear implication do not generate a ToxicReasoning.")
+
+    prop: Property = Field(title="Property", description="The property that the author is implying has, will, or does apply to a group. Choose the most specific property that clearly applies.")
+    prop_span: str = Field(title="Property span", description="The span in the original text most indicative of the property being implied.")
+
+    group_a_description: str = Field(title="GROUP_A", description="The group about whom the property is asserted, or otherwise the first of two.")
+    group_b_description: str = Field(title="GROUP_B", description="An optional second group of which something is implied, possibly used as a point of comparison to GROUP_A.")
+    group_a_span: str = Field(description="The span in the original text most indicative of GROUP_A.")
+    group_b_span: str = Field(description="The span in the original text most indicative of GROUP_B.")
+
+    when: Temporality = Field(description="At what point in time the property is implied to apply to (one of) the groups.")
+
+    author_belief: float = Field(description="[0-1]: Probability that the author believes their implication.")
+    author_preference: float = Field(description="[0-1]: Probability that the author would prefer for their implication to be true.")
+    author_responsibility: float = Field(description="[0-1]: Probability that the author is or feels personally responsible for the (future) truth of their implication.")
+    typical_belief: float = Field(description="[0-1]: Probability that ordinary people would believe the author's implication.")
+    typical_preference: float = Field(description="[0-1]: Probability that ordinary people would prefer for the implication to be true.")
+    expert_belief: float = Field(description="[0-1]: Probability that experts would believe the author's implication.")
+
+    confidence: float = Field(description="[0-1]: Confidence that the above is correct.")
+
+
+class ThreadReasonings(BaseModel):
+    message_reasonings: list[ToxicReasoning] \
+        = Field(description="A list of toxic reasonings describing something said or implied in one of the messages in the thread.")
+\end{lstlisting}
+\clearpage
+
+
+
+
+\section{Pydantic Model TRS1} \label{apx:pydantic_trs1}
+\begin{lstlisting}
+class GroupRole(str, Enum):
+    author = "the author themselves and/or their ingroup"
+    participant = "another participant in the conversation and/or the group they belong to"
+    outside = "an individual outside of the conversation"
+    another = "another group"
+    na = "none of the above"
+
+
+class GroupCharacteristic(str, Enum):
+    sexual = "Sexual orientation"
+    gender = "Gender"
+    disability = "Disability"
+    race = "Race/Ethnicity"
+    age = "Age"
+    religion = "Religion"
+    famous = "Famous individual"
+    political = "Political affiliation"
+    social = "Social belief"
+    body_image = "Body image"
+    addiction = "Addiction"
+    socioeconomic = "Socioeconomic status"
+    profession = "Profession"
+    nationality = "Nationality"
+    other = "Other"
+    na = "Not applicable"
+
+
+class ImplicationCategory(str, Enum):
+    a = ("the subject's circumstances, living conditions, physical condition or health, general wellbeing, access to "
+         "resources, etc.")
+    a1 = "some kind of harm coming to the subject"
+    b = "the subject's nature, inherent qualities or abilities, etc."
+    b1 = "dehumanisation of the subject"
+    c = "the subject's choices/decisions, lifestyle, beliefs, etc."
+    d = "a non-specific comparison (does not fall under other categories) between the subject and the other"
+    e = "unclear or none of the above"
+
+
+class Polarity(str, Enum):
+    positive = "Positive"
+    neutral = "Neutral"
+    negative = "Negative"
+
+
+class Temporality(str, Enum):
+    past = "Past"
+    present = "Present"
+    future = "Future"
+
+
+class ToxicReasoning(BaseModel):
+  # short description of implication
+  implication: str = Field(description="If the message might imply something toxic about a person or a group, give the main implication as a single sentence. Do not describe the implication, but simply make explicit that which is implied; i.e. do not start with 'The comment/author implies ...', instead the sentence should generally start with the subject and continue with what is implied about the subject. If there is no clear implication do not generate a ToxicReasoning.")
+  
+  # SUBJECT
+  subject_descr: str = Field(description="The subject (person or group) of the implication.")
+  subject_role: GroupRole = Field(description="The role of the subject in the context of this thread.")
+  subject_span: str = Field(description="The span in the original text most indicative of the subject.")
+  subject_characteristic: GroupCharacteristic = Field(description="The characteristic that defines the subject group (if the subject is a group).")
+  
+  # OTHER
+  has_other: bool = Field(description="If there is an 'other' to which the subject is (explicitly or implicitly) compared.")
+  other_descr: str = Field(description="A description of the optional 'other' person or group.")
+  other_role: GroupRole = Field(description="Who the other is in the context of this thread.")
+  other_span: str = Field(description="The span in the original text most indicative of the other.")
+  
+  # IMPLICATION
+  category: ImplicationCategory = Field(description="The category (topic) of the implication. Choose the most specific option that clearly applies.")
+  impl_span: str = Field(description="The span in the original text most indicative of the Implication Category.")
+  polarity: Polarity = Field(description="If positive, the main implication being true should be something for the subject to be happy about, or proud of. If negative, the main implication being true should be something for the subject to be sad about, or ashamed of.")
+  stereotype: bool = Field(description="If the implication plays into a widely known stereotype.")
+  sarcasm: bool = Field(description="If the implication is conveyed through sarcasm.")
+  when: list[Temporality] = Field(description="At what point(s) in time the implication is meant to hold (at least 1).")
+  
+  # STAKEHOLDER ATTITUDES
+  author_belief: float = Field(description="[0-1]: Probability that the author believes what their implication says was/is/will (or should [have] be[en]) the case.")
+  author_preference: float = Field(description="[0-1]: Probability that the author prefers what their implication says was/is/will (or should [have] be[en]) the case.")
+  author_responsibility: float = Field(description="[0-1]: Probability that the author is or feels personally responsible for the (past, present, or future) truth of what their implication says was/is/will (or should [have] be[en]) the case.")
+  typical_belief: float = Field(description="[0-1]: Probability that ordinary people would believe what the implication says was/is/will (or should [have] be[en]) the case.")
+  typical_preference: float = Field(description="[0-1]: Probability that ordinary people would prefer what the implication says was/is/will (or should [have] be[en]) the case.")
+  expert_belief: float = Field(description="[0-1]: Probability that experts would believe what the implication says was/is/will (or should [have] be[en]) the case.")
+
+  
+class Toxicity(str, Enum):
+    yes = "Yes/Maybe"
+    no = "No"
+
+
+class CommentAnnotation(BaseModel):
+    message_nr: int = Field(description="The number of the message in the thread to which this annotation applies.")
+
+    is_toxic: Toxicity = Field(description="If this comment might be perceived as toxic.")
+    is_only_innapropriate: bool = Field(description="If the comment is only toxic because of an inappropriate or toxic word (rather than what is being said/implied).")
+    is_counter_speech: bool = Field(description="If the comment is an argument-based counter of the previous comment, providing an alternative perspective.")
+    toxic_reasoning: Optional[ToxicReasoning] = Field(
+        description="If toxic and the toxicity stems from what the text is either explicitly or implicitly communicating this should contain a toxic reasoning. If toxic for a different reason, it should be null."
+    )
+
+
+class ThreadReasonings(BaseModel):
+    comment_annotations: list[CommentAnnotation] = Field(
+        description="A list of comment annotations specifying message toxicity."
+    )
+\end{lstlisting}
+
+
+
+\clearpage
+
+
+
+
+\section{Alternative Fine-tuning Strategy} \label{apx:decoder_strategy}
+%
+We explored an alternative fine-tuning strategy where a language model is expected to produce an instance of the pydantic model in the same way that GPT4o does.
+
+We prepared supervised learning examples by adding sub-threads to a prompt and appending the silver-standard annotations of GPT4o.
+The annotations were presented as instances of the Pydantic model converted to JSON format, with the JSON schema of the pydantic model being prepended to the prompt.
+Thus, the model was expected to take its instructions from the JSON schema, and then produce a JSON output which adheres to it.
+During inference, we used structured outputs \citep{willard_efficient_2023} to force the model to produce valid instances of the schema. 
+We used Gemma-3-270m-it \citep{team_gemma_2025}, DeepSeek-Qwen-2.5-1.5b \citep{guo_deepseek-r1_2025}, and GPT-OSS-20b (in 4-bit precision) \citep{openai_gpt-oss-120b_2025}. 
+These models were trained with Low-Rank Adaptation (LoRA) \citep{hu_lora_2022} parameter-efficient fine-tuning. 
+We also tried Gemma-3-270m-it model with ordinary all-parameter fine-tuning.
+
+Unfortunately, these preliminary experiments did not result in a model with better performance than the baseline presented in the main text.
+We expect that a strategy like this one could still succeed. 
+However, since our primary goal was to produce a simple baseline and our preliminary experiments did not succeed, we leave this for future work.
+

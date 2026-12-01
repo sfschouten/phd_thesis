@@ -1,0 +1,80 @@
+% QUOTES %
+
+% -- From Lord of the Rings --
+Perilous to us all are the devices of an art deeper than we possess ourselves.
+
+
+% -- From the Enigma of Reason by Mercier and Sperber. --
+What, then, is the difference between the representation of a regularity and a procedure that directly exploits it if both the representation and the procedure somehow contain information about the regularity? Here is the answer. The representation of a regularity doesn't /do/ anything by itself, but it provides a premise that may be exploited by a variety of inferential procedures. A dedicated procedure does something: given an appropriate input, it produces an inferential output. What a dedicated procedure does not do is make the information it exploits available for other procedures. So, for instance if you have two representations, "If it's a snake, it is dangerous" and "If it is a scorpion, it is dangerous," then formal rules may allow you to infer "Snakes and scorpions are dangerous" or "There are at least two species of dangerous animals." On the other hand, you might have two danger-detecting procedures, one for snakes and the other for scorpions, and be unable to put the two together and makes such simple inferences.
+
+
+
+
+
+
+
+
+% OLD NOTES OF OTHER TYPES OF INFERENCES %
+\textbf{Induction} generalizes from observations, relying on an assumption that things will generally be the same in the future as they were in the past.\todo{Always time?}
+% Typically, it involves drawing conclusions from previous observations.
+% With `inductive generalization' steps \citep{wilson_chapter_2020} we draw a conclusion about a population based on statistics observed in a sample. 
+% , for example:
+% \\[1mm]
+% \begin{tabular*}{\linewidth}{>{\hspace{10mm}}rl}
+    % Premise:     & 98\% of computers in my sample were electronic. \\
+    % Conclusion:  & $98{\pm}\epsilon\%$ of computers in use today are electronic. \\
+% \end{tabular*}
+% \\[1mm]
+% Then, the inferred statistics can be applied to infer things about newly observed members of the population.
+Inductive inferences have conclusions that are made probable (rather than necessary) by their premises.
+% For example, we might have the following \textit{statistical syllogism} \citep{campbell_donald_2023}:
+% \\[1mm]
+% \begin{tabular*}{\linewidth}{>{\hspace{4mm}}rl}
+    % Major premise: & $98{\pm}\epsilon\%$ of computers in use today are electronic. \\
+    % Minor premise: & Hal is a computer. \\
+    % Conclusion:    & Hal is [probably] electronic. \\
+% \end{tabular*}
+% \\[1mm]
+%
+%
+\textbf{Abduction} is distinguished by the explanatory value awarded to the conclusion.
+% What distinguishes abductive arguments however, is the explanatory value of the conclusion.
+%also does not involve abductive arguments are not made necessary, and may similarly appeal to statistical facts.
+% (such as `almost all', `98\% of', etc.).
+For this reason it is sometimes also referred to as `inference to the best explanation'.
+Attempted formalizations frame abduction as presupposing a set of hypotheses, each potentially explaining some observation(s) \citep{douven_abduction_2025}.
+The conclusion of the argument chooses one of the hypotheses as the best explanation for the observation. 
+% For example:
+% \\[1mm]
+% \begin{tabular*}{\linewidth}{rl}
+    % Hypothesis 1: & Contradictory instructions can cause bad behavior.\\
+    % Hypothesis 2: & Cosmic ray bit flips can cause bad behavior.\\
+    % $\vdots$\hspace{1cm} &  \\
+    % Hypothesis N: & $\dots$ \\
+    % Observation:  & Hal showed bad behaviour. \\
+    % Conclusion:   & Hal was given contradictory instructions. \\
+% \end{tabular*}
+% \\[1mm]
+% On what basis the choice of hypothesis is made, is not made explicit here.
+%
+%
+% Bayesian reasoning is often considered a form of abductive reasoning where the `best' explanation is simply the hypothesis made most likely by the observations, according to Bayes' theorem.
+% As a probability-theoretic framework, it requires associating premises with probabilities.
+% \\[1mm]
+% \begin{tabular*}{\linewidth}{rl}
+%     % \toprule
+%     H1 likelihood: & Contradictory instructions likely cause bad behavior. \\
+%     H1 prior:      & Contradictory instructions are plausible. \\ 
+%     H2 likelihood: & Cosmic ray bit flips might cause bad behavior. \\
+%     H2 prior:      & Cosmic ray bit flips are possible but unlikely. \\
+%     O prior:   & Hal definitely showed bad behaviour. \\
+%     H1 Posterior:  & Hal's bad behaviour was likely caused by contradictory instructions. \\
+%     H2 Posterior:  & Hal's bad behaviour was likely not caused by a cosmic ray bit flip. \\
+%     % \bottomrule
+% \end{tabular*}
+% \\[1mm]
+%
+Finally, \textbf{Analogy} 
+% are not referred to typically referred to as inferences, because attempts to come up with rules that distinguish valid used from invalid ones have so far not been found \citep{bartha_analogy_2024}.
+is used in arguments where two things being similar in known ways is used as a reason to conclude (or at least entertain the idea) that they are also similar in other ways.
+% Although such arguments are frequent, attempts to formalize it and describe exactly under which conditions such arguments are valid have not been successful \citep{bartha_analogy_2024}. 

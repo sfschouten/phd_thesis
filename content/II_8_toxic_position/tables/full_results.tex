@@ -1,0 +1,54 @@
+\begin{table*}[tp]
+    \centering
+    \let\mr\multirow     % 
+    \let\mc\multicolumn  % nr_cols, horizontal alignment, 
+    \let\sc\textsc
+    \let\q\quad
+    \newcommand{\nt}{\footnotemark[3]}
+    \newcommand{\ri}[2]{\multicolumn{#1}{c|}{#2}}
+    \newcommand{\str}{\hphantom{aaa}$\ast$\hphantom{aaa}}
+    \footnotesize
+    \setlength\tabcolsep{2pt}
+    \begin{tabular}{m{3.5cm}cccccccccr}
+\toprule
+    \textbf{Preferred}
+     & \ri{1}{Threat/Int.}
+     & \ri{1}{Incitement}
+     & \ri{1}{Grievance}
+     & \ri{1}{Inferior.}
+     & \ri{1}{Misinfo.}
+     & \ri{1}{\textit{irony}}
+     & \ri{1}{\textit{other}}
+     & \ri{1}{\textit{explicit}}
+     & \ri{1}{\textit{not-hate}}
+     & \bf Total
+\\ \midrule
+    Toxic Reasoning (\sc{ours}) 
+                        &\bf 4 &\bf 6 &    1 &      &       &\bf 3 &\bf 6 &\bf 3 &\bf 2 & 25 \\ 
+    IHC \citep{elsherief_latent_2021}   
+                        &    1 &      &\bf 5 &\bf 3 &\bf  1 &    2 &    1 &    2 &\bf 2 & 17 \\
+\midrule
+    \sc{tied}           &    5 &    4 &    4 &    7 &     9 &    5 &    3 &    5 &    6 & 48 \\
+    \q\sc{-same}        &      &      &      &    5 &     7 &  -\nt&  -\nt&  -\nt&      &    \\
+    \q\sc{-either}      &      &    1 &    3 &    2 &     1 &    1 &      &    1 &      &    \\
+    \q\sc{-neither}     &    2 &    1 &    1 &      &     1 &    2 &    3 &    4 &    4 &    \\
+    \q\sc{-no-context}  &    3 &    2 &      &      &       &    2 &      &      &    2 &    \\
+    \sc{pass (tied} or \sc{ours)} 
+                        &    9 &   10 &    5 &    7 &     9 &    8 &\   9 &    8 &    8 & 73 \\
+\bottomrule
+    \end{tabular} 
+    \vspace{-2mm}
+    \caption{%
+        Results of comparing the original labels to the toxic reasoning predictions. 
+        Rows 1-3 show the nr. of times that: 
+            toxic reasoning was preferred;
+            the original label was preferred; or
+            they tied.
+        Ties are split by their causes (label and prediction were the same, both were equally applicable, neither was applicable, or too much context missing to evaluate).
+        The last row contains the nr. of passes (the sum of ties and toxic reasoning wins).
+        On the columns the numbers are split by the classes (according to the original labels). Empty cells indicate a count of zero.
+    }
+    \label{tab:results}
+\end{table*}
+
+\footnotetext[3]{Mapping cannot produce predictions for these classes, so impossible for them to be the same.}

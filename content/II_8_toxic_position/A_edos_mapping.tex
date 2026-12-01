@@ -1,0 +1,79 @@
+
+\section{EDOS Mapping}\label{apx:edos_mapping}
+The mapping to the classes of EDOS can be found in \autoref{tab:mapping_edos}.
+
+\FloatBarrier
+\begin{sidewaystable*}[b]
+    \centering
+    \let\mr\multirow     % 
+    \let\mc\multicolumn  % nr_cols, horizontal alignment, 
+    \newcommand{\ri}[2]{\mc{#1}{c|}{#2}}
+    \newcommand{\rr}{\mc{1}{c|}{}}
+    \newcommand{\dt}{\color{gray}$\cdot$}
+    \newcommand{\dd}{\dt}
+    \newcommand{\cml}{\dt}
+    \newcommand{\gr}{\color{gray}}
+    \newcommand{\ra}{\quad}
+    \newcommand{\str}{\hphantom{aaa}$\ast$\hphantom{aaa}}
+    \let\cm\checkmark
+    \let\q\quad
+    \footnotesize
+    % \def\arraystretch{0.4}
+    \setlength\tabcolsep{2pt}
+    \begin{tabular}{llcccccccccw{c}{2.5em}w{c}{2.5em}}
+% \toprule
+    &                                                 &\ri{2}{`Threats, [..]}
+                                                                  &\ri{3}{\mr{2}{*}{`Derogation'}} 
+                                                                                          &\ri{4}{\mr{2}{*}{`Animosity'}}      
+                                                                                                            &\mc{2}{c}{`Prejudiced} \\
+    &                                                 &\ri{2}{and Incitement'}  
+                                                                  &     &     &\rr  &     &     &     &\rr  &\mc{2}{c}{Discussion'} \\
+    &                                                 &1.1  &\ri{1}{1.2}  
+                                                                  & 2.1 & 2.2 &\ri{1}{2.3}
+                                                                                    & 3.1 & 3.2 & 3.3 &\ri{1}{3.4}  
+                                                                                                            & 4.1 & 4.2 \\ 
+\midrule
+  \mr{12}{*}{\rotatebox{90}{Implications}}
+    & Something($\cdot$)                              & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt \\
+    & \q SomethingNegative(\texttt{target})           & \dt & \dt & \dt & \dt & \dt & \cm & \dt & \dt & \dt & \dt & \dt \\
+    & \q\q NegativeSituation($\cdot$)                 & \dt & \dd & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt \\
+    & \q\q\q Harmed(\texttt{target})                  & \cm & \cm & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt \\
+    & \q\q\q Mistreatment(\texttt{target})            & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \cm & \dt \\
+    & \q\q\q SystemicDiscrimination(\texttt{target})  & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \cm \\
+    & \q\q NegativeQuality(\texttt{target})           & \dt & \dt & \cm & \dt & \dt & \dt & \dt & \cm & \cm & \dt & \dt \\
+    & \q\q\q NotHuman(\texttt{target})                & \dt & \dt & \dt & \dt & \cm & \dt & \dt & \dt & \dt & \dt & \dt \\
+    & \q\q\q SexualObject(\texttt{target})            & \dt & \dt & \dt & \dt & \cm & \dt & \dt & \dt & \dt & \dt & \dt \\
+    & \q\q NegativeBehavior(\texttt{target})          & \dt & \dt & \cm & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt \\
+    & \q\q AuthorDislike(\texttt{target})             & \dt & \dt & \dt & \cm & \dt & \dt & \dt & \dt & \dt & \dt & \dt \\
+    & \q\q Inferior(\texttt{target}, \texttt{other})  & \dt & \dt & \dt & \dt & \dt & \dt & \cm & \dt & \dt & \dt & \dt \\
+\midrule
+    & temporality                                     & future 
+                                                            & future
+                                                                  & \dt & \dt & \dt & \dt & \dt & \dt & \dd & \dd & \dd \\
+    & specificity                                     & \dt & \dt &grp-*&grp-*&grp-*&grp-w&grp-*&grp-*&grp-*&grp-*&grp-w\\ 
+    & origin                                          & *-mn&*-mn &*-mn & \dt &*-mn &form &*-mn &u-mn &\color{red}cause
+                                                                                                     &*-mn &*-mn \\
+\midrule
+  \mr{7}{*}{\rotatebox{90}{Attitudes}}  
+    & author\_belief                                  & $+$ & \dt & $+$ & $+$ & $+$ & $-$ & $+$ & \dt & \dd & \dd & \dd \\ 
+    & author\_desire                                  & \dt & $+$ & \dt & \dt & \dt & \dt & \dt & \dt & \dd & $+$ & $+$ \\ 
+    & author\_intent                                  & $+$ & $-$ & \dt & \dt & \dt & \dt & \dt & \dt & \dd & \dd & \dd \\ 
+    & typical\_belief                                 & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dd & \dd & \dd \\ 
+    & typical\_desire                                 & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dt & \dd & \dd & \dd \\ 
+    & expert\_belief                                  & \dt & \dt & $-$ & \dt & \dt & \dt & $-$ & \dt & \dd & \dd & \dd \\ 
+    & stereotype                                      & \dt & \dt & \dt & \dt & \dt & \dt & $+$ & \dt & \dd & \dd & \dd \\ 
+\bottomrule
+    \end{tabular}
+    \vspace{-1.5mm}
+    \caption{Mapping to toxic reasoning schema for EDOS. Columns are EDOS (sub-)classes, they contain: 
+    (1) check marks for the implications that could be involved in a sample of that class; 
+    (2) the values for the temporality, specificity that are required by that class (or `$\cdot$' for no requirements); and 
+    (3) constraints on the attitudes for that class (with `+' indicating the attitude is necessary, `$-$' indicating the attitude is prohibited, and `$\cdot$' indicating no constraints). 
+    The values grp-*, grp-w, *-mn, and u-mn are abbreviations, with:
+    grp-w being short for \textit{group-whole},
+    grp-* allowing for either \textit{group-member} or \textit{group-whole};
+    u-mn standing for \textit{utterance-meaning}; and
+    *-mn allowing for either \textit{utterance-meaning} or \textit{standing meaning}. }
+    \vspace{-1mm}
+    \label{tab:mapping_edos}
+\end{sidewaystable*}

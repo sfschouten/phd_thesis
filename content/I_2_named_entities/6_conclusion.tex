@@ -1,0 +1,27 @@
+\section{Conclusion}
+% Here you reiterate the results and try to connect back to the motivation you described in the introduction.
+We have presented RefNews-12, a novel news topic classification dataset. 
+This dataset was collected by scraping Wikipedia articles for links. 
+This collection method allows for future expansion to additional topics and languages. 
+Because the Wikipedia pages also link to the pages of entities relevant to the incident, the dataset can be bridged easily to knowledge from Wikidata.
+
+We have investigated representations of entities in Transformer-based language models. 
+We find that after having been fine-tuned for news topic classification these models do identify and use the entities to accomplish the task at hand. 
+However, whether they are used also depends on the task for which the model is trained.
+%
+Our results also show that on average these language models do not represent entities only by their type. Entities are used by the model as distinctly different even within the same type.
+%
+Finally, we have shown that the frequency with which an entity occurs in the data does not play a significant role in models performing topic classification. Nor does the topic distribution play a significant role in masked language modeling.
+
+We obtained our results by altering the inputs of a model and measuring the change in performance. Crucially, to allow us to draw conclusions from these results we also control for model uncertainty. We believe this general methodology can be used to probe for many kinds of properties. As such it provides an additional probing technique which can be used to strengthen existing experimental evidence in the future.
+
+
+\section{Limitations \& Future work}
+Our results are based on DistilBERT, which is a relatively small model. Because of this, the results are not necessarily representative of Transformer-based language models in general.
+%
+A further limitation is that our experiments are only performed with our RefNews-12 dataset, and the only downstream task we evaluate on is topic classification. 
+%
+Finally, the entity types we use are limited to the highest level of types (locations, organizations, persons and miscellaneous). It is possible that at more fine-grained levels entity representations do become less and less distinct.
+
+In future work, these limitations should be addressed by including larg\-er models and other datasets to show if the same patterns hold.
+Also, by including entity linking in future experimentation, we will be able to extract entity-types from knowledge bases such as Wikidata, and perform substitutions exclusively within those much more fine-grained types.

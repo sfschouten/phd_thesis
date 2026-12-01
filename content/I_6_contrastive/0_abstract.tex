@@ -1,0 +1,21 @@
+\chapter{LLM Probing with Contrastive Eigenproblems}\label{chp:contrastive_eigenproblem}
+
+\section*{Abstract}
+
+%topic
+Contrast-Consistent Search (CCS) is an unsupervised probing method able to test whether large language models represent binary features, such as sentence truth, in their internal activations. 
+%motivation
+While CCS has shown promise, its two-term objective has been only partially understood. 
+%contribution
+In this work, we revisit CCS with the aim of clarifying its mechanisms and extending its applicability. 
+% Through ablations, we demonstrate that the confidence term plays a role beyond avoiding degenerate solutions: it biases probes toward high-variance directions, which 
+We argue that what should be optimized for is \textit{relative} contrast consistency. 
+Building on this insight, we reformulate CCS as an eigenproblem, yielding closed-form solutions with interpretable eigenvalues and natural extensions to multiple variables. 
+We evaluate these approaches across a range of datasets, finding that they recover similar performance to CCS, while avoiding problems around sensitivity to random initialization.
+Our results suggest that relativizing contrast consistency not only improves our understanding of CCS but also opens pathways for broader probing and mechanistic interpretability methods.
+
+%detail/nuance
+
+%narrow impact
+
+%broad impact

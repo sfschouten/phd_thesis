@@ -1,0 +1,384 @@
+\section{Recognizing Reasoning}
+% == OLD STUFF ==
+%in order to communicate how this thesis contributes to research about reasoning in and with LLMs, 
+% we must first clarify what we do and do not mean by reasoning. 
+% Specifically, we will explore what sorts of inputs and outputs a reasoning process can have, and what kinds of steps can be involved in it.
+% ===============
+We specified reasoning as a process that ultimately leads to conclusions.
+In order to look for reasoning in LLMs, we will need to characterize what that process looks like in more detail.
+% The inputs, outputs and kinds of steps involved in reasoning are not necessarily the same from one definition to the next.
+Others have defined `reasoning' as ``the drawing of inferences or conclusions through the use of reason'' \citep{merriam-webster_reasoning_nodate}, where `reason' itself is ``the power of comprehending, inferring, or thinking especially in orderly rational ways'' or ``the proper exercise of the mind'' \citep{merriam-webster_reason_nodate}. 
+This still is not very specific.
+For example, how does one show that the exercise of the mind is \textit{proper}, or that its inferences were \textit{orderly} and \textit{rational}?
+%
+When it comes to convincing others (and ultimately ourselves) of our reason\textit{ing}, we cannot do much else but give reason\textit{s} for why we have concluded this or that.
+Used in this way, `reason' is ``a statement offered in explanation or justification'' \citep{merriam-webster_reason_nodate}.
+% It seems these two senses of reason are .
+% Any exercise of the mind that is to be understood as proper, will have to be explained and justified.
+If we want to understand an `exercise of the mind' as `proper', we will have to explain and justify it.
+Thus, it will have to be based on inferences that can be communicated; it will have to involve giving reasons. 
+
+The term `reasoning' is used in another way too.
+For example, in reference to \textit{Thinking fast and slow} \citep{kahneman_thinking_2011},  people sometimes talk of `System 1' or `System 2' reasoning (or thinking). 
+System 1 is understood as involving a more automatic, more immediate, intuitive process, and System 2 as involving a process that is more analytical, more deliberative, and more explicit.
+Arguably, when we say that System 2 is more explicit, what we are referring to is the explicit presence of the reasons for considering or believing hypotheses or conclusions. 
+Whereas in System 1, the process by which conclusions are reached does not involve explicit reasons.
+% Arguably, (one of) the elements that are more explicit and less intuitive in System 2 are the reasons we have for considering or believing some hypotheses or conclusions.
+A similar distinction is that between \textit{intuitive} and \textit{discursive} reasoning, with discursive reasoning being distinguished as reasoning that can be communicated by giving reasons \citep{groarke_aristotle_nodate}.\todoB{make contrast with intuitive more clear}
+
+So, while there are other conceptions of reasoning, this thesis will focus mostly on the System-2, discursive kind of reasoning, where we understand the reasoning process as necessarily involving steps that, by giving reasons, can be explained and justified to others.
+
+In order for reasons to play their role as justifications, people have to agree on when some premise provides good reason to believe a conclusion. 
+In other words, people have to agree on when one thing can be \textit{inferred} from another. % i.e. what makes for a good inference.
+Either they agree explicitly, by agreeing on valid rules of inference, or they agree implicitly by seeing eye to eye in practice on which inferences are good and bad.
+% These give us our first concrete provisions on what kinds of steps are involved in the reasoning process.
+Thus, we do not just expect the reasoning process to include steps that identify reasons, but specifically to do so based on inferences that would be widely endorsed.
+This gives us, for the purposes of this thesis, the following definition.
+
+\begin{definition}[reasoning] \label{def:reasoning}
+A process that involves coming up with hypotheses and/or arriving at conclusions while identifying, or being in a position to identify, reasons widely endorsed as sufficient for considering or believing them. 
+\end{definition}
+% The goal of this subsection is to make this definition somewhat more narrow and considerably more specific.
+% To do so, we will cover what is commonly meant by reasoning of various kinds.
+% Whenever relevant, we will also point out any connections to reasoning in LLMs.
+% \thematicbreak
+
+
+\subsection{The appearance of reasoning}
+Having outlined what we mean by reasoning, we can ask ourselves how to recognize it.
+Let's begin by looking at an example of what evidence of reasoning might look like. 
+When Alice yells, ``Careful!'' at her friend Bob while pointing to a rockslide that is beginning to develop, we might say that by pointing, Alice has identified the reason why Bob should be careful.
+Alternatively, Alice could have said, ``Bob, you have to be careful, because a rockslide is beginning to develop.'' 
+The utterance in the latter scenario can be understood as endorsing an {inference} from ``A rockslide is beginning to develop'' to ``Bob has to be careful.''
+And, making the endorsement explicit certainly gives it the appearance of reasoning, since we have explicitly stated a reason for why Bob has to be careful.
+However, we can argue that the exact same inference is also endorsed in the first scenario, but part of it is implicit in Alice's pointing.
+So according to our definition, the latter scenario provides no more evidence of reasoning than the former; both involve inferences that would be widely endorsed. 
+
+% In fact, not only are both implicit and explicit endorsements of inferences consistent with reasoning, they can also occur without reasoning. 
+% An utterance that (implicitly or explicitly) endorses an inference is not necessarily the outcome of inference.\todo{inference is used here already in a way that isn't clarified until later} 
+The fact that Alice produces a phrase that appears to (implicitly or explicitly) endorse an inference is not by itself proof that Alice in fact recognizes the inferential relation in question, i.e. that she understands the rockslide is a \textit{reason} to be careful. 
+%in fact the of the one thing being necessarily the outcome of inference.\todo{inference is used here already in a way that isn't clarified until later} 
+% In the first scenario, it is not difficult to imagine Alice's utterance being the product of a simple association from seeing danger to issuing a warning.
+After all, could Alice's utterance not be the result of a simple association? 
+This may be more difficult to imagine in the second scenario, where the reason is made explicit. 
+But, the question's relevance is obvious if we consider the possibility of these utterances coming from LLMs, which are often thought to only be capable of associations.
+We would not consider a dog trained to bark whenever it hears the rumble of a rockslide as doing the same thing as Alice when going from stimulus to warning.
+While it is possible that Alice has learned a similar association through experience, we could easily imagine her issuing the same warning with limited or no experience of rockslides to draw on. 
+
+In logic, an inference is a ``rule-governed step from one or more propositions, called premises, to a new proposition, usually called the conclusion'' \citep{hintikka_logic_2025}.
+The central role of rules operating on propositions excludes the type of associations ascribed to the dog above.
+When we imagine a human issuing a warning, especially in an unfamiliar situation, we imagine their mind as representing the danger that their friend is in propositionally, even if their utterance does not immediately reflect that (like in the first scenario). 
+
+% Under an inferentialist framework, the very fact that an utterance is regarded by a language community as being inferentially related to other utterances, is what awards it the status of having propositional content.
+
+We will specify reasoning as a process that necessarily involves at least some inferences characterized this way. 
+Thus, when looking for reasoning, we expect to see at least some inferences that are based on propositions.\todoB{Relate back to the idea of publicly communicable reasons for concluding something.}
+% To better understand what fits this description, we will look more closely at various ways people have categorized them. 
+% Thus, we can exclude any process operating on anything other the propositional.
+
+
+% To start, we cover specific types of reasoning, and identify what inputs, outputs, and steps are involved in those.
+% Of particular interest will be reasoning processes whose inputs consist of natural language, since those are the primary inputs of LLMs.
+
+% then raises the question of what the inputs and outputs of a reasoning process can consist of, and what constraints are placed on the steps involved in going from inputs to outputs. 
+% In keeping with our current strategy, we can continue our analysis by comparing reasoning to terms that are either more specific, such as \textit{deduction}; or, more general, such as \textit{inference}.
+% In keeping with our strategy, 
+% We can continue our analysis by answering this question for specific types of reasoning, and then attempt to generalize to reasoning in general.
+
+
+\subsection{Propositions}
+% Definition & Example
+The declarative sentence ``Hal is a friendly Artificial Intelligence'' asserts a proposition in which a concept \textsl{friendly-artificial-intelligence} is applied to the individual {Hal}.
+% Propositions can be composed into new propositions through operators whose counterparts in English are the sentential connectives `and', `or', `if ... then ...', and `not'.
+%
+% Propositional attitudes
+It is probably safe to say that Dave, after his experience with Hal, does not \textit{believe} this proposition, but probably still \textit{wishes} that it were true.
+And the people who created Hal had probably \textit{intended} for Hal to be friendly.
+These \textit{propositional attitudes} of belief, wishing (or desiring), and intention all convey the way someone relates to a proposition.
+%
+% meaning relationships
+Propositions also relate to each other. 
+For a pair of propositions, we can characterize their relation based on what combinations of truth values may be assigned to them, giving rise to relationships like entailment and contradiction.
+% we can categorize them as: 
+% \textit{independent}, a neutral relationship where their truths are unrelated;
+% \textit{entailment}, whenever one is true, so is the other; 
+% \textit{synonymous}, both are true in the exact same conditions; or,
+% \textit{incompatible}, where they cannot both be true, specifically, they are either \textit{contradictory} meaning they always have opposite truth values, or they are \textit{contrary}, where they may both be false.
+%
+For example, we might say that ``Hal is a computer'' entails ``Hal processes information''.
+In which case, what we are saying is: if I consider the first sentence true, then I must consider the second true as well.
+
+
+
+\subsection{Inferences}
+There are many kinds of propositional inferences. 
+Specifically, some inferences are formal, while others seem to involve degrees of `common sense'. 
+The latter appear as obviously correct, but characterizing why in a simple way is hard.
+To gain some grip on this phenomenon, and to see how inferences differ from each other along various axes, we will cover some of the ways people have categorized them. 
+
+
+\subsubsection{Intuitive or Reflective Inference}
+This distinction, introduced by \citet{mercier_intuitive_2009}, distinguishes between two types of inference by saying: ``conclusions accepted for a reason are not intuitive but are, we will say, `reflective' \citep{sperber_intuitive_1997} and the mental act of accepting a reflective conclusion with awareness of the reasons one has to do so is an act of reflection.''
+
+What they mean by `a reason' is something that can be communicated through language, and can stand in meaningful relation to other representations, such as beliefs\punctfootnote[.][0.5]{This becomes clear from the fact that they propose that (evolutionarily) the role of reasoning is primarily social. 
+Citing the reliance of humans on communicated information, they argue that communicating not just the information itself, but also reasons to believe it, allows others to better verify the information's veracity by checking whether it is compatible with (or even follows from) their own beliefs.}
+Thus, reflective inference is intended as involving propositions, in the same way as the earlier definition per \citet{hintikka_logic_2025}. 
+
+By intuitive inference, they mean conclusions accepted based on something other than a proposition, i.e. `intuitions'.
+In the rockslide example, an intuitive inference would be involved in going from seeing actual rocks slide to propositionally representing the state of affairs as a developing rockslide.\todoB{Better example?}
+%
+% \citet{mercier_intuitive_2009} further point out that each reflective inference is necessarily accompanied by an intuitive inference. 
+% The accepting of a conclusion for a reason is reflective, but the recognition that a premise does in fact provide a reason to accept some conclusion is ultimately\footnote{As pointed out by \citet{carroll_what_1895}, although the rule according to which the premise may be regarded as a reason may itself be stated explicitly and provided as a premise; \textit{ultimately}, to prevent an infinite regress, some rule of inference must stay implicit; making its application an intuitive inference.} intuitive. 
+
+
+
+\subsubsection{Material or Formal Inference}
+Introduced by \citet{sellars_inference_1953}, this distinction delineates inferences by the kinds of rules that govern them: general rules that look only at form, or content-specific rules that depend on the subject matter.
+
+A distinctly formal type of inference is \textbf{deduction}. 
+A deductive argument is a valid inference if its conclusions are the necessary consequence of its premises.
+The following is an example in syllogistic form: 
+\\[1mm]
+\begin{tabular*}{\linewidth}{p{10mm}rlp{5mm}}
+    & Major premise: & All computers process information. \\
+    & Minor premise: & Hal is a computer. \\
+    \cmidrule{2-3}
+    & Conclusion:    & Hal processes information. \\
+\end{tabular*}
+\\[1mm]
+Note that the validity of the argument does not depend on the content or truth of the premises and conclusion. 
+Consistent substitution of 
+any category C for `computer'; 
+any property P for `process[es] information'; and 
+any individual X for `Hal' 
+leaves a valid argument.
+The rules we are applying are general; they do not depend on content.
+% Aristotle already identified many syllogistic argument forms that correspond to valid inferences, recognizing that their validity depends only on form. %$$, with the relevant conceptual knowledge being represented explicitly in the major premise.
+
+% When inferences depend only on form, they can be called formal. 
+However, suppose that we have some prior understanding of the concepts, and that we regard \textsl{information-processing} as fundamental to the concept of \textsl{computer}.
+Would we not also endorse an inference going directly from the minor premise to the conclusion, i.e. ``Hal is a computer, therefore Hal processes information''?
+This is what \citet{sellars_inference_1953} calls \textit{material} inference, because although not formally valid, it is materially correct.
+However, recognizing its correctness depends on your understanding of the relevant concepts.
+
+% Note that material and formal inference both involve conclusions accepted for (propositionally represented) reasons, making both reflective.
+
+\subsubsection{Pragmatic Inference}\label{ssec:pragmatic_inference}
+When we infer things, we often do so in conversation, for example:
+\\[1mm]
+\begin{tabular*}{\linewidth}{p{2mm}rl}
+    & Dave:         & ``HAL, when will Dr. Kaminsky be conscious?'' \\
+    & HAL‑9000:     & ``The thaw cycle on pod 3 is nearly complete.'' \\
+    % & Alice:        & How are you doing? \\
+    % & Bob:          & Well, I buried my cat today. \\
+\cmidrule{2-3}
+    % & Conclusion 1: & Bob's cat died. \\
+    % & Conclusion 2: & Bob is not doing great. \\
+    & Conclusion 1: & Dr. Kaminsky is in cryogenic suspension. \\ 
+    & Conclusion 2: & Dr. Kaminsky will soon be conscious. \\
+\end{tabular*}
+\\[1mm]
+% It will be difficult to find anyone that objects to the accuracy of these inferences.
+% And clearly the inferences are not formal,
+% Yet Bob didn't explicitly say either of those things.
+Dave's question presupposes that Dr. Kaminsky is currently unconscious.
+In this context, Hal's response which speaks of `thawing' and a `pod' elicits a concept that we might call \textsl{waking-from-cryosleep}. 
+The conclusions rely on this concept in the same way that \textsl{information-processing} relied on the concept of \textsl{computer} in the previous example.
+However, in addition to that, the conclusions only follow if we relate Dr. Kaminsky to pod 3.
+Supposing that the connection between Kaminsky and pod 3 has not been established already, this requires an assumption, namely that Hal is actually adding something to the conversation, and he would not bring up pod 3 if it were not relevant.
+Pragmatic inferences like these are governed by (among others) rules that depend on pragmatic principles\punctfootnote[.][0.5]{In this case, the Maxim of Relation \citep{grice_logic_1975,grice_studies_1989}.}
+
+% Because the proposition presupposed by Dave's question has not been made explicit, one of reasons for believing the conclusion is not propositional. 
+% Thus, it seems that this inference is neither fully reflective nor fully intuitive.
+
+
+\subsubsection{Other Types of Inference and Argument}
+Besides deduction, which was mentioned already, there are also: induction, which involves generalizing from observations\todoB{citation?}; and abduction, also called `inference to the best explanation' \citep{douven_abduction_2025}.
+%
+There is also analogy, which is used in arguments where two things being similar in known ways is used as a reason to conclude (or entertain the idea) that they are also similar in other ways.
+%
+For these and other ways to categorize inferences (e.g. causal, Bayesian) we omit a detailed description.
+
+% Although such arguments are frequent, attempts to formalize it and describe exactly under which conditions such arguments are valid have not been successful \citep{bartha_analogy_2024}. 
+
+
+
+\subsection{Reasoning in LLMs}
+% \subsubsection{Conclusion}
+To say an LLM can reason in a minimal sense would require it to master at least one type of inference.
+%
+Most likely, every kind of inference is reflected in the text on which LLMs are trained, and at times LLMs can \textit{appear} to use any of them.
+However, that does not mean LLMs can reliably tell good from bad inferences (of a particular type) and follow them for the purpose of reasoning.
+To determine this, we need robust evaluation methods.
+
+Next, we will turn our attention to what an LLM capable of reasoning looks like. 
+Specifically, we will discuss the elements of reasoning we look for in the rest of this thesis (see \autoref{fig:llm_reasoning_overview} for an overview).
+
+
+\begin{figure}
+    \includegraphics[width=\columnwidth]{content/1_introduction/figure1.pdf}
+    \caption{Overview of techniques to look for (preconditions of) reasoning. On the top, we can see an example of the reasoning task we develop in \autoref{chp:radd}. On the bottom we can see the two interpretability approaches we use in \autoref{chp:ltn_as_probe} and \autoref{chp:tvj_in_llms}.}
+    \label{fig:llm_reasoning_overview}
+\end{figure}
+
+\subsubsection{Task Performance}
+Often evidence for LLM reasoning consists of models performing well on various tasks, as measured by benchmark datasets.
+However, in general, we cannot assume that tasks which are solved by humans through reasoning must be solved the same way by LLMs.
+A human annotator, who we assume reasons about how to label a given sample, may be using inferences that depend on specific properties of the sample. 
+Specifically, we hope annotators use regularities that are fundamental to the problem.
+But through machine learning we may find solutions that rely on patterns or regularities specific to the training data instead \citep{geirhos_shortcut_2020}.
+% Solutions to problems that depend on patters in the training data will perform worse on out-of-distribution data.
+So, for any benchmark that comes with training data drawn from the same distribution, a model's performance can often be attributed to the model being trained on that particular data distribution.
+This problem also exists for LLMs when used in combination with in-context (few-shot) learning \citep{tang_large_2023}.
+
+Stronger evidence is provided by evaluations where a benchmark is used in a zero-shot setting, meaning the model has not been optimized at all for that particular dataset.
+If a benchmark is new to an LLM, then it cannot have learned approaches that rely on the specifics of that data.
+Of course, the benchmark data could still be very similar to other problems present in pre-, mid- or post-training data, in which case doubt remains.
+And for many LLMs, there is often no transparency w.r.t. the data they were trained on, meaning publicly available benchmark data could leak into the training data without anyone knowing \citep{deng_investigating_2024}.
+%
+However, if we can make a case that these issues are unlikely to be present, then a benchmark designed to require reasoning can provide useful evidence.  
+
+
+
+\subsubsection{Interpretability}
+Besides the effects of reasoning on the outward behavior of the model, we also expect to see a capacity to reason reflected in the model's internals.
+
+When we covered ways to categorize inference, in our examples, the conclusions were always given as propositions.
+However, it is possible to conclude something without subsequently representing the conclusion with a proposition. 
+When we conclude ``Hal processes information'', it seems possible that cognitively we do not actually make that proposition explicit, but that we merely update the way we represent Hal.
+In other words, as a result of concluding something, it seems possible that we either end up 
+(1) representing Hal \textit{as} processing information, or 
+(2) representing \textit{that} Hal processes information. 
+The difference is that in the latter case we are also keeping track of propositional features, like propositional attitudes and inferential relations.
+However, we might be able to reliably move from (1) to (2). 
+In that case, we are not actively representing the two propositions or how they relate, but still able to recover that information, and thus \textit{in a position to identify} the reason for our conclusion. 
+And this, by definition~\ref{def:reasoning}, we still call reasoning.
+
+
+\paragraph{Representing \textit{as}.} 
+We can imagine that an LLM operating on an input ``Hal processes information'' computes a vector for `Hal' that encodes the fact that he `processes information'. % (for example, by the vectors being similar in a particular subspace). 
+Accurately representing entities and the concepts applied to them is vital to material inference, since the inferences depend on exploiting such information.
+
+To find out if parts of inputs are being represented as instances of a given concept, a popular method is \textit{probing} \citep{belinkov_probing_2022}.
+This technique trains classifiers on the activations of another model. 
+The classifiers are kept shallow, often linear.
+If an accurate classifier can be trained, it indicates the target property is encoded in the activations. 
+This method can then be used to `probe' the model.
+By training the classifier on different activations from different parts of the inputs or different layers and components, we can also identify where and when the information is encoded.
+
+For example, we might create a dataset with diverse text containing mentions of entities and concepts that either are or are not related to information processing. 
+If a linear probing classifier achieves high accuracy on a held-out part of the data, it indicates that `relatedness to information processing' is encoded by the network in a linearly separable way.
+
+Say that we expect inferences from `Hal is a computer' to `Hal processes information' to be the result of the model representing `Hal' as related to `computer' and `computer' as related to `processes information'.
+When we probe for concepts we know to be related, for example if one is implied by the other, we have an expectation that whenever one gives a positive result, the other also does. 
+In other words, we expect a degree of \textit{logical consistency} in the representations of relations between entities and/or concepts.
+
+
+
+\paragraph{Representing \textit{that}.}
+An LLM might also represent \textit{that} ``computers are related to information processing.'' 
+In this case, we are not just representing a relation, but instead representing a proposition that states there is a relation.
+As we discussed previously, propositions have properties and relations of their own.
+For example, it is probably useful for LLMs to keep track of: 
+(1) when utterances (in the same context) are compatible (their inferential relations), and 
+(2) attitudes towards propositions expressed by sentences, like belief, desire or intention.
+% It might also be useful to keep track of whether a proposition is entailed or contradicted by other propositions.
+Keeping track of inferential relations is likely useful for all types of inference.
+Any inferential mechanism could result in an LLM representing two sentences as related, regardless of whether those mechanisms pay attention to the material content or only the form.
+However, for formal inference it is particularly vital, as formal inferences must be drawn specifically on the basis of relating the forms of premises in order to draw a conclusion. 
+The form of a premise is something that must be represented about the premise as such, not any particular entity or concept mentioned within the premise.
+
+
+% \paragraph{Binding} \label{p:binding}
+% \bptodo{
+% \item Variable binding
+% \item Entity binding \citep{feng_how_2023,feng_monitoring_2024}
+% }
+
+
+`Truth directions' refer to directions in LLM latent space that have been shown to correlate with the truth of sentences \citep{burns_discovering_2023, marks_geometry_2024}.
+Since these are directions, we can utilize linear classifiers to probe for this property.
+The probe can be used to identify if an LLM represents statements as having a certain truth value.
+Such probes use the position of activations along the `truth direction' to classify sentences into \textsc{true} or \textsc{false}. 
+Here too, we would expect an LLM capable of reasoning to show a degree of logical consistency.
+Specifically, we expect that an LLM that uses widely endorsed inferences should be sensitive to the presence of other related sentences when calculating the position of a sentence along the `truth direction'. 
+
+% There is a notable difference between the example we give above, and the typical in-context learning setup.
+% The example involves an explicitly stated regularity about the prevalence of electronic computers. 
+% However, it is unclear what exactly the output of an inductive generalization step performed in LLMs would be when utilizing in-context learning.
+% While in some setups we might instruct an LLM such that it first summarizes what it has learned from the examples, this is not typical.
+% It seems obvious that the language model does represent what it has learned in some way, encoded somewhere in its internal state.
+% And in fact, there is evidence for so-called function vectors, encoding what function needs to be applied to inputs 
+%
+% However, for the example above, we can state the major premise as a \textit{reason} to believe the conclusion. 
+% But, if the any learned rules or regularities are represented internally (as a vector or otherwise), then it cannot (immediately) be communicated as a reason for believing things about future examples.
+
+
+
+
+\section{Reasoning about Toxic Language}
+{\color{red}Warning: This section contains examples of toxic language.\vspace{3mm}}
+
+\noindent
+In this thesis, toxic language is used to refer to undesirable language that communicates hateful, derogatory, or offensive ideas. 
+The automated detection of such language in all its forms is a task which has become increasingly relevant as social media usage has grown.
+As online spaces have attracted a wider audience, and people spend more time online than ever, the importance of supporting moderators with tools to keep these spaces safe and pleasant has increased.
+%
+Language models are regularly used for toxic language detection.
+How can reasoning benefit their use?
+
+The ways in which people express or imply toxicity towards others are constantly evolving \citep{tahmasbi_go_2021}.
+Thus, reliable detection of such toxic language cannot depend solely on the exploitation of static patterns.
+Avoiding static patterns aligns well with the idea of relying on reasoning. 
+Aiming for reasoning means aiming to provide valid reasons for why something is toxic. 
+This often means pointing out how what is said interacts with, for example, things other people have said, current events, etc.
+Such contextual factors are dynamic and change between countries, cultures, and over time; relying on static patterns is not an option, especially if the toxicity is implicit.
+
+Online messages are generally part of larger conversations, and this is one form of context that needs to be considered when determining if a message is toxic.
+Incorporating this conversational context can be necessary even in order to understand just the literal meaning. 
+For example, each of the following may be necessary:
+(1) coreference resolution, where referring expressions need to be resolved to entities mentioned in the linguistic context;
+(2) resolving the place and time at which a message was posted; for example, when messages refer to the here and now (deixis), such as those that include words like `this', `that', `there', `when', etc.;
+(3) completion of phrases that are semantically underdetermined.
+An example of these can be seen here:\footnote{\parbox{0.93\linewidth}{Example modified from \citet{noauthor_hateful_2022}}.}
+\begin{quotebox}%
+\textbf{User 1}: I'm so tired of hearing about special needs kids and Covid. \\
+\textbf{User 2}: They were retarded before and they'll still be retarded after.
+\end{quotebox}
+``They'' refers to special needs kids, ``before'' and ``after'' are relative to Covid, and the past/future tense indicate that the message was sent during Covid.
+Humans will infer all of this intuitively, so it is not immediately clear that the kind of reflective reasoning we have emphasized will be of help.
+%\footnote{We are assuming here that inferences which feel intuitive are actually intuitive inference as we defined it. However, it is possible that }
+However, if there is ambiguity\todoB{example}, and a choice has to be made between different possible interpretations, reflective inference is much more likely to come into play.
+
+
+Context-dependence is also relevant when a message is meant to convey more than the literal meaning.
+In those cases, pragmatic inferences like those mentioned in \autoref{ssec:pragmatic_inference} are required. 
+Identifying what is implied can then depend not just on linguistic and situational context, but also on other context, like (cultural) background knowledge.
+For example:\footnote{Taken from the ToxiREX dataset described in \autoref{chp:toxic_data}.}%
+\begin{quotebox}%
+\textbf{Post in r/news:} \textit{Capitol Police officer who shot Ashli Babbitt exonerated in internal probe} \\
+\textbf{User 1:} ``Back the blue (except the officers that defended the Capitol)'' \\
+\textbf{User 2:} ``It was definitely Antifa and BLM, but let’s not have a bipartisan investigation'' \\
+\textbf{User 3:} So nice of all those pasty white people to march on the capital on behalf of the entire black community, I think someone sold them the wrong signs but they're trying their best out there. 
+\end{quotebox}
+Users 1 and 2 are both ascribing a position to an unnamed group, by putting their messages in quotes.
+Through background knowledge we understand that ``defended the Capitol'' refers to the January 6th insurrection, and that ``Back the blue'' is a statement supportive of the police, typically associated with the right wing in the United States.
+It thus seems that User 1 is pointing out the hypocrisy inherent in saying ``back the blue'' while simultaneously denouncing the police when they sought to protect the Capitol.
+Users 2 and 3 both use irony to communicate skepticism toward the idea of the Black Lives Matter (BLM) movement and Antifa being involved in the January 6th insurrection. 
+User 2 does so by emphasizing that if they were truly involved, Republicans should be willing to make the investigation a bipartisan one.
+User 3 points out that the vast majority of the crowd was white, and that the signs they carried were unrelated. 
+% Understanding that the phrase `pasty white people' 
+% Properly understanding these messages 
+If a toxic language detection system fails on the pragmatic aspects of such messages, it can result in both false positives and false negatives in various ways.
+
+
+When toxic language detection is used in the real world, where consequences are attached to predictions, it is preferable that the predictions can be explained and the consequences justified.
+This can help moderators understand why a message was labeled as toxic, and consequently help users understand why their post was removed, or their account banned.
+And, for a model to be in a position to give the reasons why a message is toxic requires that the model can reason.%
+
+
+Thus, for the reasons given, toxic language understanding can benefit from reasoning both in terms of performance and explainability.
+
+\todoB{More reasoning examples, room to expand; section quite short}
+
+

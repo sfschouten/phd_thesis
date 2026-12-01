@@ -1,0 +1,22 @@
+\begin{table}[btp]
+    \small
+    \centering
+    \caption{Dataset statistics. Columns `Train', `Dev', and `Test' show the distribution of toxic (Toxic) and non-toxic ($\neg$Toxic) spans. The rows show the fraction of data that has spans (Span) and the fraction that does not (No span). The last column shows the average percentage of each sample's text that is part of a toxic span.}
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}llrrrrrrr@{}}
+        \toprule
+   &         & \mc{1}{l}{Train} & \mc{1}{l}{}            & \mc{1}{l}{Dev}   & \mc{1}{l}{}            & \mc{1}{l}{Test}  & \mc{1}{l}{}            & \mr{2}{*}{Span-\%} \\ 
+   \cmidrule(r){3-4} \cmidrule(r){5-6} \cmidrule(r){7-8} 
+   &         & \mc{1}{l}{Toxic} & \mc{1}{l}{$\neg$Toxic} & \mc{1}{l}{Toxic} & \mc{1}{l}{$\neg$Toxic} & \mc{1}{l}{Toxic} & \mc{1}{l}{$\neg$Toxic} &\\ 
+        \midrule
+    \mr{2}{*}{SemEval}
+               & Span    & 93.9\%       & -\,\,         & 93.8\%        & -\,\,         & 80.3\%       & -\,\,    & 13.2\% \\
+               & No span & 6.1\%        & -\,\,         & 6.2\%         & -\,\,         & 19.7\%       & -\,\,    & -\,\, \\
+        \cmidrule{2-9}
+    \mr{2}{*}{HateXplain}
+               & Span    & 57.6\%       & -\,\,         & 57.4\%        & -\,\,         & 57.5\%       & -\,\,    & 15.7\% \\
+               & No span & 1.8\%        & 40.6\%        & 2.0\%         & 40.6\%        & 1.9\%        & 40.6\%  & -\,\, \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:dataset_balance}
+\end{table}

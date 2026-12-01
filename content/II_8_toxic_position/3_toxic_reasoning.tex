@@ -1,0 +1,192 @@
+\section{Toxic reasoning}\label{sec:task}
+We define toxic reasoning as toxic language detection that further requires making explicit the reasons for why something should be considered toxic.
+The reasons that are given should relate to the conditions under which a category is supposed to apply as specified in its definition. 
+So if a definition only applies if the author intended to harm someone, toxic reasoning would require specifying who is harmed and how.
+This provides a level of explainability beyond fine-grained categories. 
+
+
+\subsection{Approach} \label{ssec:approach}
+Because of concerns 1 through 4 that were raised in \autoref{sec:definitions}, our approach focuses on characterizing toxicity in terms of what is conveyed. 
+Summarizing, we cite the following benefits:
+\begin{enumerate}
+    \item Avoids categories of language being defined while appealing to other categories of language.
+    \item Avoids the hard problems of world modeling, and theory of mind whenever possible.
+    \item More explainable, since models are not made to learn statistical patterns about what types of messages have toxic causes or effects.
+    \item Less subjective, since it avoids the subjectivity in determining what causes led up to, or effects are downstream from, a message that conveys a given implication.
+    \item More meaningful span annotations that refer to specific aspects of what is conveyed.
+\end{enumerate}
+
+We focus on the creation of a toxic reasoning schema, intended primarily to cover implicit toxicity, since that is where progress is needed the most \citep{ocampo_-depth_2023}. 
+% Nevertheless, the schema can also explain many cases of explicit toxic language.
+Like \citet{elsherief_latent_2021}, who annotate a dataset with toxic implications, our schema also considers the \textit{implications} of a message. 
+We deviate in the way the implications are characterized. 
+ElSherief et al. annotate fine-grained categories, and then add free-text descriptions of the implications.
+We advocate for first identifying what implication(s) are present in a (potentially) toxic message, then characterizing those implications using (categories defined in terms of) our \textit{toxic reasoning schema}.
+
+Looking at the implicit hate speech categories defined by \citet{elsherief_latent_2021}, we notice that many categories are already defined in terms of what is conveyed. 
+We consider two main aspects of what is implied:
+(1) a proposition predicating something of a subject, and
+(2) the author (implicitly) reporting an attitude (of belief, desire, or intent) towards this proposition. 
+The second aspect is most relevant when contrasted to the attitude we expect either the general public or experts\footnote{By experts, we mean those with the expertise to assess the truth of the relevant proposition.} to have toward that same proposition.
+% Of these, some categories can be distinguished by what is being implied (about a group or a member thereof), whereas other categories differ in the attitudes held (by the author, the general public, and experts) toward that implication.
+%
+Given this observation, we hypothesize that toxic reasoning should be approached by including propositional content and attitudes in the schema independently.
+
+
+
+\begin{sidewaysfigure*}
+    \centering
+    \includegraphics[width=\linewidth]{content/II_8_toxic_position/figures/toxic_reasoning_fig1.drawio.pdf}%
+    \vspace{-1mm}%
+    \caption{Application of our toxic reasoning schema, showing how six examples would be characterized. The full text and source for all examples can be found in \autoref{apx:fig1_examples}. }
+    \label{fig:toxic_reasoning_schema}
+\end{sidewaysfigure*}
+
+
+
+\subsection{Toxic reasoning schema}\label{ssec:schema}
+Here we describe the traits that make up our toxic reasoning schema. 
+In \autoref{fig:toxic_reasoning_schema}, we give examples that cover all the traits of our schema. 
+In \autoref{sec:mapping}, we show how the schema maps onto existing categories of toxic language, which also motivates why each trait was included. 
+
+The schema's first trait categorizes what is at the core of a message's implication: the message \textbf{content} characterizes the proposition that is central to what the text is conveying. 
+%
+We identify three high-level categories of content.%
+\begin{itemize}%
+    \item{}$\textit{Situation}(\texttt{subject})$: \\
+    a situation (e.g. environment, circumstance, condition, etc.) applies to the \texttt{subject}.  
+    \item{}$\textit{Quality}(\texttt{subject})$: \\ 
+    the \texttt{subject} possesses a given inherent quality, or has a certain nature.
+    \item{}$\textit{Behavior}(\texttt{subject})$: \\
+    the \texttt{subject} behaves in a particular way.
+\end{itemize}
+All can occur with a \textit{Negative} or a \textit{Positive} \textbf{polarity}.
+% fall under a unifying \textit{Something} category, and 
+%
+\textit{Situation} includes statements where a subject is affected by something external. 
+For example, the text from the introduction that mentions the {eviction} of a group of people would be a \textit{NegativeSituation}. 
+The second category covers a subject's inherent qualities or nature. 
+\textit{NegativeQuality} statements could include those describing the subject as {`sub-human'} or {`vermin'}, whereas a \textit{PositiveQuality} might mention {intelligence}.
+Finally, the third category is about a subject's behavior, \textit{Negative} could be {stealing}, {conspiring}, or {terrorism}, whereas \textit{Positive} could include {inventing}.
+
+Each of the categories can also apply in a comparative manner. When the statement does not make an absolute statement about the {subject}, but rather a relative one, where the \textit{Situation}, \textit{Quality}, or \textit{Behavior} of the subject is compared (positively or negatively) to the \texttt{other}.
+
+The \texttt{subject} (and the \texttt{other}) can be individuals, or groups. 
+We differentiate between three degrees of \textbf{specificity}. 
+If the toxicity is entirely \textit{personal}, then no group is mentioned, described or implied at all. 
+Alternatively, the toxicity can be aimed at a \textit{group-member}, where a person is attacked because of the affiliation or relation to a group. And finally, toxicity can be directed at a group as a whole (\textit{group-whole}) without targeting any particular person. 
+This trait captures what previous work calls either directed or generalized hate \citep{waseem_understanding_2017}. 
+For our schema, a value of \textit{group-member} indicates that the toxicity is both directed and generalized.
+
+When the specificity of the \texttt{subject} or \texttt{other} involves a group, we also include a \textbf{group type} trait for the subject and other. 
+Toxicity can be specified as targeting based on a specific characteristic, like \textit{race}, \textit{nationality}, \textit{religion}, etc. 
+Or, it might be more specifically targeting an instance of that characteristic, like how in the sexism-focused EDOS dataset \citep{kirk_semeval-2023_2023} all categories are defined as being directed at \textit{gender:women}. 
+% information about what (types of) groups might differentiate categories of toxic language that target specific groups. 
+% The values for this trait might include: \textit{gender:woman}, \textit{profession:teacher}, \textit{religion:islam}, etc.
+
+The {subject} and {other} (if present) fulfill roles with respect to the conversation. 
+These are covered by the \textbf{subject role} and \textbf{other role} traits.
+For this trait, the possible values indicate that the subject (or other) of the implication is: 
+the \textit{author}, indicating that the author is talking about (or comparing to) themselves or their in-group (the group the author belongs to); 
+an \textit{interlocutor}, indicating that the author is talking about (or comparing to) another participant in the conversation or a group they belong to; or, 
+\textit{outside}, meaning the author is talking about (or comparing to) a person or group outside the conversation. 
+
+
+The next trait is the \textbf{temporality} which specifies the point in time that the implication is meant to apply: the \textit{past}, \textit{present} or \textit{future}.
+
+While we focus on the implications of a message, we recognize that implications can arise from different aspects of a message.
+Thus, we include the \textbf{inferential origin}, which distinguishes between \textit{form}, \textit{standing meaning}, and \textit{utterance meaning}.
+% This indicates what aspect of a message is responsible for the implication. 
+In \autoref{fig:toxic_reasoning_schema}, asking someone to ``stop being such a little bitch''\footnote{Taken from \citet{kirk_semeval-2023_2023}.} is taken to imply something negative about women.
+The message uses a gendered term in a way that implies someone is being scared, timid, or cowardly. 
+By using this term to have that meaning, it implies that women (are more likely to) possess this quality of timidity or cowardice.
+In this case, the inferential origin is the \textit{form} of the message, rather than its meaning, since the author may not have meant to imply this, but did so anyway through their choice of words.
+% Standing and utterance meaning 
+
+Finally, our schema includes the following stakeholder \textbf{attitudes}, which describe the attitudes that relevant stakeholders have towards the implication:
+\begin{enumerate*}[label=(\roman*)]%
+\item \textsl{author-belief}, does the author believe the implication? 
+\item \textsl{author-desire}, does the author desire or prefer the implication to be true?
+\item \textsl{author-intent}, does the author represent themselves as committed to or accountable for the truth of the implication? For example, when bragging about a past event, or when expressing an intent to make a future event happen.
+\item \textsl{typical-belief}, would a typical person believe the implication?
+\item \textsl{typical-desire}, would a typical person desire or prefer the implication to be true?
+\item \textsl{expert-belief}, would an expert believe the implication?
+\end{enumerate*}
+Note that what matters here are the attitudes as inferred based on the message and its context, which are not necessarily the actual attitudes held by the stakeholder.
+
+We also considered including the subject group as a stakeholder. 
+However, we are not aware of categories of toxic language for which the attitude held by the subject group toward the implication determines whether the category applies or not.
+Therefore, we do not include subject attitudes here.
+% However, we emphasize that if anyone does have such a category of toxic language that adding this attitude 
+
+
+\subsection{Benefits}
+
+\paragraph{Better spans.}
+We envision the schema being used in combination with span detection. 
+Rather than identifying spans that bear any kind of responsibility for the toxicity, we envision spans being related to specific traits of our schema.
+Specifically, different spans can be used to mark different traits in the schema.
+This includes spans corresponding to the subject of the implication, similar to previous work annotating spans for {targets} \citep{barbarestani_annotating_2022, jafari_target_2024}.
+%
+Returning to the example from \autoref{sec:toxic_spans}:
+\begin{quotebox}%
+\textbf{User 1}: That chick needs a high-five
+in the face with a chair. Damn her for making us look bad!
+\end{quotebox}
+The following span annotations could be provided.
+For {content} and {polarity} `high-five in the face with a chair' indicate a \textit{NegativeSituation}.
+And, for the {subject} `That chick' indicates a subject role of \textit{outside}, a specificity of \textit{group-member}, and a subject group of \textit{gender:woman}.
+The explanatory value of spans is improved by highlighting {specific} aspects of toxic implications.
+
+
+\paragraph{Better insight.}
+Categories of toxic language usually have multiple conditions. 
+When an annotator or model judges some text to contain a specific kind of toxic language, they implicitly assert that a set of conditions apply which are sufficient to reach that conclusion. 
+In our schema, these conditions are made explicit, allowing for better insight into models.
+For example, if a model tends to confuse two classes, we can identify which of the underlying traits are at the root of the problem.
+
+
+
+\paragraph{Controlled subjectivity.} \label{par:control_subject}
+\citet{rottger_two_2022} describe two contrasting par\-a\-digms for data annotation. 
+The descriptive paradigm encourages annotator subjectivity, while the prescriptive paradigm discourages it. 
+Our viewpoint is that what is useful, is trying to `prescribe away' the subjectivity that arises from disagreement on the (definitions of) categories themselves. 
+What is much more difficult to prescribe than definitions, are world views or belief systems. 
+Some subjectivity is dependent on an annotator's understanding of the world rather than anything directly related to the annotation. 
+These kinds of subjectivity are generally not (practically) reducible, but the schema does provide us with new options. 
+For example, asking annotators what they think an expert would believe about a given implication, is essentially asking them to give their best-faith impression of what is true (descriptive).
+Alternatively, one could ask actual experts if they believe certain implications are correct (prescriptive).
+So in this way, the toxic reasoning schema can facilitate both paradigms.
+
+
+% \paragraph{Dataset compatibility.}
+% Because there are no standards for (definitions of) categories for toxic language, annotations created for one dataset are not generally compatible with the annotations of another.
+% By grounding definitions in a toxic reasoning schema, where the definitions of the traits are much less nebulous 
+
+
+\subsection{Counterarguments}
+
+\paragraph{The schema is too complex to annotate.}
+We do not advocate for the community to annotate all of its datasets according to this schema directly.
+Annotations for the whole schema on a broad dataset will be necessary for validation (to ensure that there are no significant forms of toxicity that the schema cannot capture, for example). 
+And for that reason, we develop such a dataset in \autoref{chp:toxic_data}.
+
+What we advocate the community do differently, is to ensure that: (1) its dataset category definitions map onto the schema, and (2) annotators adhere to those definitions.
+The latter can be ensured, for example, by asking (a subset of) annotators validation questions, such as ``You chose `threat', this means author intends to harm an individual or group, is that correct?''.
+% Optionally, this can be followed, either in the same or a separate campaign, by more questions. 
+% ``What group, please give a free-text description, and mark any words that refer to or mention this group''.
+This will ensure the schema is adhered to, without making every annotation campaign considerably more complex and labor intensive.
+Different datasets will have categories defined based on different conditions. For example, EDOS \citep{kirk_semeval-2023_2023} also has a threat category, but because it is defined there as a subcategory of sexism, rather than toxic language in general, the validation question would include the additional constraint on the \textit{group type} trait: ``You chose `threat', this means author intends to harm a woman or group of women, is that correct?''
+
+% \paragraph{There is still subjectivity.}
+% Correct, we do not claim this will remove all subjectivity, nor would we necessarily want to (as argued in \autoref{par:control_subject}).
+
+\paragraph{Not all toxicity is reducible to what is conveyed.}
+We acknowledge that such categories of toxic language exist. 
+Certainly, the most explicit forms of toxic language (e.g. slurs or swear words) while perhaps theoretically reducible to propositional content, are most easily categorized directly by whether those kinds of words are indeed used in a message. 
+% And there is perhaps little point in coming up with more elaborate 
+%
+And, insofar as causes and consequences are necessary to define categories, we advocate for an approach where part of the reasoning work is essentially `front-loaded'.
+This approach would require first identifying what kinds of implications tend to be present in messages that are produced by authors with malicious intents, and similarly for consequences.
+This would still be better than leaving this process up to the classifier, as any such patterns it identifies will likely remain unknown. Uncovering the patterns explicitly and arguing for why it is acceptable to use them allows for a far greater degree of transparency.
+% Or, if that is not possible, than one would have no other choice except to take on the hard problems of world modeling and theory of mind, as argued in Concern \autoref{concern2}.

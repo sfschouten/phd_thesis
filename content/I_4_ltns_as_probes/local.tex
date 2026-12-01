@@ -1,0 +1,66 @@
+% \newcommand{\XX}{\mathcal{X}}
+% \newcommand{\CC}{\mathcal{C}}
+% \newcommand{\FF}{\mathcal{F}}
+% \newcommand{\PP}{\mathcal{P}}
+\newcommand{\GG}{\mathcal{G}}
+% \newcommand{\DD}{\mathcal{D}}
+% \newcommand{\LL}{\mathcal{L}}
+\newcommand{\KK}{\mathcal{K}}
+% \newcommand{\prob}{\mathbb{P}}
+% \newcommand{\reals}{\mathbb{R}}
+% \newcommand{\Din}{D_{\mathrm{in}}}
+% \newcommand{\Dout}{D_{\mathrm{out}}}
+% \newcommand{\naturals}{\mathbb{N}}
+% \newcommand{\sigmoid}{\mathrm{sigmoid}}
+% \newcommand{\fuz}{\mathrm{FuzzyOp}}
+% \newcommand{\satagg}{\mathrm{SatAgg}}
+% \newcommand{\argmaxx}{\mathrm{argmax}}
+% \newcommand{\argminn}{\mathrm{argmin}}
+
+% TABLE COLORING MACRO
+
+% == Define min/mid/max ==
+% These are the values at which the cell will obtain the min/max colors.
+\newcommand*{\MinNumber}{0}
+\newcommand*{\MaxNumber}{1}
+
+
+% == Define colors ==
+% \definecolor{myblue}{RGB}{86,193,255} 
+% \definecolor{myblue}{HTML}{0076BA} 
+\definecolor{myblue}{HTML}{56C1FF} 
+% \definecolor{myblue}{HTML}{B5E4FF} 
+
+\definecolor{lightgray2}{RGB}{235,235,235}
+\newcommand*{\MidColor}{lightgray2}
+\newcommand*{\MaxColor}{myblue}
+
+
+
+% == The macro that applies the gradients ==
+\newcommand{\ag}[1]{%
+    \getargs[q]{#1}% argi=mean, argii=std
+    \ifdim\narg pt>0pt% if cell is empty don't do anything.
+        \IfDecimal{\argi}{% if first argument is something other than a number, just output it.
+            \ifdim\argi pt<\MinNumber pt%
+                % do nothing
+            \else\ifdim\argi pt>\MaxNumber pt%
+                % do nothing
+            \else
+                \pgfmathsetmacro{\PercentColor}{max(min(100.0*(\argi - \MinNumber)/(\MaxNumber-\MinNumber),100.0),0.00)}%
+                \edef\x{\noexpand\cellcolor{\MaxColor!\PercentColor!\MidColor}}%
+                \ifdim\narg pt<2pt%
+                    \x$\argi$%
+                \else
+                    \x$\argi \pm \argii$%
+                \fi%
+            \fi\fi%
+        }{\argi}%
+    \else%
+    \fi%
+}
+
+% == Define the column type which applies the gradients, we call it R ==
+\newcolumntype{C}{>{\collectcell\ag}c<{\endcollectcell}}
+
+

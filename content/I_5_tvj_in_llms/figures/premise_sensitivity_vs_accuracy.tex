@@ -1,0 +1,137 @@
+\subsection{Premise sensitivity and accuracy}\label{apx:prem_acc}
+
+\subsubsection*{Llama2-7b}
+
+\begin{figure}[h]
+    \begin{subfigure}[t]{\textwidth}%
+        \centering%
+        \includegraphics[
+            height=1.7in, trim=0 1 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/llama2-7b/premise_sensitivity_plot_train_no-prem_Llama-2-7b-hf.pdf}%
+        \vspace{-3mm}%
+        \caption{Probes trained on \texttt{no-prem}.}
+    \end{subfigure}%
+
+    \vspace{5mm}
+
+    \begin{subfigure}[t]{\textwidth}
+        \centering%
+        \includegraphics[
+            height=1.7in, trim=0 0 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/llama2-7b/premise_sensitivity_plot_train_pos-prem_Llama-2-7b-hf.pdf}%
+        \vspace{-3mm}%
+        \caption{Probes trained on \texttt{pos-prem}.}
+    \end{subfigure}
+    \caption{Premise sensitivity for EntailmentBank.}
+\end{figure}
+
+
+\begin{sidewaysfigure}
+    \begin{subfigure}[t]{0.49\linewidth}%
+        \centering%
+        \includegraphics[
+            height=1.7in, trim=0 1 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/llama2-7b/accuracy_no_prem_plot_train_no-prem_Llama-2-7b-hf.pdf}%
+        \caption{Probes evaluated on \texttt{no-prem}, trained on \texttt{no-prem}.}%
+    \end{subfigure}%
+    \begin{subfigure}[t]{0.49\linewidth}%
+        \centering%
+        \includegraphics[
+            height=1.7in, trim=0 0 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/llama2-7b/accuracy_no_prem_plot_train_pos-prem_Llama-2-7b-hf.pdf}%
+        \caption{Probes evaluated on \texttt{no-prem}, trained on \texttt{pos-prem}.}%
+    \end{subfigure}
+
+    \vspace{5mm}
+
+    \begin{subfigure}[t]{0.49\textwidth}%
+        \centering%
+        \includegraphics[
+            height=1.7in, trim=0 1 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/llama2-7b/accuracy_pos_prem_plot_train_no-prem_Llama-2-7b-hf.pdf}%
+        \caption{Probes evaluated on \texttt{pos-prem}, trained on \texttt{no-prem}.}
+    \end{subfigure}%
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering%
+        \includegraphics[
+            height=1.7in, trim=0 0 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/llama2-7b/accuracy_pos_prem_plot_train_pos-prem_Llama-2-7b-hf.pdf}%
+        \caption{Probes evaluated on \texttt{pos-prem}, trained on \texttt{pos-prem}.}
+    \end{subfigure}
+    \caption{Accuracy for EntailmentBank}
+\end{sidewaysfigure}
+
+\FloatBarrier
+
+
+
+\subsubsection*{OLMo-7b}
+
+\begin{figure}[!ht]%
+    \begin{subfigure}[t]{\textwidth}%
+        \centering
+        \includegraphics[
+            height=1.7in, trim=0 1 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/olmo-7b/premise_sensitivity_plot_train_no-prem_OLMo-7b.pdf}%
+        \vspace{-3mm}
+        \caption{Probes trained on \texttt{no-prem}.}
+    \end{subfigure}
+
+    \vspace{5mm}
+
+    \begin{subfigure}[t]{\textwidth}
+        \centering
+        \includegraphics[
+            height=1.7in, trim=0 0 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/olmo-7b/premise_sensitivity_plot_train_pos-prem_OLMo-7b.pdf}%
+        \vspace{-3mm}
+        \caption{Probes trained on \texttt{pos-prem}.}
+    \end{subfigure}
+    \caption{Premise sensitivity for EntailmentBank.}
+\end{figure}
+
+
+\begin{sidewaysfigure}[ht!]%
+    \begin{subfigure}[t]{0.49\textwidth}%
+        \centering
+        \includegraphics[
+            height=1.7in, trim=0 1 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/olmo-7b/accuracy_no_prem_plot_train_no-prem_OLMo-7b.pdf}%
+        \vspace{-3mm}
+        \caption{Probes evaluated on \texttt{no-prem}, trained on \texttt{no-prem}.}
+    \end{subfigure}%
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[
+            height=1.7in, trim=0 0 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/olmo-7b/accuracy_no_prem_plot_train_pos-prem_OLMo-7b.pdf}%
+        \vspace{-3mm}
+        \caption{Probes evaluated on \texttt{no-prem}, trained on \texttt{pos-prem}.}
+    \end{subfigure}
+
+    \vspace{5mm}
+
+    \begin{subfigure}[t]{0.49\textwidth}%
+        \centering
+        \includegraphics[
+            height=1.7in, trim=0 1 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/olmo-7b/accuracy_pos_prem_plot_train_no-prem_OLMo-7b.pdf}%
+        \vspace{-3mm}
+        \caption{Probes evaluated on \texttt{pos-prem}, trained on \texttt{no-prem}.}
+    \end{subfigure}%
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[
+            height=1.7in, trim=0 0 0 0, clip
+        ]{content/I_5_tvj_in_llms/figures/entbank/olmo-7b/accuracy_pos_prem_plot_train_pos-prem_OLMo-7b.pdf}%
+        \vspace{-3mm}
+        \caption{Probes evaluated on \texttt{pos-prem}, trained on \texttt{pos-prem}.}
+    \end{subfigure}
+
+    \caption{Accuracy for EntailmentBank.}
+\end{sidewaysfigure}
+
+
+\FloatBarrier
+
+\newpage

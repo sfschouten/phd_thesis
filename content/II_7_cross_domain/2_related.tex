@@ -1,0 +1,58 @@
+\section{Related Work}
+% ===================
+% SEMEVAL 2021 T5
+% ===================
+%
+The task of toxic spans detection originated as a shared task at SemEval 2021 \citep{pavlopoulos_semeval-2021_2021}.
+From the submissions, \citet{pavlopoulos_semeval-2021_2021} identified multiple interesting approaches, three of which are described in the following paragraphs.
+
+\textit{Lexicon-based} \label{sec:related:lexicon} approaches were widely used for message-level toxicity classification. 
+They are based on word-matching techniques, which do not take context into account and miss censored or altered swear words. 
+Despite this, and although these methods are unsupervised, they still achieve fairly good results \citep{fortuna_survey_2018}. 
+%
+When lexicons were used for toxic spans detection, several approaches constructed them from (span-annotated) toxic data \citep{pavlopoulos_semeval-2021_2021}.
+The lexicon-based approaches performed well, with F1 scores of up to 64.98\% attained by \citet{zhu_hitsz-hlt_2021}.
+Using a simple statistical strategy, Zhu et al. built their lexicon from the shared task's training data (see \autoref{sec:method:lexicon}). 
+%
+We include their method for constructing lexicons in our experiments and explore its effectiveness in a cross-domain setting.
+
+
+\textit{Rationale extraction} \label{sec:related:sequence} techniques use 
+eXplainable AI (XAI) methods to attribute a toxicity classifier's decision to its inputs. 
+Performing the detection of toxic spans using XAI approaches assumes that the inputs that are most important to a toxicity classifier also comprise the toxic spans we aim to detect. 
+A big benefit is that XAI approaches are generally unsupervised and do not require much data \citep{plucinski_ghost_2021}. 
+%
+Different XAI methods have been used, including model-specific attention-based methods \citep{plucinski_ghost_2021,rusert_nlp_uiowa_2021}, but also model-agnostic methods such as SHAP \citep{plucinski_ghost_2021} and LIME \citep{benlahbib_lisac_2021}.
+%
+We include the rationale extraction approach in our experiments and evaluate rationales from four XAI methods under cross-domain conditions.
+
+
+\textit{Fine-tuned language models} \label{sec:related:model} (LMs) were the most popular category among the shared task submissions \citep{pavlopoulos_semeval-2021_2021}.
+Both the winner and the runner-up of the shared task were based on ensembles of fine-tuned LMs \citep{zhu_hitsz-hlt_2021,nguyen_s-nlp_2021}.
+Both submissions used LMs fine-tuned for sequence labeling with the BIO (Beginning, Inside, Outside) scheme, but \citet{zhu_hitsz-hlt_2021} also used an LM fine-tuned for span boundary detection. 
+Other participants, such as \citet{chhablani_nlrg_2021}, used models designed for extractive question answering.
+%
+We also include a fine-tuned LM in our experiments, investigating how well it performs in a cross-domain setting.
+
+
+
+% ===================
+% AFTER SEMEVAL
+% ===================
+Recently, \citet{ranasinghe_mudes_2021} used the dataset from the SemEval shared task to train a model with multilingual embeddings, evaluating on Danish and Greek datasets.
+They also evaluated their model off-domain for document-level toxicity detection, whereas we evaluate cross-domain toxic spans detection.
+%
+% ===================
+% CROSS DOMAIN
+% ===================
+Previous work has also investigated \emph{message-level} toxicity classifiers under cross-domain conditions, reporting significant drops in performance \citep{pamungkas_towards_2021,markov_exploring_2021,markov_improving_2021}.
+On the message-level task pre-trained language models show better generalization and ability to deal with domain shift. However, combining them with either external resources such as lexicons \citep{pamungkas_towards_2021} or with feature-engineered approaches \citep{markov_improving_2021} can improve cross-domain prediction performance further.
+%
+\citet{pamungkas_towards_2021} note that previous works have investigated two types of domains: topic domains (e.g., racism vs. sexism), and platform domains (e.g., Twitter vs. Facebook).
+While there may be differences in the topic distributions of our domains, our primary focus is on toxic spans detection across platform domains.
+
+To the best of our knowledge, we are the first to evaluate methods for the detection of toxic spans in a cross-domain setup. 
+By doing so, we shed light on which approaches are best suited to handle shifts to out-of-domain data.
+
+
+

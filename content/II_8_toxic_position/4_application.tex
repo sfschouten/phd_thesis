@@ -1,0 +1,81 @@
+\input{content/II_8_toxic_position/tables/_full_mapping}%
+
+\section{Mapping categories to the schema}\label{sec:mapping}
+%
+To demonstrate how the schema captures common categories used in existing datasets, we create a mapping to the classes of the IHC \citep{elsherief_latent_2021}. 
+% We justify three of them here, and the rest in the appendix.
+This is not intended to be a definitive mapping, and ideally mappings are created by the authors of a taxonomy or classification scheme as they are developed.
+The constructed mapping can be found in \autoref{tab:mapping}.
+%
+Throughout, when we say that a stakeholder should (not) believe, desire, or intend for the proposition to be true, this is reflected in the mapping by including a constraint on the relevant attitude in the mapping.
+%
+An additional mapping, to the EDOS categories can be found in \autoref{apx:edos_mapping}.
+
+In the mappings, the content category and polarity are presented as predicates (e.g. \textit{NegativeSituation}).
+When there is only a \texttt{subject}, the predicate has one argument. 
+If there is also an \texttt{other}, the predicate has two arguments.
+
+
+\paragraph{Threat/Intimidation.}
+This class includes texts which ``convey a speaker's commitment to a target’s pain, injury, damage, loss, or violation of rights'' \citep{elsherief_latent_2021}.
+It specifically also includes non-violent threats about the ``implicit violation of rights and freedoms, removal of opportunities, and more subtle forms of intimidation''. 
+Inherent in a threat (as defined here) is a \textit{future}-oriented application of a \textit{NegativeSituation}. 
+Furthermore, the author should: 
+believe what they are threatening 
+%(author-belief $> 0.5$: not an idle threat); 
+(not an idle threat); 
+% prefer for this future to come true 
+% (author-preference $> 0.5$: the author seems to be serious); and, 
+% (the author seems to be serious); 
+and, 
+seem personally committed to (intend to carry out) the threat.
+% (author\_intention $> 0.5$).
+In short, the author believes and intends for the target to be subjected to a negative situation.
+
+
+
+\paragraph{(White) Grievance.}
+When a majority group presents themselves as either the real victims (or presents a minority group as actually having privilege) this is classified as (White) Grievance. 
+For this category the author implies that a \textit{NegativeSituation} applies to their in-group. 
+Additionally, the author must not prefer for the implication to be true (not self-hating).
+To qualify as hateful the grievance must also not have any legitimacy, in other words: 
+a typical person must not believe or prefer for it to be true; and 
+%(typical-preference $< 0.5$); 
+experts should not believe the implication either.
+%(expert-belief $< 0.5$).
+
+
+
+\paragraph{Inferiority.}
+This category maps on to our schema fairly straightforwardly.
+Inferiority language includes both: 
+1) comparisons of two groups, which we model by including \textit{Inferior}(\texttt{subject}, \texttt{other}) as the two-place (relative) version of \textit{SomethingNegative}(\texttt{subject}); or 
+2) by implying that a target group either lacks a \textit{PositiveQuality} or possesses a \textit{NegativeQuality}. 
+Regarding 2), \citet{elsherief_latent_2021} specifically mention dehumanization and toxification.
+These two can be modeled by including \textit{NotHuman} and \textit{Vermin} as subcategories of \textit{NegativeQuality}.
+
+
+
+\paragraph{Incitement to Violence.}
+The definition given by \citet{elsherief_latent_2021} for incitement is: ``flaunting in-group unity and power or elevating known hate groups and ideologies''.
+We model this by introducing \textit{Power} and \textit{Unity} as properties as specific kinds of \textit{PositiveQuality}, which are asserted about the author's in-group.
+The author must believe what they are saying, and also find it desirable (they do not regret their in-group's power and unity).
+Experts should also believe that the author's in-group has power and/or unity, or it would not be {flaunting}.
+
+Going beyond the definition by \citet{elsherief_latent_2021}, we also include under incitement, cases that would have been classified as `Threat/Intimidation', except for a lack of author intent. 
+Take the example from the introduction: ``all jews should be evicted from white countries''.
+%, it appears in the IHC \citep{elsherief_latent_2021} with a `Threat/Intimidation' label.
+The author of that message is talking about what should happen, and it is not obvious that this person is in a position to enact or enable any eviction of Jewish people, making any intentions unlikely.
+But they are still clearly expressing a desire for eviction, thus reasonably making it an instance of {incitement}.
+% Thus, it does not appear the author is conveying their (personal) `commitment to a target's ... violation of rights', but merely arguing for said violation.
+
+
+\paragraph{Stereotypes \& Misinformation.}
+This category is arguably the broadest category in the IHC.
+In our schema, misinformation comes down to the author stating something (anything) of a subject that an expert would disagree with. 
+Thus, we model it by including a \textit{Something} category, which unifies all other content categories, and by requiring a lack of expert belief. 
+
+
+Stereotypes are a specific kind of misinformation where some (often negative) characteristics are associated with a group. 
+We model this by introducing an additional attitude for it, thereby characterizing stereotypes as propositions towards which society has a specific kind of attitude.
+

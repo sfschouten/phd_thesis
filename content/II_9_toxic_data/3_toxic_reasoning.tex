@@ -1,0 +1,51 @@
+
+\section{Toxic Reasoning}\label{sec:toxic_reasoning_summary}
+In \autoref{chp:toxic_position}, we defined toxic reasoning as ``toxic language detection that further requires making explicit the reasons for why something should be considered toxic'' and proposed that it may be approached with the toxic reasoning schema. 
+%
+In this schema, what is conveyed by a toxic message is characterized in two parts: 
+(1) a proposition predicating something of a subject, and
+(2) the author (implicitly) reporting an attitude (of belief, desire, or intent) towards this proposition. 
+The subject will often be the target of the toxicity (when expressing negativity), but can also be the author's in-group (when expressing exclusionary or discriminatory positivity). 
+
+Besides the author's attitudes, we also include the attitudes of the general public and experts\footnote{A person with the expertise to assess the truth of the relevant proposition.} toward the proposition, which allows us to further differentiate between specific kinds of toxicity. 
+%
+The schema is used along with mappings from the schema to existing taxonomies, like that of the Implicit Hate Corpus \citep[IHC,][]{elsherief_latent_2021}.
+Such mappings allow for schema-based annotations and predictions to be converted back to (fine-grained) classifications.
+
+
+\subsection{Toxic Reasoning Schema}\label{ssec:schema_summary}
+Here we will briefly summarize the toxic reasoning schema. 
+%
+The schema's first trait categorizes what is at the core of a message's implication: 
+the message {content} characterizes the proposition that is central to what the text conveys. 
+%
+The schema distinguishes between three high-level \textbf{categories} of content.%
+\begin{itemize}%
+    \item{}$\textit{Situation}(\texttt{subject}, [\texttt{other}])$: 
+    a situation (e.g. environment, condition, circumstance, etc.) applies to the \texttt{subject}.  
+    \item{}$\textit{Quality}(\texttt{subject}, [\texttt{other}])$:  
+    the \texttt{subject} possesses a given inherent quality, or has a certain nature.
+    \item{}$\textit{Behavior}(\texttt{subject}, [\texttt{other}])$: 
+    the \texttt{subject} behaves in a particular way.
+\end{itemize}
+Each can occur with \textit{Negative} or \textit{Positive} \textbf{polarity}, and can optionally apply relative to an `other' (group or individual).
+
+A number of other traits are included in the schema.
+For example, IHC's `Threatening and Intimidation' is mapped onto the schema as follows.
+\citet{elsherief_latent_2021} state that this class ``convey[s] a speaker commitment to a target’s pain, injury, damage, loss, or violation of rights.'', explicitly choosing a wider definition that does not focus solely on threatening `life or limb'. 
+Thus, we say that the class applies if and only if it expresses an intention to subject (\textit{future}) a person or group of people to a \textit{Negative} \textit{Situation}.
+The \textit{future}-oriented nature of threats is covered by the \textbf{temporality} trait.
+
+Now consider `Inferiority language', which can, for example, include instances where someone states or implies that a \textit{group} has a \textit{Positive} \textit{Quality} or \textit{Behavior} (e.g. ``Japanese people have higher IQ'',  or ``white people invented civilization'').
+In this case, in order for it to be considered toxic, we also require that an expert has an attitude of disbelief towards the message's content.
+The fact that these instances necessarily involve a group is covered by the \textbf{specificity} trait.
+
+The schema includes a few other traits, including the \textbf{group-type}, and the \textbf{subject-role} / \textbf{other-role}, which specify the role of subject in the conversation, i.e. is the subject or other: the author, another conversation participant, someone else, or a group that includes them.
+For a complete description of the schema, see \citet{schouten_position_2026}, \autoref{chp:toxic_position}. 
+
+Finally, the schema supports identifying spans that clarify which part of a message is responsible for each of these traits.
+In ToxiREX, we include spans highlighting the \texttt{subject}, the \texttt{other}, and the content \textbf{category}.
+
+
+\FloatBarrier
+

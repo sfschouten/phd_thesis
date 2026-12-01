@@ -1,0 +1,16 @@
+\section{Conclusion}
+We have explored: (1) how CCS functions; (2) what linear probes should learn in the ideal case; and (3) how CCS might be formulated as an eigenproblem and the advantages of doing so.
+
+We have argued that the confidence loss is an imperfect way of ensuring CCS probes find directions with high \textit{relative} contrast consistency. 
+
+We identified two ways of thinking about linear probes (classification-style and intervention-style) and how contrastive data can help to find them.
+In trying to solve for such probes by formulating eigenproblems, we have not succeeded in identifying distinct methods to solve for one of the two types of linear probes.
+However, what the eigenproblem approach does provide is: 
+(1) interpretable eigenvalues that indicate how well our contrastive data isolates a single feature, and 
+(2) a natural extension to the multivariate setting.
+Looking at the eigenvalues, we have seen that large variance in CCS's performance can be explained by datasets failing to isolate one and only one contrastive feature.
+Using multivariate contrastive eigenproblems, we have replicated recent results showing how truth and polarity are encoded in the latent spaces of language models.
+
+We believe these results show that Contrastive Eigenproblems provide a useful tool. It either yields an accurate probe, or the means to explain why such a probe is difficult to find for a particular dataset. 
+
+Future work should look for contrastive probing techniques that can find directions optimal for either classification or intervention.

@@ -1,0 +1,60 @@
+\section{Methodology}
+This section describes in detail the methods for toxic spans detection we include in our experiments, and how we evaluate them. 
+
+
+\subsection{Evaluation}
+{Our evaluation metric} is based on that used in SemEval-2021 Task 5, where \citet{pavlopoulos_semeval-2021_2021}
+define the following metric:
+\begin{align*}
+    F_{1}^{+}(\mathcal{Y}, \mathcal{T}) =
+    \begin{cases} 
+        F_{1}(\mathcal{Y}, \mathcal{T})     & |\mathcal{T}| > 0
+        \\
+        1                                   & |\mathcal{T}| = |\mathcal{Y}| = 0
+        \\
+        0                                   & otherwise
+    \end{cases}
+\end{align*}  % $\overline{F_{1}^+}$
+Where $\mathcal{Y}$, $\mathcal{T}$ correspond respectively to the predicted and ground truth sets of toxic character offsets, and with:
+\begin{align*}
+F_{1}(\mathcal{Y}, \mathcal{T}) = \frac{2 \cdot P(\mathcal{Y}, \mathcal{T}) \cdot R(\mathcal{Y}, \mathcal{T})}{P(\mathcal{Y}, \mathcal{T}) + R(\mathcal{Y}, \mathcal{T})}, \quad
+P(\mathcal{Y}, \mathcal{T}) = \frac{|\mathcal{Y} \cap \mathcal{T}|}{|\mathcal{Y}|}, \quad
+R(\mathcal{Y}, \mathcal{T}) = \frac{|\mathcal{Y} \cap \mathcal{T}|}{|\mathcal{T}|}.
+\end{align*}
+%
+They introduce this modified $F_1$ score to handle texts that do not include span annotations.
+We further use it to evaluate performance on non-toxic texts, which we include in our experimentation (see \autoref{sec:experiments}).
+%
+We use the same metric, but report the macro (instead of micro) average between toxic and non-toxic samples.
+We do so because the chosen datasets differ in ratio of toxic to non-toxic (see \autoref{tab:dataset_balance}).
+By using macro averages we can compare results across datasets. 
+
+We investigate each method in two settings.
+The first setting assumes that we know for each text if it is toxic or not; we call this setting `ToxicOracle'.
+This demonstrates the ability of each method to identify toxic spans separately from their ability to identify overall toxicity.
+%
+The second setting `ToxicInferred' makes no such assumption. 
+Instead, it includes a binary toxicity classifier to predict whether texts are toxic before predicting the actual toxic spans.
+The errors made in the first stage are propagated to the second stage by not predicting any spans whenever the binary classifier predicts the text as non-toxic.
+
+
+\subsection{Methods for Toxic Spans Detection}
+We perform toxic spans detection using three approaches chosen based on the results of the SemEval 2021 task \citep{pavlopoulos_semeval-2021_2021}.
+
+\subsubsection{Lexicons} \label{sec:method:lexicon}
+We use two varieties of lexicons: pre-existing lexicons of toxic language and lexicons constructed from toxic spans detection training data. 
+For the latter we use the methodology proposed by \citet{zhu_hitsz-hlt_2021}: we quantify the toxicity of a word as the frequency with which it occurs in a toxic span relative to its overall frequency. 
+The lexicon is constructed by only including words with a toxicity score higher than a certain threshold.
+
+
+\subsubsection{Rationales} 
+We extract rationales from a model (in our case, BERT; \citet{devlin_bert_2019}) trained on binary toxicity classification (\textit{toxic} vs. \textit{non-toxic}) using various eXplainable AI (XAI) methods.
+The XAI methods we use attribute the decision of a model to its inputs. 
+The result is a score for each input indicating its importance relative to the other inputs. 
+To obtain the toxic spans we threshold these importance scores, thereby predicting that the toxic parts of the input are those parts which were most important to the binary toxicity classifier. 
+
+
+\subsubsection{Language Models} 
+We fine-tune an LM (BERT) for token classification using BIO labels.
+
+
